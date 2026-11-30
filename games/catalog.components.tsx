@@ -123,6 +123,7 @@ export const GAME_COMPONENTS: Partial<Record<string, React.LazyExoticComponent<R
   bubblepop: lazyGame('bubblepop', () => import('@/games/bubble-pop/BubblePop.jsx')),
   buildtower: lazyGame('buildtower', () => import('@/games/build-tower/BuildTower.jsx')),
   mathracing: lazyGame('mathracing', () => import('@/games/math-racing/MathRacing.jsx')),
+  mathpay: lazyGame('mathpay', () => import('@/games/math-pay/MathPay.jsx')),
   weatherwizard: lazyGame('weatherwizard', () => import('@/games/weather-wizard/WeatherWizard.jsx')),
   pizzafractions: lazyGame('pizzafractions', () => import('@/games/pizza-fractions/PizzaFractions.jsx')),
   pizzafractions2: lazyGame('pizzafractions2', () => import('@/games/pizza-fractions-2/PizzaFractions2.jsx')),

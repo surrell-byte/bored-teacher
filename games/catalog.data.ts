@@ -841,6 +841,18 @@ export const GAME_CATALOG: Record<string, GameCatalogEntry> = {
     hasComponent: true,
     isNew: true,
   },
+  mathpay: {
+    name: "MathPay",
+    icon: "💳",
+    desc: "Race the clock to solve arithmetic at a neon payment terminal and build your personal best.",
+    cover: "/assets/covers/math-pay-cover.webp",
+    tag: { label: "Math", color: "tag-bio" },
+    badge: "Timed Arithmetic",
+    difficulty: "Mixed Skills",
+    barColor: "var(--green)",
+    hasComponent: true,
+    isNew: true,
+  },
   weatherwizard: {
     name: "Weather Wizard",
     icon: "🌦️",
