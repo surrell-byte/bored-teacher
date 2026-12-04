@@ -561,6 +561,18 @@ export const GAME_CATALOG: Record<string, GameCatalogEntry> = {
     barColor: "var(--gold)",
     hasComponent: true,
   },
+  pacduel: {
+    name: "Pac-Duel",
+    icon: "👻",
+    desc: "Challenge a friend in a two-player maze duel, or race through Card Mode with surprise powers and effects.",
+    cover: "/assets/covers/pac-man-cover.webp",
+    tag: { label: "Arcade", color: "tag-bio" },
+    badge: "2 Players",
+    difficulty: "Arcade",
+    barColor: "var(--gold)",
+    hasComponent: true,
+    isNew: true,
+  },
   phonicsadventure: {
     name: "Phonics Adventure",
     icon: "📖",

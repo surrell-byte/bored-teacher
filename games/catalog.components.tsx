@@ -99,6 +99,7 @@ export const GAME_COMPONENTS: Partial<Record<string, React.LazyExoticComponent<R
   neonbridge: lazyGame('neonbridge', () => import('@/games/neon-bridge-of-destiny/NeonBridgeOfDestiny.jsx')),
   oceanquest: lazyGame('oceanquest', () => import('@/games/ocean-quest/OceanQuest.jsx')),
   pacman: lazyGame('pacman', () => import('@/games/pac-man/PacMan.jsx')),
+  pacduel: lazyGame('pacduel', () => import('@/games/pac-duel/PacDuel.jsx')),
   phonicsadventure: lazyGame('phonicsadventure', () => import('@/games/phonics-adventure/PhonicAdventure.jsx')),
   phonicsworld: lazyGame('phonicsworld', () => import('@/games/phonics-world/PhonicsWorld.jsx')),
   shuttlecock: lazyGame('shuttlecock', () => import('@/games/shuttlecock-smash/ShuttlecockSmash.jsx')),
