@@ -9,7 +9,6 @@ import { useGameTranslation } from '@/engine/layout/GameTranslationContext';
 import FindTheLetter from '../shared/FindTheLetter';
 import ProfileNameAutofill from '../shared/ProfileNameAutofill';
 import SantasChristmasRescue from './SantasChristmasRescue';
-import WinterLanternStory from './WinterLanternStory';
 
 const LEGACY_STORIES = {
   1: {
@@ -60,6 +59,7 @@ const LEVELS = [
 const QUIZ_LETTERS = ['A', 'B', 'C', 'D'];
 const MAX_STORY_PAGE_WORDS = 100;
 const MAX_STORY_PAGE_PARAGRAPHS = 8;
+const SANTA_GRINCH_PDF = '/assets/games/finn-the-fox/santas-rescue-how-the-grinch-stole-tanya.pdf';
 const TANYA_SCENE_IMAGES = [
   'tanya-story-scene-1.webp',
   'tanya-story-scene-1.5.webp',
@@ -281,11 +281,70 @@ export default function ReadingRescue({ onComplete, onHudUpdate, profileName }) 
     return <SantasChristmasRescue onExit={() => setPhase('menu')} />;
   }
 
-  if (phase === 'winter-lantern-story') {
-    return <WinterLanternStory onExit={() => setPhase('menu')} />;
+  if (phase === 'santa-story-pdf') {
+    return <div className={`${backgroundClass()} finn-fox--santa-story-pdf`}><style>{CSS}</style><main className="ff-pdf-story-page"><header className="ff-pdf-story-header"><button className="ff-secondary" onClick={() => setPhase('menu')}>← All stories</button><h1>Santa’s Rescue: How the Grinch Stole Tanya</h1><a href={SANTA_GRINCH_PDF} target="_blank" rel="noreferrer">Open PDF in a new tab</a></header><iframe className="ff-pdf-story-frame" src={`${SANTA_GRINCH_PDF}#view=FitH`} title="Santa’s Rescue: How the Grinch Stole Tanya storybook PDF" /></main></div>;
   }
 
-  return <div className={backgroundClass()}><style>{CSS}</style><main className="game-container"><div className="ff-progress"><i style={{ width: phase === 'user-info' ? '0%' : '100%' }} /></div>{phase === 'user-info' && <section className="ff-user-info"><div className="ff-icon">🦊</div><h1>Meet Finn</h1><p>Tell Finn a little about yourself before your adventure begins.</p><form onSubmit={submitUserInfo}><label htmlFor="reading-rescue-name">Your name</label><input id="reading-rescue-name" value={userName} onChange={(event) => setUserName(event.target.value)} placeholder="Enter your name" maxLength={30} required /><ProfileNameAutofill name={profileName} onSelect={setUserName} /><label htmlFor="reading-rescue-grade">Reading level or grade <span>(optional)</span></label><input id="reading-rescue-grade" value={userGrade} onChange={(event) => setUserGrade(event.target.value)} placeholder="For example, Grade 3" maxLength={30} /><button className="ff-primary" type="submit">Start Reading Rescue</button></form></section>}{phase === 'menu' && <section className="intro"><div className="ff-icon">🦊</div><h1>Choose Your Adventure</h1><p className="subtitle">Welcome, {userName}!</p><p>Choose a rescue story, read carefully, and rebuild what happened.</p><div className="ff-level-menu">{LEVELS.map((item) => <button className="ff-level" key={item.number} onClick={() => start(item.number)}><strong>Level {item.number}</strong><span>{item.name}</span><small>{item.description}</small></button>)}</div><section className="ff-minigames" aria-labelledby="ff-minigames-title"><h2 id="ff-minigames-title">Mini Games</h2><div className="ff-minigame-grid"><button className="ff-minigame" onClick={() => setPhase('letter-game')}><span aria-hidden="true">🔍</span><strong>Find the Letter A–Z</strong><small>Find the hidden letter across 26 levels.</small></button><button className="ff-minigame" onClick={() => setPhase('christmas-rescue')}><span aria-hidden="true">🎅</span><strong>Santa’s Christmas Rescue</strong><small>Climb, dodge, and rescue Teacher Tanya.</small></button><button className="ff-minigame" onClick={() => setPhase('winter-lantern-story')}><span aria-hidden="true">🏮</span><strong>The Lost Festival Lantern</strong><small>Read five chapters and help a team find a lost lantern and kitten.</small></button></div></section></section>}</main></div>;
+  return (
+    <div className={backgroundClass()}>
+      <style>{CSS}</style>
+      <main className="game-container">
+        <div className="ff-progress"><i style={{ width: phase === 'user-info' ? '0%' : '100%' }} /></div>
+        {phase === 'user-info' && (
+          <section className="ff-user-info">
+            <div className="ff-icon">🦊</div>
+            <h1>Meet Finn</h1>
+            <p>Tell Finn a little about yourself before your adventure begins.</p>
+            <form onSubmit={submitUserInfo}>
+              <label htmlFor="reading-rescue-name">Your name</label>
+              <input id="reading-rescue-name" value={userName} onChange={(event) => setUserName(event.target.value)} placeholder="Enter your name" maxLength={30} required />
+              <ProfileNameAutofill name={profileName} onSelect={setUserName} />
+              <label htmlFor="reading-rescue-grade">Reading level or grade <span>(optional)</span></label>
+              <input id="reading-rescue-grade" value={userGrade} onChange={(event) => setUserGrade(event.target.value)} placeholder="For example, Grade 3" maxLength={30} />
+              <button className="ff-primary" type="submit">Start Reading Rescue</button>
+            </form>
+          </section>
+        )}
+        {phase === 'menu' && (
+          <section className="intro">
+            <div className="ff-icon">🦊</div>
+            <h1>Choose Your Adventure</h1>
+            <p className="subtitle">Welcome, {userName}!</p>
+            <p>Choose a rescue story, read carefully, and rebuild what happened.</p>
+            <div className="ff-level-menu">
+              {LEVELS.map((item) => (
+                <button className="ff-level" key={item.number} onClick={() => start(item.number)}>
+                  <strong>Level {item.number}</strong>
+                  <span>{item.name}</span>
+                  <small>{item.description}</small>
+                </button>
+              ))}
+              <button className="ff-level ff-pdf-story-card" onClick={() => setPhase('santa-story-pdf')}>
+                <strong>Storybook PDF</strong>
+                <span>Santa’s Rescue: How the Grinch Stole Tanya</span>
+                <small>Read the supplied six-page storybook.</small>
+              </button>
+            </div>
+            <section className="ff-minigames" aria-labelledby="ff-minigames-title">
+              <h2 id="ff-minigames-title">Mini Games</h2>
+              <div className="ff-minigame-grid">
+                <button className="ff-minigame" onClick={() => setPhase('letter-game')}>
+                  <span aria-hidden="true">🔍</span>
+                  <strong>Find the Letter A–Z</strong>
+                  <small>Find the hidden letter across 26 levels.</small>
+                </button>
+                <button className="ff-minigame" onClick={() => setPhase('christmas-rescue')}>
+                  <span aria-hidden="true">🎅</span>
+                  <strong>Santa’s Christmas Rescue</strong>
+                  <small>Climb, dodge, and rescue Teacher Tanya.</small>
+                </button>
+              </div>
+            </section>
+          </section>
+        )}
+      </main>
+    </div>
+  );
 }
 
 const CSS = `
@@ -744,16 +803,21 @@ const CSS = `
   border: 0;
   border-radius: 999px;
   background: transparent;
-  color: #522d16;
-  font: 950 clamp(1.05rem, 2.2vw, 1.5rem)/1.1 Inter, sans-serif;
-  letter-spacing: .02em;
+  color: #713b16;
+  font-family: "Arial Rounded MT Bold", "Trebuchet MS", ui-rounded, system-ui, sans-serif;
+  font-size: clamp(1.45rem, 4.2vw, 2rem);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: .025em;
+  -webkit-text-stroke: .35px currentColor;
+  text-shadow: 0 1px 0 #f8c568, 0 2px 0 #a9541b, 0 3px 2px rgba(91, 39, 16, .35);
   cursor: pointer;
   transition: filter .18s ease, transform .18s ease;
 }
 .ff-welcome-start:hover { filter: brightness(1.08); transform: translate(-50%, -52%); }
 .ff-welcome-start:focus-visible { outline: 4px solid #fff8d9; outline-offset: 2px; }
 @media (max-width: 600px) {
-  .ff-welcome-start { top: 70%; width: min(64vw, 360px); }
+  .ff-welcome-start { top: 70%; width: min(72vw, 360px); }
 }
 .ff-minigames { margin: 28px auto 0; text-align: left; }
 .ff-minigames h2 { margin: 0 0 12px; color: var(--rr-text); font-size: clamp(20px, 2.4vw, 28px); }
@@ -780,6 +844,39 @@ const CSS = `
 .ff-minigame strong { color: var(--rr-plum); }
 .ff-minigame small { color: var(--rr-muted); line-height: 1.4; }
 @media (max-width: 600px) { .ff-minigame-grid { grid-template-columns: 1fr; } }
+.finn-fox--santa-story-pdf main.ff-pdf-story-page {
+  display: flex;
+  width: min(1200px, 100%);
+  min-height: calc(100dvh - 72px);
+  flex-direction: column;
+  gap: 18px;
+  padding: clamp(14px, 2vw, 26px);
+}
+.ff-pdf-story-header {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+}
+.ff-pdf-story-header h1 {
+  margin: 0;
+  color: var(--rr-text);
+  font-size: clamp(1.2rem, 2.4vw, 2rem);
+}
+.ff-pdf-story-header a { color: var(--rr-plum); font-weight: 800; }
+.ff-pdf-story-frame {
+  width: 100%;
+  min-height: 460px;
+  flex: 1 1 auto;
+  border: 1px solid var(--rr-border);
+  border-radius: 14px;
+  background: #fff;
+}
+@media (max-width: 700px) {
+  .finn-fox--santa-story-pdf main.ff-pdf-story-page { min-height: calc(100dvh - 36px); padding: 14px; }
+  .ff-pdf-story-header { grid-template-columns: 1fr; justify-items: start; gap: 10px; }
+  .ff-pdf-story-frame { min-height: 65dvh; }
+}
 .finn-fox--story .ff-story-layout,
 .finn-fox--story.finn-fox--tanya .ff-story-layout,
 .finn-fox--story.finn-fox--rabbit .ff-story-layout { align-items:stretch; }

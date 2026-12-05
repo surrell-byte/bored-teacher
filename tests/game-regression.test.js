@@ -1591,18 +1591,19 @@ test('Reading Rescue offers the supplied Christmas rescue mini-game with an exit
   assert.match(miniGame, /className="src-exit" onClick=\{onExit\}/);
 });
 
-test('Reading Rescue offers an original illustrated five-chapter story with comprehension checks', () => {
+test('Reading Rescue lists the supplied Santa story PDF separately from the arcade mini-game', () => {
   const readingRescue = read('games/finn-the-fox/ReadingRescue.jsx');
-  const miniGame = read('games/finn-the-fox/WinterLanternStory.jsx');
+  const storyPdf = path.join(root, 'public/assets/games/finn-the-fox/santas-rescue-how-the-grinch-stole-tanya.pdf');
 
-  assert.match(readingRescue, /The Lost Festival Lantern/);
-  assert.match(readingRescue, /<WinterLanternStory onExit=\{\(\) => setPhase\('menu'\)\} \/>/);
-  assert.equal((miniGame.match(/illustrationAlt:/g) || []).length, 5);
-  assert.match(miniGame, /role="img" aria-labelledby=/);
-  assert.match(miniGame, /Choose the answer that matches the story/);
-  assert.match(miniGame, /aria-live="polite"/);
-  assert.match(miniGame, /className="winter-story-exit" onClick=\{onExit\}/);
-  assert.doesNotMatch(miniGame, /Grinch|Rudolph|snow-goblins/);
+  assert.match(readingRescue, /Santa’s Rescue: How the Grinch Stole Tanya/);
+  assert.match(readingRescue, /className="ff-level ff-pdf-story-card" onClick=\{\(\) => setPhase\('santa-story-pdf'\)\}/);
+  assert.match(readingRescue, /title="Santa’s Rescue: How the Grinch Stole Tanya storybook PDF"/);
+  assert.match(readingRescue, /Open PDF in a new tab/);
+  assert.match(readingRescue, /className="ff-minigames"/);
+  assert.match(readingRescue, /className="ff-minigame" onClick=\{\(\) => setPhase\('christmas-rescue'\)\}/);
+  assert.match(readingRescue, /<SantasChristmasRescue onExit=\{\(\) => setPhase\('menu'\)\} \/>/);
+  assert.doesNotMatch(readingRescue, /Lost Festival Lantern|winter-lantern-story|WinterLanternStory/);
+  assert.ok(fs.statSync(storyPdf).size > 0);
 });
 
 test('Block Fight card mode shows numbered card backs below the moon and moves the navbar menu right', () => {
