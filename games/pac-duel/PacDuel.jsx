@@ -42,6 +42,7 @@ const ARROWS = ["arrowup", "arrowdown", "arrowleft", "arrowright", " "];
 const AR = (W * T) / (H * T + HUD);
 const SPRITES = {
   pacman: '/games/pac-duel/sprites/pacman-mouth.png',
+  ghostDirections: '/games/pac-duel/sprites/ghost-directions.png',
   ghostWalk: '/games/pac-duel/sprites/ghost-walk.png',
   ghostStates: '/games/pac-duel/sprites/ghost-states.png',
   powerups: '/games/pac-duel/sprites/powerups.png',
@@ -453,6 +454,15 @@ function drawGhost(h){
  }
  const f=fright>0,fl=f&&fright<120&&frame%12<6;
  const walkFrame=Math.floor(frame/9)%3;
+ const directional=sheets.ghostDirections;
+ if(!f&&directional&&directional.complete&&directional.naturalWidth){
+  const direction=h.dy<0?0:h.dy>0?1:h.dx<0?2:3;
+  const tint={classic:['0deg','320deg','180deg'],christmas:['120deg','0deg','45deg'],volcano:['10deg','25deg','50deg']}[themeKey][h.i];
+  g.save();g.translate(cx,cy);g.filter='hue-rotate('+tint+')';
+  sprite(directional,243+walkFrame*242,direction*192,182,192,-14,-13,28,26);
+  g.filter='none';g.restore();
+  return;
+ }
  const source=sheets[f?'ghostStates':'ghostWalk'];
  const sourceW=288,sourceH=f?192:256,sourceCol=f?Math.floor(frame/12)%4:h.i,sourceRow=f?1:walkFrame;
  if(source&&source.complete&&source.naturalWidth){
