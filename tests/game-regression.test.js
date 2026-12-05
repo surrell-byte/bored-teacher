@@ -114,7 +114,7 @@ test('work-in-progress games are marked coming soon and excluded from public lis
   const wipIds = access.match(/export const COMING_SOON_GAME_IDS = new Set\(\[([\s\S]*?)\]\);/);
 
   assert.ok(wipIds, 'work-in-progress game IDs should be configured');
-  for (const gameId of ['airpuck', 'tidaldash', 'emojicategories', 'languagetower', 'angryverbs', 'wordquest']) {
+  for (const gameId of ['airpuck', 'tidaldash', 'emojicategories', 'languagetower', 'angryverbs', 'wordquest', 'pizzafractions2']) {
     assert.match(wipIds[1], new RegExp(`'${gameId}'`), `${gameId} should be in the work-in-progress list`);
   }
   assert.match(games, /comingSoon=\{COMING_SOON_GAME_IDS\.has\(gameId\)\}/);
@@ -692,6 +692,14 @@ test('Colour Clash uses the approved palette and responsive high-visibility inst
   assert.match(colourClash, /\.cc \.turn\{[^}]*background:#000000/);
   assert.match(colourClash, /\.cc \.how-screen h2\{[^}]*background:#000000/);
   assert.match(colourClash, /className="screen how-screen"/);
+  const playerTileCounts = [...colourClash.matchAll(/for \(let i = 0; i < (\d+); i\+\+\) t\.push\(c[12]\);/g)].map((match) => Number(match[1]));
+  const neutralTileCount = Number(colourClash.match(/for \(let i = 0; i < (\d+); i\+\+\) t\.push\(pool\[/)?.[1]);
+  const powerTypes = colourClash.match(/const POWER_TYPES = \[([^\]]+)\]/)?.[1].split(',').length;
+  assert.deepEqual(playerTileCounts, [6, 6]);
+  assert.equal(playerTileCounts.reduce((total, count) => total + count, 0) + neutralTileCount + powerTypes, 30);
+  assert.match(colourClash, /if \(me\.score >= 5\)/);
+  assert.match(colourClash, /if \(opp\.score >= 5\)/);
+  assert.match(colourClash, /Six of each player’s colour are hidden/);
 });
 
 test('Sentence Builder removes the hero banner and keeps sentence rows within the viewport', () => {
@@ -749,7 +757,7 @@ test('Fry the Egg hides navbar counters and keeps portrait cooking visuals visib
   assert.match(component, /eggFlips\[player\]=\{elapsed:0,duration:\.55\}/);
   assert.match(component, /function styleEggForProgress\(player,amount\)/);
   assert.match(component, /font-size:12px;border-radius:10px/);
-  assert.match(gamePage, /stats=\{isNumberClouds \|\| isAirPuck \|\| isBlockFight \|\| isFryTheEgg \|\| \(isReadingRescue && readingRescueHud\?\.active\) \? \[\]/);
+  assert.match(gamePage, /stats=\{isNumberClouds \|\| isAirPuck \|\| isBlockFight \|\| isFryTheEgg \|\| isCountAdd \|\| \(isReadingRescue && readingRescueHud\?\.active\) \? \[\]/);
   assert.doesNotMatch(gamePage, /fryTheEggHud\.scores\[/);
 });
 
@@ -1569,8 +1577,32 @@ test('Reading Rescue keeps full background artwork and portrait game content wit
   assert.match(riddleBombs, /@media\(max-width:639px\) and \(orientation:portrait\)\{[\s\S]*?\.rb-game-grid\{height:auto;min-height:calc\(100dvh - 130px\);grid-template-columns:minmax\(0,1fr\)/);
   assert.match(riddleBombs, /\.rb-answers\{grid-template-columns:1fr;gap:7px\}\s*\.rb-answers button\{min-height:44px;padding:9px 11px/);
   assert.match(findLetterStyles, /@media \(max-width: 680px\) and \(orientation: portrait\) \{[\s\S]*?justify-content: center;[\s\S]*?\.find-letter-layout \{[\s\S]*?grid-template-columns: minmax\(0, 1fr\)/);
-  assert.match(route, /stats=\{isNumberClouds \|\| isAirPuck \|\| isBlockFight \|\| isFryTheEgg \|\| \(isReadingRescue && readingRescueHud\?\.active\) \? \[\]/);
+  assert.match(route, /stats=\{isNumberClouds \|\| isAirPuck \|\| isBlockFight \|\| isFryTheEgg \|\| isCountAdd \|\| \(isReadingRescue && readingRescueHud\?\.active\) \? \[\]/);
   assert.match(route, /Find the Letter lives remaining/);
+});
+
+test('Reading Rescue offers the supplied Christmas rescue mini-game with an exit back to its menu', () => {
+  const readingRescue = read('games/finn-the-fox/ReadingRescue.jsx');
+  const miniGame = read('games/finn-the-fox/SantasChristmasRescue.jsx');
+
+  assert.match(readingRescue, /Santa’s Christmas Rescue/);
+  assert.match(readingRescue, /<SantasChristmasRescue onExit=\{\(\) => setPhase\('menu'\)\} \/>/);
+  assert.match(miniGame, /height:100%;min-height:0/);
+  assert.match(miniGame, /className="src-exit" onClick=\{onExit\}/);
+});
+
+test('Reading Rescue offers an original illustrated five-chapter story with comprehension checks', () => {
+  const readingRescue = read('games/finn-the-fox/ReadingRescue.jsx');
+  const miniGame = read('games/finn-the-fox/WinterLanternStory.jsx');
+
+  assert.match(readingRescue, /The Lost Festival Lantern/);
+  assert.match(readingRescue, /<WinterLanternStory onExit=\{\(\) => setPhase\('menu'\)\} \/>/);
+  assert.equal((miniGame.match(/illustrationAlt:/g) || []).length, 5);
+  assert.match(miniGame, /role="img" aria-labelledby=/);
+  assert.match(miniGame, /Choose the answer that matches the story/);
+  assert.match(miniGame, /aria-live="polite"/);
+  assert.match(miniGame, /className="winter-story-exit" onClick=\{onExit\}/);
+  assert.doesNotMatch(miniGame, /Grinch|Rudolph|snow-goblins/);
 });
 
 test('Block Fight card mode shows numbered card backs below the moon and moves the navbar menu right', () => {
@@ -1783,14 +1815,16 @@ test('phone welcome backgrounds stay paired with clickable start controls and th
   }
 });
 
-test('Fry the Egg ESL prompts have missing-word answers and normalized spelling checks', async () => {
+test('Fry the Egg ESL prompts have emoji clues, missing-word answers, and normalized spelling checks', async () => {
   const { ESL_SENTENCES, normalizeEslAnswer } = await import('../games/fry-the-egg/esl-sentences.mjs');
   assert.ok(ESL_SENTENCES.length >= 10);
-  for (const { before, after, answer } of ESL_SENTENCES) {
+  for (const { before, after, answer, clue, clueLabel } of ESL_SENTENCES) {
     assert.ok(before.trim());
     assert.ok(after.trim());
     assert.match(answer, /^[A-Za-z]+$/);
     assert.ok(!`${before} ${after}`.toLowerCase().includes(answer.toLowerCase()));
+    assert.match(clue, /\p{Extended_Pictographic}/u);
+    assert.ok(clueLabel.trim());
   }
   assert.equal(normalizeEslAnswer('  TUESDAY!  '), 'tuesday');
   assert.equal(normalizeEslAnswer('Apple'), normalizeEslAnswer(' apple '));

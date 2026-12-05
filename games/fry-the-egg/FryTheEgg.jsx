@@ -262,6 +262,7 @@ const CSS = `
 .fte-root .esl-score span{overflow-wrap:anywhere}
 .fte-root .esl-score b{display:inline-block;margin-left:8px;color:#344c3b;font-size:22px}
 .fte-root .esl-vs{font-size:11px;font-weight:900;color:#9a693d;letter-spacing:1px}
+.fte-root .esl-clue{min-height:48px;margin:-4px 0 -8px;text-align:center;font-size:clamp(32px,5vw,46px);line-height:1}
 .fte-root .esl-prompt{margin:18px 0;padding:24px 16px;border-radius:18px;background:#f0e7d8;text-align:center;font-size:clamp(19px,4vw,30px);font-weight:850;line-height:1.5}
 .fte-root .esl-blank{display:inline-block;min-width:100px;margin:0 5px;padding:0 10px;border-bottom:3px solid #b98250;color:#82977a}
 .fte-root .esl-racers{display:grid;grid-template-columns:1fr 1fr;gap:14px}
@@ -668,6 +669,8 @@ export default function FryTheEgg({ onHudUpdate }) {
      $('eslRoundLabel').textContent=`SENTENCE ${eslRound}`;
      $('eslBefore').textContent=`${eslSentence.before} `;
      $('eslAfter').textContent=/^[.,!?]/.test(eslSentence.after)?eslSentence.after:` ${eslSentence.after}`;
+     $('eslClue').textContent=eslSentence.clue;
+     $('eslClue').setAttribute('aria-label',`Emoji clue: ${eslSentence.clueLabel}`);
      $('eslBlank').textContent='_____';
      $('eslScore0').textContent=String(eslScores[0]);$('eslScore1').textContent=String(eslScores[1]);
      $('eslPlayer0Name').textContent=playerNames[0];
@@ -677,11 +680,11 @@ export default function FryTheEgg({ onHudUpdate }) {
      $('eslAnswer0').value='';$('eslAnswer1').value='';
      $('eslAnswer0').disabled=false;$('eslAnswer1').disabled=false;
      ['eslFeedback0','eslFeedback1'].forEach(id=>{$(id).textContent='';$(id).className='esl-feedback'});
-     $('eslAiFeedback').textContent='Chef AI is thinking…';$('eslAiFeedback').className='esl-feedback';
+     $('eslAiFeedback').textContent='Chef AI is thinking — take your time…';$('eslAiFeedback').className='esl-feedback';
      $('eslPlayArea').hidden=false;$('eslResult').hidden=true;
      $('eslAnswer0').focus();
      if(soloMode){
-      eslAiTimer=setTimeout(()=>awardEslPoint(1),3100+Math.random()*1900);
+      eslAiTimer=setTimeout(()=>awardEslPoint(1),9000+Math.random()*3000);
      }
     }
     function finishEslRace(winner){
@@ -1165,6 +1168,7 @@ export default function FryTheEgg({ onHudUpdate }) {
             <div className="esl-score"><span id="eslPlayer1Name">Player 2</span><b id="eslScore1">0</b></div>
           </div>
           <div id="eslPlayArea" className="esl-play-area">
+            <div id="eslClue" className="esl-clue" role="img" aria-label="Emoji context clue" aria-live="polite">🍎</div>
             <p className="esl-prompt" aria-live="polite"><span id="eslBefore"></span><span id="eslBlank" className="esl-blank" aria-label="missing word">_____</span><span id="eslAfter"></span></p>
             <div className="esl-racers">
               <div className="esl-racer">
@@ -1195,7 +1199,7 @@ export default function FryTheEgg({ onHudUpdate }) {
           </div>
           <div className="esl-footer">
             <button id="eslModesBtn" className="esl-action secondary" type="button">← MODES</button>
-            <span className="esl-ai-hint">First correct spelling wins the sentence.</span>
+            <span className="esl-ai-hint">Use the emoji clue to help complete the sentence.</span>
           </div>
         </section>
       </div>

@@ -746,14 +746,6 @@ export default function GamePage() {
                 <span className="game-shell-topbar-stat"><b>{colourClashHud.sequenceProgress}/{colourClashHud.sequenceLength}</b><span>Sequence</span></span>
               </span>
             )}
-            {isCountAdd && countAddHud && (
-              <>
-                <span className="game-shell-topbar-stats" aria-label="Count and Add progress">
-                  <span className="game-shell-topbar-stat"><b>{Array.from({ length: 5 }, (_, index) => index < countAddHud.levelStars ? '⭐' : '☆').join('')}</b><span>Level {countAddHud.level}</span></span>
-                  <span className="game-shell-topbar-stat"><b>{countAddHud.score}</b><span>Score</span></span>
-                </span>
-              </>
-            )}
             {gameId === 'riddlebombs' && riddleBombsHud?.phase === 'game' && (
               <span className="game-shell-topbar-stats" aria-label="Riddle Bombs progress">
                 <span className="game-shell-topbar-stat"><b>{riddleBombsHud.streak}</b><span>Streak</span></span>
@@ -822,7 +814,7 @@ export default function GamePage() {
             )}
           </>
         }
-        stats={isNumberClouds || isAirPuck || isBlockFight || isFryTheEgg || (isReadingRescue && readingRescueHud?.active) ? [] : [
+        stats={isNumberClouds || isAirPuck || isBlockFight || isFryTheEgg || isCountAdd || (isReadingRescue && readingRescueHud?.active) ? [] : [
           { label: 'Best', value: state.games[gameId]?.highScore ?? 0, icon: '⭐' },
           { label: 'Coins', value: state.coins, icon: '🪙' },
         ]}

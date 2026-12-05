@@ -153,10 +153,10 @@ const COLOR_SWATCHES = {
 
 function makeTiles(c1, c2) {
   const t = [];
-  for (let i = 0; i < 5; i++) t.push(c1);
-  for (let i = 0; i < 5; i++) t.push(c2);
+  for (let i = 0; i < 6; i++) t.push(c1);
+  for (let i = 0; i < 6; i++) t.push(c2);
   const pool = EXTRA.filter((c) => c !== c1 && c !== c2);
-  for (let i = 0; i < 16; i++) t.push(pool[Math.floor(Math.random() * pool.length)]);
+  for (let i = 0; i < 14; i++) t.push(pool[Math.floor(Math.random() * pool.length)]);
   POWER_TYPES.forEach((p) => t.push(p));
   for (let i = t.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
@@ -451,7 +451,7 @@ export default function ColourClash2({ profileName = '' }) {
           <div className="how-content">
             <div className="how-text">
               <p><GameHelpText english="🔢 Tap a numbered tile to reveal its hidden colour." /></p>
-              <p><GameHelpText english="🎯 Find 5 of YOUR colour to win." /></p>
+              <p><GameHelpText english="🎯 Six of each player’s colour are hidden. Find 5 of YOUR colour to win." /></p>
               <p><GameHelpText english="⚠️ Reveal your opponent's colour — they get the point!" /></p>
               <p><GameHelpText english="🔥 Score 3 in a row of your colour for an extra turn!" /></p>
               <p><GameHelpText english="🏆 First to 5 points wins." /></p>

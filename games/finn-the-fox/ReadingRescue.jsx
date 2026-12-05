@@ -8,6 +8,8 @@ import { READING_RESCUE_TRANSLATIONS } from './readingRescueTranslations';
 import { useGameTranslation } from '@/engine/layout/GameTranslationContext';
 import FindTheLetter from '../shared/FindTheLetter';
 import ProfileNameAutofill from '../shared/ProfileNameAutofill';
+import SantasChristmasRescue from './SantasChristmasRescue';
+import WinterLanternStory from './WinterLanternStory';
 
 const LEGACY_STORIES = {
   1: {
@@ -275,7 +277,15 @@ export default function ReadingRescue({ onComplete, onHudUpdate, profileName }) 
     return <div className={backgroundClass()}><style>{CSS}</style><FindTheLetter onComplete={onComplete} onHudUpdate={onHudUpdate} /></div>;
   }
 
-  return <div className={backgroundClass()}><style>{CSS}</style><main className="game-container"><div className="ff-progress"><i style={{ width: phase === 'user-info' ? '0%' : '100%' }} /></div>{phase === 'user-info' && <section className="ff-user-info"><div className="ff-icon">🦊</div><h1>Meet Finn</h1><p>Tell Finn a little about yourself before your adventure begins.</p><form onSubmit={submitUserInfo}><label htmlFor="reading-rescue-name">Your name</label><input id="reading-rescue-name" value={userName} onChange={(event) => setUserName(event.target.value)} placeholder="Enter your name" maxLength={30} required /><ProfileNameAutofill name={profileName} onSelect={setUserName} /><label htmlFor="reading-rescue-grade">Reading level or grade <span>(optional)</span></label><input id="reading-rescue-grade" value={userGrade} onChange={(event) => setUserGrade(event.target.value)} placeholder="For example, Grade 3" maxLength={30} /><button className="ff-primary" type="submit">Start Reading Rescue</button></form></section>}{phase === 'menu' && <section className="intro"><div className="ff-icon">🦊</div><h1>Choose Your Adventure</h1><p className="subtitle">Welcome, {userName}!</p><p>Choose a rescue story, read carefully, and rebuild what happened.</p><div className="ff-level-menu">{LEVELS.map((item) => <button className="ff-level" key={item.number} onClick={() => start(item.number)}><strong>Level {item.number}</strong><span>{item.name}</span><small>{item.description}</small></button>)}</div><button className="ff-primary ff-find-letter-launch" onClick={() => setPhase('letter-game')}>🔍 Find the Letter A–Z <small>Find the hidden letter across 26 levels.</small></button></section>}</main></div>;
+  if (phase === 'christmas-rescue') {
+    return <SantasChristmasRescue onExit={() => setPhase('menu')} />;
+  }
+
+  if (phase === 'winter-lantern-story') {
+    return <WinterLanternStory onExit={() => setPhase('menu')} />;
+  }
+
+  return <div className={backgroundClass()}><style>{CSS}</style><main className="game-container"><div className="ff-progress"><i style={{ width: phase === 'user-info' ? '0%' : '100%' }} /></div>{phase === 'user-info' && <section className="ff-user-info"><div className="ff-icon">🦊</div><h1>Meet Finn</h1><p>Tell Finn a little about yourself before your adventure begins.</p><form onSubmit={submitUserInfo}><label htmlFor="reading-rescue-name">Your name</label><input id="reading-rescue-name" value={userName} onChange={(event) => setUserName(event.target.value)} placeholder="Enter your name" maxLength={30} required /><ProfileNameAutofill name={profileName} onSelect={setUserName} /><label htmlFor="reading-rescue-grade">Reading level or grade <span>(optional)</span></label><input id="reading-rescue-grade" value={userGrade} onChange={(event) => setUserGrade(event.target.value)} placeholder="For example, Grade 3" maxLength={30} /><button className="ff-primary" type="submit">Start Reading Rescue</button></form></section>}{phase === 'menu' && <section className="intro"><div className="ff-icon">🦊</div><h1>Choose Your Adventure</h1><p className="subtitle">Welcome, {userName}!</p><p>Choose a rescue story, read carefully, and rebuild what happened.</p><div className="ff-level-menu">{LEVELS.map((item) => <button className="ff-level" key={item.number} onClick={() => start(item.number)}><strong>Level {item.number}</strong><span>{item.name}</span><small>{item.description}</small></button>)}</div><section className="ff-minigames" aria-labelledby="ff-minigames-title"><h2 id="ff-minigames-title">Mini Games</h2><div className="ff-minigame-grid"><button className="ff-minigame" onClick={() => setPhase('letter-game')}><span aria-hidden="true">🔍</span><strong>Find the Letter A–Z</strong><small>Find the hidden letter across 26 levels.</small></button><button className="ff-minigame" onClick={() => setPhase('christmas-rescue')}><span aria-hidden="true">🎅</span><strong>Santa’s Christmas Rescue</strong><small>Climb, dodge, and rescue Teacher Tanya.</small></button><button className="ff-minigame" onClick={() => setPhase('winter-lantern-story')}><span aria-hidden="true">🏮</span><strong>The Lost Festival Lantern</strong><small>Read five chapters and help a team find a lost lantern and kitten.</small></button></div></section></section>}</main></div>;
 }
 
 const CSS = `
@@ -725,22 +735,51 @@ const CSS = `
 }
 .ff-welcome-start {
   position: absolute;
-  top: 68%;
+  top: 71%;
   left: 50%;
-  width: min(23vw, 360px);
-  min-width: min(210px, 80vw);
-  height: clamp(54px, 9vh, 88px);
+  width: min(24vw, 360px);
+  min-width: min(220px, 82vw);
+  height: clamp(62px, 10.5vh, 94px);
   transform: translate(-50%, -50%);
   border: 0;
   border-radius: 999px;
   background: transparent;
   color: #522d16;
-  font: 950 clamp(.8rem, 2.2vw, 1.2rem)/1.1 Inter, sans-serif;
+  font: 950 clamp(1.05rem, 2.2vw, 1.5rem)/1.1 Inter, sans-serif;
+  letter-spacing: .02em;
   cursor: pointer;
   transition: filter .18s ease, transform .18s ease;
 }
 .ff-welcome-start:hover { filter: brightness(1.08); transform: translate(-50%, -52%); }
 .ff-welcome-start:focus-visible { outline: 4px solid #fff8d9; outline-offset: 2px; }
+@media (max-width: 600px) {
+  .ff-welcome-start { top: 70%; width: min(64vw, 360px); }
+}
+.ff-minigames { margin: 28px auto 0; text-align: left; }
+.ff-minigames h2 { margin: 0 0 12px; color: var(--rr-text); font-size: clamp(20px, 2.4vw, 28px); }
+.ff-minigame-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.ff-minigame {
+  display: grid;
+  min-height: 120px;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-content: center;
+  align-items: center;
+  gap: 5px 12px;
+  padding: 18px;
+  border: 1px solid var(--rr-border);
+  border-radius: 18px;
+  background: linear-gradient(145deg, #fff, var(--rr-parchment));
+  color: var(--rr-text);
+  text-align: left;
+  box-shadow: 0 8px 20px rgba(40, 25, 20, .08);
+  cursor: pointer;
+}
+.ff-minigame:hover { border-color: var(--rr-coral); transform: translateY(-2px); }
+.ff-minigame:focus-visible { outline: 3px solid rgba(255, 126, 61, .6); outline-offset: 3px; }
+.ff-minigame > span { grid-row: span 2; font-size: 2rem; }
+.ff-minigame strong { color: var(--rr-plum); }
+.ff-minigame small { color: var(--rr-muted); line-height: 1.4; }
+@media (max-width: 600px) { .ff-minigame-grid { grid-template-columns: 1fr; } }
 .finn-fox--story .ff-story-layout,
 .finn-fox--story.finn-fox--tanya .ff-story-layout,
 .finn-fox--story.finn-fox--rabbit .ff-story-layout { align-items:stretch; }

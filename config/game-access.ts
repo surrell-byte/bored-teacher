@@ -35,6 +35,7 @@ export const COMING_SOON_GAME_IDS = new Set([
   'languagetower',
   'angryverbs',
   'wordquest',
+  'pizzafractions2',
 ]);
 
 export const TEACHER_PRO_GAME_IDS = new Set([
