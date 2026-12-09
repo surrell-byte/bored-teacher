@@ -138,6 +138,18 @@ export const GAME_CATALOG: Record<string, GameCatalogEntry> = {
     isNew: true,
     hasComponent: true,
   },
+  christmasfeast: {
+    name: "Christmas Feast Challenge",
+    icon: "🎄",
+    desc: "Test your knowledge of Christmas dinners, desserts, drinks, and celebrations around the world.",
+    cover: "/assets/covers/general-knowledge-quiz-cover.webp",
+    tag: { label: "General Knowledge", color: "tag-bio" },
+    badge: "15 Questions",
+    difficulty: "Mixed Skills",
+    barColor: "var(--gold)",
+    isNew: true,
+    hasComponent: true,
+  },
   generalknowledgequiz: {
     name: "General Knowledge Quiz",
     icon: "💰",

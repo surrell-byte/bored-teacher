@@ -45,6 +45,7 @@ export type GameComponentProps = {
 };
 
 export const GAME_COMPONENTS: Partial<Record<string, React.LazyExoticComponent<React.ComponentType<any>>>> = {
+  christmasfeast: lazyGame('christmasfeast', () => import('@/games/christmas-feast/ChristmasFeastChallenge.jsx')),
   nathansspacequiz: lazyGame('nathansspacequiz', () => import('@/games/nathans-space-quiz/NathansSpaceQuiz.jsx')),
   bowlingbattle: lazyGame('bowlingbattle', () => import('@/games/bowling-battle/BowlingBattle.jsx')),
   soccershootout: lazyGame('soccershootout', () => import('@/games/soccer-shootout/SoccerShootout.jsx')),

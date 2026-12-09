@@ -90,7 +90,7 @@ function getCatalogShellTheme(gameId: string) {
 }
 
 const GAMES_WITH_WELCOME = new Set([
-  'airpuck', 'animalAdventureRace', 'blockfight', 'connect4', 'farmgame', 'findmyfood', 'flagmaster', 'emojimatch', 'emojicategories',
+  'airpuck', 'animalAdventureRace', 'blockfight', 'christmasfeast', 'connect4', 'farmgame', 'findmyfood', 'flagmaster', 'emojimatch', 'emojicategories',
   'finnthefox', 'oceanquest', 'parachutedrop', 'weatherwizard',
   'phonicsadventure', 'riddlebombs', 'tictacroll', 'tornado', 'wordfusion', 'weatherwizard', 'victoryvet',
   'turbodash',
