@@ -114,11 +114,30 @@ test('work-in-progress games are marked coming soon and excluded from public lis
   const wipIds = access.match(/export const COMING_SOON_GAME_IDS = new Set\(\[([\s\S]*?)\]\);/);
 
   assert.ok(wipIds, 'work-in-progress game IDs should be configured');
-  for (const gameId of ['airpuck', 'tidaldash', 'emojicategories', 'languagetower', 'angryverbs', 'wordquest', 'pizzafractions2']) {
+  const teacherProIds = access.match(/export const TEACHER_PRO_GAME_IDS = new Set\(\[([\s\S]*?)\]\);/);
+  assert.ok(teacherProIds, 'Teacher Pro game IDs should be configured');
+  for (const gameId of ['airpuck', 'tidaldash', 'emojicategories', 'languagetower', 'angryverbs', 'wordquest']) {
     assert.match(wipIds[1], new RegExp(`'${gameId}'`), `${gameId} should be in the work-in-progress list`);
   }
+  assert.doesNotMatch(wipIds[1], /'pizzafractions2'/);
+  assert.match(teacherProIds[1], /'pizzafractions2'/);
   assert.match(games, /comingSoon=\{COMING_SOON_GAME_IDS\.has\(gameId\)\}/);
   assert.match(dashboard, /comingSoon=\{COMING_SOON_GAME_IDS\.has\(id\)\}/);
+});
+
+test('Tornado uses the supplied two-player tile game and is free to play', () => {
+  const access = read('config/game-access.ts');
+  const teacherProIds = access.match(/export const TEACHER_PRO_GAME_IDS = new Set\(\[([\s\S]*?)\]\);/);
+  const catalog = read('games/catalog.data.ts');
+  const component = read('games/tornado/Tornado.jsx');
+
+  assert.ok(teacherProIds, 'Teacher Pro game IDs should be configured');
+  assert.doesNotMatch(teacherProIds[1], /'tornado'/);
+  assert.match(catalog, /tornado:\s*\{[\s\S]*?desc: "Flip tiles for points[\s\S]*?tag: \{ label: "Strategy"/);
+  assert.match(component, /const POINT_VALUES = \[200, 800, 1000, 400, 300, 600, 100, 700\]/);
+  assert.match(component, /for \(let i = 0; i < 2; i\+\+\) d\.push\(\{ type: 'tornado' \}\)/);
+  assert.match(component, /if \(newRevealed\.every\(Boolean\)\)/);
+  assert.match(component, /className="tornado-app"/);
 });
 
 test('Lakers Showtime Racer is public and keeps its board and controls inside one game viewport', () => {
@@ -185,6 +204,9 @@ test('The shared help selector translates game-shell controls and Know It All se
   assert.match(component, /<GameHelpText english="Continue to main menu →" \/>/);
   assert.match(component, /<GameHelpText english="Check answer" \/>/);
   assert.match(component, /<GameHelpText english=\{current === total - 1 \? "See my results →" : "Next question →"\} \/>/);
+  assert.match(component, /\.kq-root\[data-screen="how-to"\] \.start-details \{\s*gap: 10px;\s*margin-top: 16px;/);
+  assert.match(component, /\.kq-root\[data-screen="how-to"\] \.hero > \.btn-primary \{\s*width: min\(100%, 720px\);\s*min-height: 60px;\s*margin-top: 10px;/);
+  assert.match(component, /@media \(max-width: 380px\)[\s\S]*?\.kq-root\[data-screen="how-to"\] \.hero > \.btn-primary \{\s*min-height: 52px;/);
   assert.match(component, /\.kq-root\[data-screen="how-to"\] \.app \{\s*min-height: calc\(100vh - 72px\);\s*align-content: center;/);
   assert.match(component, /\.kq-root\[data-screen="start"\] \.app \{\s*min-height: calc\(100vh - 72px\);\s*align-content: center;/);
   assert.match(component, /\.kq-root\[data-screen="quiz"\] \{\s*background-image: url\("\/assets\/games\/know-it-all\/know-it-all-game-bg\.webp"\);\s*background-attachment: fixed;/);
@@ -407,6 +429,24 @@ test('game menu ellipsis is centered inside its square navbar control', () => {
   assert.match(styles, /\.game-shell \.game-header-actions \.game-shell-mobile-menu-toggle > span\s*\{[^}]*line-height:\s*1;/);
 });
 
+test('Build the Tower welcome button aligns with the artwork and its stack fits the game viewport', () => {
+  const component = read('games/build-tower/BuildTower.jsx');
+
+  assert.match(component, /\.build-tower-welcome-start \{ position:absolute; left:28\.8%; top:59\.5%; width:46%; height:25\.5%;/);
+  assert.match(component, /className="build-tower-game build-tower-player-info"/);
+  assert.match(component, /className="build-tower-game build-tower-play-screen"/);
+  assert.match(component, /@media\(max-width:700px\)\{[\s\S]*?\.build-tower-welcome \{\s*background-image:url\('\/assets\/games\/build-the-tower\/build-the-tower-welcome-phone-bg\.webp'\)!important;/);
+  assert.match(component, /\.build-tower-player-info \{\s*background-image:url\('\/assets\/games\/build-the-tower\/build-the-tower-floating-islands-phone-bg\.webp'\)!important;/);
+  assert.match(component, /\.build-tower-play-screen \{\s*background-image:url\('\/assets\/games\/build-the-tower\/build-the-tower-game-phone-bg\.webp'\)!important;/);
+  assert.match(component, /\.build-tower-welcome-start \{\s*left:13%;\s*top:55%;\s*width:75%;\s*height:18%;/);
+  assert.match(component, /\.build-tower-layout \{[\s\S]*?flex: 1;[\s\S]*?min-height: 0;[\s\S]*?flex-wrap: nowrap;/);
+  assert.match(component, /width: clamp\(88px, min\(var\(--block-width\), 190px, 28vw\), 190px\);/);
+  assert.match(component, /\.build-tower-block \{[\s\S]*?height: min\(var\(--block-height\), 8vh\);[\s\S]*?max-height: 64px;/);
+  for (const asset of ['build-the-tower-welcome-phone-bg.webp', 'build-the-tower-floating-islands-phone-bg.webp', 'build-the-tower-game-phone-bg.webp']) {
+    assert.ok(fs.existsSync(path.join(root, 'public/assets/games/build-the-tower', asset)), `${asset} should exist`);
+  }
+});
+
 test('account name is the default Player 1 name for games with name setup', () => {
   const consumers = [
     ['games/alphabet-hunt/AlphabetHunt.jsx', /useState\(profileName \|\| ''\)/],
@@ -453,11 +493,13 @@ test('portrait game controls remain usable and Find My Food splash has an aligne
   const lookAndSay = read('games/look-and-say/LookAndSay.css');
   const findMyFood = read('games/find-my-food/FindMyFood.jsx');
   const miniRacer = read('games/mini-racer/MiniRacer.jsx');
+  const route = read('app/games/[game]/page.tsx');
   const mobileShell = read('app/globals.css');
 
   assert.match(lookAndSay, /\.start-hotspot[\s\S]*background: #075985;[\s\S]*color: #fff/);
   assert.match(findMyFood, /className="ff-food-start-hitbox"[^>]*onClick=\{\(\) => setScreen\("player-info"\)\}/);
   assert.match(findMyFood, /ff-food-start-hitbox \{ left:24%; top:86%; width:52%; height:12%; \}/);
+  assert.match(route, /const \[findMyFoodTheme, setFindMyFoodTheme\] = useState\('forest'\)/);
   assert.match(miniRacer, /aria-label="Steer left"[\s\S]*onPointerDown/);
   assert.match(miniRacer, /aria-label="Accelerate"[\s\S]*onPointerDown/);
   assert.match(mobileShell, /game-shell-topbar-stats > label\.game-shell-header-action[\s\S]*width: 116px/);
@@ -543,6 +585,17 @@ test('Connect 4 status cards flank a brighter board with readable cell coordinat
   assert.match(component, /color-mix\(in srgb, var\(--badge-a\) 55%, transparent\)/);
   assert.match(component, /\.c4-side-panel\.active \.c4-side-avatar \{ animation: c4Glow/);
   assert.doesNotMatch(component, /\.c4-side-panel\.active \.c4-side-avatar \{ animation: c4Float/);
+});
+
+test('Connect 4 lets players choose the first turn before each round', () => {
+  const component = read('games/connect-4/Connect4.jsx');
+
+  assert.match(component, /const \[firstPlayer, setFirstPlayer\] = useState\(1\)/);
+  assert.match(component, /setCurrent\(firstPlayer\);[\s\S]*?\}, \[firstPlayer\]\)/);
+  assert.equal((component.match(/<FirstTurnChoice/g) || []).length, 2);
+  assert.match(component, /aria-pressed=\{firstPlayer === number\}/);
+  assert.match(component, /p2Name=\{mode === "ai" \? "AI" : p2Name \|\| "Player 2"\}/);
+  assert.match(component, /\.c4-first-turn-option\.active \{/);
 });
 
 test('Number Clouds menu label and game navbar controls stay grouped', () => {
@@ -734,14 +787,31 @@ test('Money Blocks keeps account cards in its shell viewport and centers respons
   assert.match(styles, /\.money-blocks \.setup-name-input \{[\s\S]*font: 500 1\.08rem/);
   assert.match(styles, /\.money-blocks \.avatar-btn \{[\s\S]*font-size: 1\.8rem/);
   assert.match(styles, /\.game \{[\s\S]*height: 100%;[\s\S]*max-height: 100%/);
+  assert.match(component, /className="money-blocks-game-topbar"/);
+  assert.match(styles, /\.money-blocks-game-topbar \{\s*display: flex;/);
+  assert.match(styles, /\.money-blocks \.brand \{\s*display: block;/);
+  assert.match(styles, /@media \(max-width: 900px\) \{[\s\S]*\.money-blocks \{\s*height: auto;\s*min-height: 100%;\s*overflow: visible;[\s\S]*\.money-blocks \.game \{\s*height: auto;\s*min-height: 100%;\s*max-height: none;[\s\S]*\.layout \{\s*flex: 0 0 auto;/);
   assert.match(styles, /\.reveal-face\.back \{[\s\S]*align-items: center;[\s\S]*text-align: center/);
   assert.match(styles, /\.reveal-symbol \{ flex: 0 0 auto; max-width: 100%; font-size: 2\.15em/);
   assert.match(styles, /\.reveal-preview \{ width: 100%; max-height: 5em; overflow: hidden;[\s\S]*text-align: center/);
   assert.match(styles, /\.reveal-overlay\.centered \{[\s\S]*width: clamp\(240px, 36vmin, 400px\);[\s\S]*font-size: clamp\(24px, 3vmin, 38px\)/);
   assert.match(styles, /@media \(max-width: 600px\) \{[\s\S]*\.reveal-overlay\.centered \{[\s\S]*width: min\(84vw, 360px\);[\s\S]*height: min\(46vh, 380px\)/);
-  assert.match(component, /className="screen-overlay welcome-overlay"/);
+  assert.match(component, /data-screen=\{screen\}/);
+  assert.match(component, /data-screen="victory"/);
+  assert.match(component, /className="welcome-start-hitbox"[^>]*aria-label="Start Money Blocks"/);
   assert.ok(component.indexOf('className="side-panels"') < component.indexOf('className="side-buttons"'));
-  assert.match(styles, /\.screen-overlay\.welcome-overlay \{\s*align-items: center;/);
+  assert.match(styles, /\.money-blocks\[data-screen="welcome"\] \{\s*background-image: url\("\/assets\/images\/money-blocks-splash-bg\.webp"\);/);
+  assert.match(styles, /\.money-blocks\[data-screen="setup"\] \{\s*background-image: url\("\/assets\/images\/money-blocks-player%20selection-bg\.webp"\);/);
+  assert.match(styles, /\.money-blocks\[data-screen="victory"\] \{\s*background-image: url\("\/assets\/images\/money-blocks-victory-bg\.webp"\);/);
+  assert.match(styles, /\.money-blocks\[data-screen="setup"\] \.screen-overlay \{\s*background: transparent;\s*backdrop-filter: none;/);
+  assert.match(styles, /\.money-blocks\[data-screen="setup"\] \.setup-start \{\s*position: absolute;\s*left: 28\.5%;\s*bottom: 4\.2%;\s*width: 42\.5%;\s*height: 10%;/);
+  assert.match(styles, /@media \(max-width: 600px\) \{[\s\S]*\.screen-overlay \{\s*top: 61px;/);
+  assert.match(styles, /\.money-blocks\[data-screen="setup"\] \.setup-start \{\s*position: static;\s*width: 100%;\s*height: 54px;/);
+  assert.ok(component.indexOf('className="setup-box"') < component.indexOf('className="setup-start"'));
+  assert.match(styles, /\.money-blocks\[data-screen="victory"\] \.winner-overlay \{\s*background: transparent;\s*backdrop-filter: none;/);
+  for (const asset of ['money-blocks-splash-bg.webp', 'money-blocks-player selection-bg.webp', 'money-blocks-victory-bg.webp']) {
+    assert.ok(fs.existsSync(path.join(root, 'public/assets/images', asset)), `${asset} should exist`);
+  }
   assert.match(styles, /\.tile-letter \{[\s\S]*font-size: clamp\(14px, 2vw, 24px\)/);
   assert.match(styles, /\.avatar \{[\s\S]*font-size: 1\.5rem/);
   assert.match(original, /font-family:'Fraunces', serif/);
@@ -1613,6 +1683,8 @@ test('Block Fight card mode shows numbered card backs below the moon and moves t
   assert.match(component, /const W = 800, GROUND = 360/);
   assert.match(component, /<div className="bf-face bf-back"><span className="bf-q">\{i \+ 1\}<\/span><\/div>/);
   assert.doesNotMatch(component, /\.bf-num/);
+  assert.match(component, /\.bf-root-adventure \.bf-canvas \{ width: 100%; height: 100%; max-width: none;/);
+  assert.match(component, /\.bf-root-adventure \.bf-tip \{ width: max-content; max-width: calc\(100% - 24px\); white-space: normal;/);
   assert.match(component, /\.bf-cm-side \{\s*position: absolute; top: 25%/);
   assert.match(styles, /\.game-shell--blockfight \.game-header-actions \{ width: 100%; justify-content: flex-end; \}/);
   assert.match(styles, /@media \(orientation: landscape\) and \(max-width: 1023px\) \{\s+\.game-shell--blockfight \.game-header-default \{ flex-wrap: wrap; \}\s+\.game-shell--blockfight \.game-header-title \{ flex: 0 0 100%; width: 100%; \}\s+\.game-shell--blockfight \.game-header-actions \{ width: 100%; justify-content: flex-end; \}/);
@@ -1649,6 +1721,13 @@ test('account and support communications use the requested sender and protected 
 
 test('phone welcome backgrounds stay paired with clickable start controls and their correct mappings', () => {
   const audits = [
+    {
+      name: 'Build the Tower',
+      asset: '/assets/games/build-the-tower/build-the-tower-welcome-phone-bg.webp',
+      files: ['games/build-tower/BuildTower.jsx'],
+      button: /className="build-tower-welcome-start"[^>]*onClick=\{\(\) => setScreen\('player-info'\)\}/,
+      portrait: /\.build-tower-welcome-start \{\s*left:13%;\s*top:55%;\s*width:75%;\s*height:18%;/,
+    },
     {
       name: 'Fry the Egg',
       asset: '/assets/games/fry-the-egg/splash-mobile.webp',

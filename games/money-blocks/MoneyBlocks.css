@@ -167,6 +167,32 @@
   transition: background 1.2s ease;
 }
 
+.money-blocks[data-screen="welcome"],
+.money-blocks[data-screen="setup"],
+.money-blocks[data-screen="victory"] {
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
+}
+
+.money-blocks[data-screen="welcome"] {
+  background-image: url("/assets/images/money-blocks-splash-bg.webp");
+}
+
+.money-blocks[data-screen="setup"] {
+  background-image: url("/assets/images/money-blocks-player%20selection-bg.webp");
+}
+
+.money-blocks[data-screen="victory"] {
+  background-image: url("/assets/images/money-blocks-victory-bg.webp");
+}
+
+.money-blocks[data-screen="welcome"]::before,
+.money-blocks[data-screen="setup"]::before,
+.money-blocks[data-screen="victory"]::before {
+  display: none;
+}
+
 .money-blocks::before {
   content: "";
   position: absolute;
@@ -186,6 +212,65 @@
   z-index: 5;
 }
 
+.money-blocks[data-screen="setup"] .screen-overlay {
+  background: transparent;
+  backdrop-filter: none;
+}
+
+.money-blocks[data-screen="setup"] .setup-box {
+  width: min(720px, 90vw);
+  padding: 28px 20px 26px;
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.money-blocks[data-screen="setup"] .setup-start {
+  position: absolute;
+  left: 28.5%;
+  bottom: 4.2%;
+  width: 42.5%;
+  height: 10%;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  color: #21180c;
+  box-shadow: none;
+}
+
+.money-blocks[data-screen="setup"] .setup-start:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 4px;
+}
+
+.money-blocks[data-screen="welcome"] .welcome-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+}
+
+.welcome-start-hitbox {
+  position: absolute;
+  top: 69%;
+  left: 30.5%;
+  width: 39%;
+  height: 23%;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: transparent;
+  font-size: 0;
+  pointer-events: auto;
+}
+
+.welcome-start-hitbox:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 4px;
+}
+
 .welcome-box, .setup-box, .htp-modal {
   position: relative;
   width: min(840px, 90vw);
@@ -198,10 +283,6 @@
 .welcome-box {
   padding: 40px 36px 28px;
   text-align: center;
-}
-
-.welcome-overlay {
-  align-items: center;
 }
 
 .welcome-eyebrow, .setup-eyebrow, .htp-eyebrow, .winner-eyebrow {
@@ -349,12 +430,16 @@
   gap: 10px;
 }
 
-.topbar {
+.money-blocks-game-topbar {
   display: flex;
   align-items: center;
   justify-content: flex-start;
   padding: 4px 4px 0;
   flex-shrink: 0;
+}
+
+.money-blocks .brand {
+  display: block;
 }
 
 .brand .eyebrow {
@@ -665,6 +750,11 @@
   padding: 24px;
 }
 
+.money-blocks[data-screen="victory"] .winner-overlay {
+  background: transparent;
+  backdrop-filter: none;
+}
+
 .winner-overlay .winner-eyebrow,
 .winner-overlay .winner-title,
 .winner-overlay .winner-name,
@@ -942,10 +1032,27 @@
 }
 
 @media (max-width: 900px) {
+  .money-blocks {
+    height: auto;
+    min-height: 100%;
+    overflow: visible;
+  }
+
+  .money-blocks .game {
+    height: auto;
+    min-height: 100%;
+    max-height: none;
+  }
+
   .layout {
+    flex: 0 0 auto;
     grid-template-columns: 1fr;
     grid-template-rows: auto auto;
     gap: 14px;
+  }
+
+  .side {
+    overflow: visible;
   }
 
   .board {
@@ -980,21 +1087,47 @@
 }
 
 @media (max-width: 600px) {
-  .money-blocks { height: auto; min-height: 100%; overflow-y: auto; }
-  .money-blocks .game { height: auto; min-height: 100%; max-height: none; padding-bottom: 16px; }
   .screen-overlay {
+    top: 61px;
     align-items: flex-start;
     overflow-y: auto;
     padding: 14px 10px 24px;
   }
 
-  .screen-overlay.welcome-overlay {
-    align-items: center;
+  .money-blocks[data-screen="welcome"] .welcome-start-hitbox {
+    left: 0;
+    width: 100%;
   }
 
-  .setup-box {
+  .money-blocks[data-screen="setup"] .setup-box {
     width: min(100%, 520px);
     padding: 22px 16px 20px;
+    max-height: none;
+    overflow: visible;
+  }
+
+  .money-blocks[data-screen="setup"] .setup-header {
+    display: block;
+    text-align: center;
+  }
+
+  .money-blocks[data-screen="setup"] .setup-title {
+    font-size: clamp(1.7rem, 8vw, 2.2rem);
+  }
+
+  .money-blocks[data-screen="setup"] .setup-player {
+    background: rgba(15, 13, 12, 0.92);
+  }
+
+  .money-blocks[data-screen="setup"] .setup-start {
+    position: static;
+    width: 100%;
+    height: 54px;
+    margin: 14px 0 0;
+    padding: 15px 28px;
+    background: linear-gradient(180deg, var(--gold-bright), var(--gold));
+    color: #100e0d;
+    box-shadow: 0 10px 18px rgba(201, 169, 97, 0.28);
   }
 
   .setup-players {

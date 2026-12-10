@@ -155,7 +155,7 @@ export default function GamePage() {
   const [whatsMissingHud, setWhatsMissingHud] = useState<any>(null);
   const [whatsMissingTheme, setWhatsMissingTheme] = useState('green');
   const [moneyBlocksTheme, setMoneyBlocksTheme] = useState('black');
-  const [findMyFoodTheme, setFindMyFoodTheme] = useState('safari');
+  const [findMyFoodTheme, setFindMyFoodTheme] = useState('forest');
   const [mathRacingHud, setMathRacingHud] = useState<any>(null);
   const [colourClashHud, setColourClashHud] = useState<ColourClashHud | null>(null);
   const [sentenceBuilderHud, setSentenceBuilderHud] = useState<{ level: number; score: number }>({ level: 1, score: 0 });

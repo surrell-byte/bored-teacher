@@ -621,9 +621,9 @@ export const GAME_CATALOG: Record<string, GameCatalogEntry> = {
   tornado: {
     name: "Tornado",
     icon: "🌪️",
-    desc: "A whirlwind vocab challenge — answer before the storm sweeps your score away.",
+    desc: "Flip tiles for points, steal from rivals, and protect your score from tornadoes in a two-player battle.",
     cover: "/assets/covers/tornado-cover.webp",
-    tag: { label: "Vocabulary", color: "tag-vocab" },
+    tag: { label: "Strategy", color: "tag-bio" },
     badge: "Storm",
     difficulty: "Intermediate",
     barColor: "var(--red)",

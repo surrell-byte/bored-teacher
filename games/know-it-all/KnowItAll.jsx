@@ -361,6 +361,19 @@ export default function KnowItAll({ onComplete, profileName = "" }) {
       align-content: center;
     }
     .kq-root[data-screen="how-to"] .quiz-card { display: none; }
+    .kq-root[data-screen="how-to"] .hero {
+      padding: clamp(28px, 4vh, 44px) clamp(20px, 4vw, 48px);
+    }
+    .kq-root[data-screen="how-to"] .start-details {
+      gap: 10px;
+      margin-top: 16px;
+    }
+    .kq-root[data-screen="how-to"] .hero > .btn-primary {
+      width: min(100%, 720px);
+      min-height: 60px;
+      margin-top: 10px;
+      padding: 18px 28px;
+    }
     .kq-root .hero,
     .kq-root .quiz-card {
       background: rgba(255,255,255,0.72);
@@ -857,6 +870,22 @@ export default function KnowItAll({ onComplete, profileName = "" }) {
       .kq-root .stats {
         grid-template-columns: 1fr;
       }
+      .kq-root[data-screen="how-to"] .stats {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+      }
+      .kq-root[data-screen="how-to"] .stat {
+        padding: 10px 6px;
+      }
+      .kq-root[data-screen="how-to"] .stat span {
+        font-size: 0.62rem;
+      }
+      .kq-root[data-screen="how-to"] .hero {
+        padding: 24px 16px;
+      }
+      .kq-root[data-screen="how-to"] .start-details {
+        margin-top: 12px;
+      }
       .kq-root .quiz-card {
         padding: 16px;
       }
@@ -913,6 +942,101 @@ export default function KnowItAll({ onComplete, profileName = "" }) {
       }
       .kq-root .question-visual img {
         height: clamp(160px, 26vh, 320px);
+      }
+    }
+    @media (max-width: 380px) {
+      .kq-root[data-screen="how-to"] .app {
+        min-height: 0;
+        align-content: start;
+      }
+      .kq-root[data-screen="how-to"] .hero {
+        padding: 14px 12px;
+      }
+      .kq-root[data-screen="how-to"] .eyebrow {
+        padding: 6px 8px;
+        font-size: 0.64rem;
+        line-height: 1.2;
+      }
+      .kq-root[data-screen="how-to"] .hero h1 {
+        margin: 10px auto 6px;
+        font-size: clamp(1.65rem, 8vw, 2rem);
+      }
+      .kq-root[data-screen="how-to"] .subtitle {
+        font-size: 0.9rem;
+        line-height: 1.35;
+      }
+      .kq-root[data-screen="how-to"] .stats {
+        margin-top: 12px;
+        gap: 6px;
+      }
+      .kq-root[data-screen="how-to"] .stat {
+        gap: 3px;
+        padding: 7px 4px;
+        border-radius: 14px;
+      }
+      .kq-root[data-screen="how-to"] .stat strong {
+        font-size: 1.2rem;
+      }
+      .kq-root[data-screen="how-to"] .stat span {
+        font-size: 0.5rem;
+        letter-spacing: 0;
+      }
+      .kq-root[data-screen="how-to"] .start-details {
+        gap: 6px;
+        margin-top: 8px;
+      }
+      .kq-root[data-screen="how-to"] .detail-chip {
+        padding: 7px 9px;
+        font-size: 0.82rem;
+        line-height: 1.25;
+      }
+      .kq-root[data-screen="how-to"] .hero > .btn-primary {
+        min-height: 52px;
+        margin-top: 6px;
+        padding: 12px 10px;
+        font-size: 0.92rem;
+      }
+    }
+    @media (max-height: 500px) {
+      .kq-root[data-screen="how-to"] .app {
+        min-height: 0;
+        align-content: start;
+      }
+      .kq-root[data-screen="how-to"] .hero {
+        padding: 12px 16px;
+      }
+      .kq-root[data-screen="how-to"] .eyebrow {
+        padding: 4px 10px;
+        font-size: 0.68rem;
+      }
+      .kq-root[data-screen="how-to"] .hero h1 {
+        margin: 8px auto 4px;
+        font-size: clamp(1.8rem, 5vh, 2.3rem);
+      }
+      .kq-root[data-screen="how-to"] .subtitle {
+        font-size: 0.9rem;
+        line-height: 1.3;
+      }
+      .kq-root[data-screen="how-to"] .stats {
+        margin-top: 8px;
+        gap: 6px;
+      }
+      .kq-root[data-screen="how-to"] .stat {
+        gap: 3px;
+        padding: 6px;
+      }
+      .kq-root[data-screen="how-to"] .start-details {
+        gap: 6px;
+        margin-top: 8px;
+      }
+      .kq-root[data-screen="how-to"] .detail-chip {
+        padding: 6px 8px;
+        font-size: 0.78rem;
+      }
+      .kq-root[data-screen="how-to"] .hero > .btn-primary {
+        min-height: 48px;
+        margin-top: 6px;
+        padding: 10px 18px;
       }
     }
   `;

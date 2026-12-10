@@ -82,11 +82,11 @@ export default function BuildTower({ onComplete, profileName }) {
   };
 
   if (screen === 'welcome') return <main className="build-tower-game build-tower-welcome" style={{ backgroundImage: "url('/assets/games/build-the-tower/build-the-tower-welcome-screen.webp')" }}><style>{STYLES}</style><button className="build-tower-welcome-start" type="button" onClick={() => setScreen('player-info')}><span aria-hidden="true">▶</span> Start Building</button></main>;
-  if (screen === 'player-info') return <main className="build-tower-game" style={{ backgroundImage: "linear-gradient(rgba(34,12,72,.28),rgba(34,12,72,.28)), url('/assets/games/build-the-tower/build-the-tower-floating-islands-bg.webp')" }}><style>{STYLES}</style><div className="build-tower-menu"><div className="build-tower-menu-icon">👷</div><h2>Builder info</h2><label><span>Your name</span><input value={playerName} onChange={event => setPlayerName(event.target.value)} placeholder="Enter your name" /></label><ProfileNameAutofill name={profileName} onSelect={setPlayerName} /><button type="button" disabled={!playerName.trim()} onClick={() => setScreen('levels')}>Continue</button></div></main>;
+  if (screen === 'player-info') return <main className="build-tower-game build-tower-player-info" style={{ backgroundImage: "linear-gradient(rgba(34,12,72,.28),rgba(34,12,72,.28)), url('/assets/games/build-the-tower/build-the-tower-floating-islands-bg.webp')" }}><style>{STYLES}</style><div className="build-tower-menu"><div className="build-tower-menu-icon">👷</div><h2>Builder info</h2><label><span>Your name</span><input value={playerName} onChange={event => setPlayerName(event.target.value)} placeholder="Enter your name" /></label><ProfileNameAutofill name={profileName} onSelect={setPlayerName} /><button type="button" disabled={!playerName.trim()} onClick={() => setScreen('levels')}>Continue</button></div></main>;
   if (screen === 'levels') return <main className="build-tower-game" style={{ backgroundImage: "linear-gradient(rgba(34,12,72,.28),rgba(34,12,72,.28)), url('/assets/games/build-the-tower/build-the-tower-jungle-bg.webp')" }}><style>{STYLES}</style><div className="build-tower-menu"><div className="build-tower-menu-icon">🎯</div><h2>Choose a level</h2><div className="build-tower-levels"><button type="button" onClick={() => { setLevel(1); setScreen('game'); restartRound(); }}>Level 1<small>Available now</small></button><button type="button" disabled>Level 2<small>Coming soon</small></button><button type="button" disabled>Level 3<small>Coming soon</small></button></div></div></main>;
 
   return (
-    <main className="build-tower-game" style={{ backgroundImage: "linear-gradient(rgba(34,12,72,.28),rgba(34,12,72,.28)), url('/assets/games/build-the-tower/build-the-tower-game-bg.webp')" }}>
+    <main className="build-tower-game build-tower-play-screen" style={{ backgroundImage: "linear-gradient(rgba(34,12,72,.28),rgba(34,12,72,.28)), url('/assets/games/build-the-tower/build-the-tower-game-bg.webp')" }}>
       <style>{STYLES}</style>
 
       <div className="build-tower-shell">
@@ -97,7 +97,7 @@ export default function BuildTower({ onComplete, profileName }) {
             <div className="build-tower-label">🧱 Pick a block:</div>
             <div className="build-tower-pool">
               {numbers.map((number) => (
-                <button key={number} type="button" className="build-tower-block" style={{ width: `clamp(88px, ${60 + number * 16}px, 190px)`, height: `clamp(62px, ${44 + number * 7}px, 112px)`, background: `linear-gradient(135deg, ${COLORS[number % COLORS.length][0]}, ${COLORS[number % COLORS.length][1]})` }} onClick={() => moveToTower(number)}>
+                <button key={number} type="button" className="build-tower-block" style={{ '--block-width': `${60 + number * 16}px`, '--block-height': `${44 + number * 7}px`, background: `linear-gradient(135deg, ${COLORS[number % COLORS.length][0]}, ${COLORS[number % COLORS.length][1]})` }} onClick={() => moveToTower(number)}>
                   {number}
                 </button>
               ))}
@@ -108,7 +108,7 @@ export default function BuildTower({ onComplete, profileName }) {
             <div className="build-tower-tower-label">🏰 Your Tower</div>
             <div className="build-tower-tower">
               {towerOrder.map((number, index) => (
-                <button key={`${number}-${index}`} type="button" className="build-tower-block in-tower" style={{ width: `clamp(88px, ${60 + number * 16}px, 190px)`, height: `clamp(62px, ${44 + number * 7}px, 112px)`, background: `linear-gradient(135deg, ${COLORS[number % COLORS.length][0]}, ${COLORS[number % COLORS.length][1]})` }} onClick={() => removeFromTower(index)}>
+                <button key={`${number}-${index}`} type="button" className="build-tower-block in-tower" style={{ '--block-width': `${60 + number * 16}px`, '--block-height': `${44 + number * 7}px`, background: `linear-gradient(135deg, ${COLORS[number % COLORS.length][0]}, ${COLORS[number % COLORS.length][1]})` }} onClick={() => removeFromTower(index)}>
                   {number}
                 </button>
               ))}
@@ -131,28 +131,33 @@ export default function BuildTower({ onComplete, profileName }) {
 
 const STYLES = `
 .build-tower-game {
-  min-height: 100%;
+  height: 100%;
+  min-height: 0;
   width: 100%;
   display: grid;
   place-items: center;
+  overflow: hidden;
   background: linear-gradient(180deg, #2c1654 0%, #4a0e8f 40%, #7b2ff7 100%);
   color: white;
   font-family: 'Nunito', var(--font-body), sans-serif;
 }
 .build-tower-shell {
-  width: min(96vw, 1480px);
-  padding: 20px 16px 32px;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  padding: clamp(8px, 1.5vh, 16px) clamp(10px, 2vw, 24px);
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: space-between;
   text-align: center;
 }
-.build-tower-welcome { position:relative; min-height:100%; background-position:center; background-size:cover; background-repeat:no-repeat; }
-.build-tower-welcome-start { position:absolute; left:50%; bottom:5%; transform:translateX(-50%); width:min(48%,640px); min-height:64px; border:3px solid #fff1a8; border-radius:24px; padding:12px 24px; display:flex; align-items:center; justify-content:center; gap:14px; background:linear-gradient(180deg,rgba(255,207,79,.42),rgba(131,57,12,.48)); box-shadow:0 0 12px #fff2a8,0 0 32px rgba(255,174,42,.92),inset 0 0 20px rgba(255,247,190,.2); color:#fffdf0; font-family:'Fredoka One','Trebuchet MS',sans-serif; font-size:clamp(1.35rem,2.4vw,2.15rem); font-weight:900; text-shadow:0 3px 2px #6e3214,0 0 12px rgba(255,224,126,.8); cursor:pointer; transition:transform .18s ease,box-shadow .18s ease,background .18s ease; }
-.build-tower-welcome-start:hover { transform:translateX(-50%) translateY(-3px) scale(1.02); background:linear-gradient(180deg,rgba(255,222,115,.56),rgba(159,74,17,.58)); box-shadow:0 0 16px #fff6c4,0 0 42px rgba(255,190,58,1),inset 0 0 24px rgba(255,247,190,.28); }
-.build-tower-welcome-start:active { transform:translateX(-50%) scale(.99); }
+.build-tower-welcome { position:relative; height:100%; min-height:0; background-position:center; background-size:cover; background-repeat:no-repeat; }
+.build-tower-welcome-start { position:absolute; left:28.8%; top:59.5%; width:46%; height:25.5%; min-height:0; border:0; border-radius:28px; padding:12px 24px; display:flex; align-items:center; justify-content:center; gap:14px; background:transparent; box-shadow:none; color:#fffdf0; font-family:'Fredoka One','Trebuchet MS',sans-serif; font-size:clamp(1.15rem,2.4vw,2rem); font-weight:900; text-shadow:0 3px 2px #6e3214,0 0 12px rgba(255,224,126,.8); cursor:pointer; transition:box-shadow .18s ease,background .18s ease; }
+.build-tower-welcome-start:hover { background:rgba(255,255,255,.08); box-shadow:0 0 22px rgba(255,190,58,.38); }
+.build-tower-welcome-start:active { background:rgba(255,255,255,.12); }
 .build-tower-welcome-start:focus-visible { outline:4px solid white; outline-offset:5px; }
-.build-tower-menu { width:min(100%,560px); padding:36px 28px; border-radius:24px; background:rgba(255,255,255,.12); text-align:center; box-shadow:0 18px 50px rgba(0,0,0,.25); }
+.build-tower-menu { width:min(100%,560px); padding:36px 28px; border-radius:24px; background:rgba(255,255,255,.08); text-align:center; box-shadow:0 14px 40px rgba(0,0,0,.2); }
 .build-tower-menu-icon { font-size:4rem; }
 .build-tower-menu h2 { margin:8px 0; color:#ffe66d; font-size:2rem; }
 .build-tower-menu p { color:#eadfff; }
@@ -184,15 +189,21 @@ const STYLES = `
   margin-top: 8px;
 }
 .build-tower-layout {
+  width: 100%;
+  flex: 1;
+  min-height: 0;
   display: flex;
-  gap: clamp(2rem, 7vw, 8rem);
-  align-items: flex-end;
-  flex-wrap: wrap;
+  gap: clamp(8px, 2vw, 28px);
+  align-items: stretch;
+  flex-wrap: nowrap;
   justify-content: center;
-  margin-top: 18px;
+  margin-top: 8px;
 }
 .build-tower-pool-panel,
 .build-tower-tower-panel {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -206,25 +217,30 @@ const STYLES = `
 }
 .build-tower-pool {
   display: flex;
+  flex: 1;
+  width: 100%;
   flex-wrap: wrap;
-  gap: 14px;
+  gap: clamp(4px, 1vw, 12px);
   justify-content: center;
   align-items: flex-end;
-  max-width: min(48vw, 700px);
-  min-height: clamp(200px, 34vh, 380px);
-  padding: 18px;
+  align-content: center;
+  max-width: 100%;
+  min-height: 0;
+  padding: clamp(6px, 1vh, 14px);
   background: rgba(255,255,255,0.08);
   border-radius: 20px;
   border: 2px dashed rgba(255,255,255,0.3);
 }
 .build-tower-tower {
   display: flex;
+  flex: 1;
+  width: 100%;
   flex-direction: column-reverse;
   align-items: center;
-  gap: 4px;
-  min-height: clamp(260px, 42vh, 500px);
-  width: min(38vw, 520px);
+  gap: clamp(2px, .5vh, 4px);
+  min-height: 0;
   justify-content: flex-start;
+  overflow: hidden;
 }
 .build-tower-pool-panel.is-empty { display: none; }
 .build-tower-block {
@@ -232,6 +248,12 @@ const STYLES = `
   border: none;
   border-radius: 10px;
   display: flex;
+  flex: 0 1 auto;
+  width: clamp(88px, min(var(--block-width), 190px, 28vw), 190px);
+  max-width: 100%;
+  height: min(var(--block-height), 8vh);
+  min-height: 0;
+  max-height: 64px;
   align-items: center;
   justify-content: center;
   font-family: 'Fredoka One', 'Trebuchet MS', sans-serif;
@@ -244,23 +266,23 @@ const STYLES = `
 }
 .build-tower-block:hover { transform: scale(1.08); }
 .build-tower-base {
-  width: 160px;
-  height: 16px;
+  width: min(160px, 58%);
+  height: 12px;
   background: linear-gradient(135deg, #8b5e3c, #5d3a1a);
   border-radius: 8px;
   box-shadow: 0 6px 15px rgba(0,0,0,0.4);
   margin-top: 6px;
 }
 .build-tower-feedback {
-  min-height: 2rem;
-  margin-top: 14px;
-  font-size: 1.5rem;
+  min-height: 1.5rem;
+  margin-top: 6px;
+  font-size: clamp(.85rem, 2vh, 1.25rem);
   font-weight: 900;
 }
 .build-tower-actions {
   display: flex;
-  gap: 1rem;
-  margin-top: 12px;
+  gap: .75rem;
+  margin-top: 8px;
   flex-wrap: wrap;
   justify-content: center;
 }
@@ -283,5 +305,35 @@ const STYLES = `
   background: linear-gradient(135deg, #f72585, #b5179e);
   color: white;
 }
-@media(max-width:700px){.build-tower-shell{width:100%;}.build-tower-layout{gap:1.5rem}.build-tower-pool{max-width:94vw}.build-tower-tower{width:90vw;min-height:200px}.build-tower-welcome-start{width:72%;min-height:58px;bottom:6%;border-radius:18px;padding:10px 16px;font-size:1.45rem}}
+@media(max-width:700px){
+  .build-tower-welcome,
+  .build-tower-player-info,
+  .build-tower-play-screen {
+    background-position:center;
+    background-repeat:no-repeat;
+    background-size:cover;
+  }
+  .build-tower-welcome {
+    background-image:url('/assets/games/build-the-tower/build-the-tower-welcome-phone-bg.webp')!important;
+  }
+  .build-tower-player-info {
+    background-image:url('/assets/games/build-the-tower/build-the-tower-floating-islands-phone-bg.webp')!important;
+  }
+  .build-tower-play-screen {
+    background-image:url('/assets/games/build-the-tower/build-the-tower-game-phone-bg.webp')!important;
+  }
+  .build-tower-layout { gap:8px; }
+  .build-tower-welcome-start {
+    left:13%;
+    top:55%;
+    width:75%;
+    height:18%;
+    padding:8px 12px;
+    border-radius:18px;
+    font-size:clamp(1.05rem,5vw,1.45rem);
+  }
+  .build-tower-actions { gap:8px; }
+  .build-tower-actions button { padding:9px 14px; font-size:1rem; }
+}
+@media(max-height:560px){.build-tower-instruction{font-size:.9rem}.build-tower-feedback{min-height:1.1rem;margin-top:2px}.build-tower-actions{margin-top:4px}.build-tower-label,.build-tower-tower-label{margin-bottom:4px;font-size:.75rem}}
 `;

@@ -20,6 +20,10 @@ const CSS = `
   font-family: system-ui, 'Segoe UI', sans-serif; color: #fff; overflow: hidden;
 }
 .bf-root-duel { justify-content: stretch; align-items: stretch; padding: 0; }
+.bf-root-adventure { justify-content: stretch; align-items: stretch; padding: 0; }
+.bf-root-adventure .bf-plat { display: block; flex: 1; width: 100%; height: 100%; min-width: 0; min-height: 0; max-width: none; }
+.bf-root-adventure .bf-game-card { width: 100%; height: 100%; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; backdrop-filter: none; }
+.bf-root-adventure .bf-canvas { width: 100%; height: 100%; max-width: none; border-radius: 0; box-shadow: none; }
 
 .bf-game-card {
   background: rgba(255,255,255,.05); backdrop-filter: blur(12px); border-radius: 28px; padding: 14px;
@@ -44,6 +48,7 @@ const CSS = `
   background: rgba(0,0,0,.5); backdrop-filter: blur(8px); padding: 6px 16px; border-radius: 999px;
   font: 12px system-ui, sans-serif; color: #ddd; border: 1px solid rgba(255,255,255,.08);
 }
+.bf-root-adventure .bf-tip { width: max-content; max-width: calc(100% - 24px); white-space: normal; text-align: center; line-height: 1.35; }
 .bf-tip kbd, .bf-howto-box kbd {
   background: rgba(0,0,0,.6); padding: 2px 8px; border-radius: 30px; color: #ffd966; font: bold 11px monospace;
   margin: 0 4px; display: inline-block; border: 1px solid rgba(255,215,0,.3);
@@ -1110,7 +1115,7 @@ export default function BlockFight({ onComplete, onHudUpdate }) {
   const toMenu = () => setScreen("menu");
 
   return (
-    <div className={`bf-root${screen === "cards" ? " bf-root-duel" : ""}`}>
+    <div className={`bf-root${screen === "cards" ? " bf-root-duel" : screen === "adventure" ? " bf-root-adventure" : ""}`}>
       <style>{CSS}</style>
 
       {screen === "splash" && (

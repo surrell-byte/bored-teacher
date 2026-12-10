@@ -175,6 +175,35 @@ function SidePanel({ name, avatar, theme, score, active, side }) {
   );
 }
 
+function FirstTurnChoice({ firstPlayer, onChange, p1Name, p2Name, p1Color, p2Color }) {
+  const players = [
+    { number: 1, name: p1Name || "Player 1", color: p1Color },
+    { number: 2, name: p2Name || "Player 2", color: p2Color },
+  ];
+
+  return (
+    <fieldset className="c4-first-turn">
+      <legend>Who goes first this round?</legend>
+      <div className="c4-first-turn-options">
+        {players.map(({ number, name, color }) => (
+          <button
+            key={number}
+            type="button"
+            className={`c4-first-turn-option${firstPlayer === number ? " active" : ""}`}
+            aria-pressed={firstPlayer === number}
+            aria-label={`${name} goes first`}
+            onClick={() => onChange(number)}
+            style={{ "--first-turn-color": color }}
+          >
+            <span>Player {number}</span>
+            <strong>{name}</strong>
+          </button>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
 export default function Connect4({ onComplete, onHudUpdate, profileName = '' }) {
   const { completeGame } = useGame();
   const [screen, setScreen] = useState("welcome"); // welcome | players | setup | game | celeb
@@ -186,6 +215,7 @@ export default function Connect4({ onComplete, onHudUpdate, profileName = '' }) 
   const [p2Avatar, setP2Avatar] = useState(AVATARS[1]);
   const [p1Name, setP1Name] = useState(profileName || "Crimson");
   const [p2Name, setP2Name] = useState("Amber");
+  const [firstPlayer, setFirstPlayer] = useState(1);
 
   const [board, setBoard] = useState(emptyBoard());
   const [current, setCurrent] = useState(1);
@@ -289,11 +319,11 @@ export default function Connect4({ onComplete, onHudUpdate, profileName = '' }) 
 
   const initGame = useCallback(() => {
     setBoard(emptyBoard());
-    setCurrent(1);
+    setCurrent(firstPlayer);
     setActive(true);
     setWinCells([]);
     setMoveCount(0);
-  }, []);
+  }, [firstPlayer]);
 
   function startGame() {
     if (mode === "ai") {
@@ -439,6 +469,14 @@ export default function Connect4({ onComplete, onHudUpdate, profileName = '' }) 
             </div>
           )}
 
+          <FirstTurnChoice
+            firstPlayer={firstPlayer}
+            onChange={setFirstPlayer}
+            p1Name={p1Name || "Player 1"}
+            p2Name={mode === "ai" ? "AI" : p2Name || "Player 2"}
+            p1Color={t1.a}
+            p2Color={t2.a}
+          />
           <button className="c4-btn c4-btn-primary" style={{ marginTop: "2rem" }} onClick={startGame}>Launch Match</button>
           <button className="c4-btn c4-btn-ghost" onClick={() => setScreen("players")}>← Back</button>
         </div>
@@ -449,6 +487,14 @@ export default function Connect4({ onComplete, onHudUpdate, profileName = '' }) 
           <span className="c4-celeb-icon">{celeb.icon}</span>
           <div className="c4-celeb-title">{celeb.title}</div>
           <div className="c4-celeb-sub">{celeb.sub}</div>
+          <FirstTurnChoice
+            firstPlayer={firstPlayer}
+            onChange={setFirstPlayer}
+            p1Name={p1Name || "Player 1"}
+            p2Name={mode === "ai" ? "AI" : p2Name || "Player 2"}
+            p1Color={t1.a}
+            p2Color={t2.a}
+          />
           <button className="c4-btn c4-btn-primary" onClick={playAgain}>Play Again</button>
           <button className="c4-btn c4-btn-ghost" onClick={goHome}>← Home</button>
         </div>
@@ -618,6 +664,26 @@ export default function Connect4({ onComplete, onHudUpdate, profileName = '' }) 
         .c4-diff-btn:hover { border-color: #d4a853; color: #d4a853; }
         .c4-diff-btn.active { background: rgba(212,168,83,0.12); border-color: #d4a853; color: #f0c46a; }
 
+        .c4-first-turn { border: 0; padding: 0; margin: 1.2rem 0 0; min-width: 0; }
+        .c4-first-turn legend {
+          width: 100%; margin-bottom: 0.65rem; font-family: 'DM Mono', monospace; font-size: 0.62rem;
+          letter-spacing: 3px; color: #8b98b0; text-align: center; text-transform: uppercase;
+        }
+        .c4-first-turn-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.65rem; }
+        .c4-first-turn-option {
+          display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.25rem;
+          min-width: 0; min-height: 54px; padding: 0.55rem; border: 1px solid rgba(255,255,255,0.12);
+          border-radius: 12px; background: rgba(255,255,255,0.035); color: #9aa7bd;
+          font: 500 0.78rem 'DM Sans', sans-serif; cursor: pointer; transition: background 0.18s, border-color 0.18s, color 0.18s;
+        }
+        .c4-first-turn-option strong { max-width: 100%; overflow: hidden; color: inherit; text-overflow: ellipsis; white-space: nowrap; }
+        .c4-first-turn-option:hover { border-color: color-mix(in srgb, var(--first-turn-color) 65%, transparent); }
+        .c4-first-turn-option.active {
+          border-color: var(--first-turn-color); background: color-mix(in srgb, var(--first-turn-color) 13%, transparent);
+          color: #f0c46a; box-shadow: 0 0 0 2px color-mix(in srgb, var(--first-turn-color) 15%, transparent);
+        }
+        .c4-first-turn-option:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+
         .c4-celeb-icon { font-size: 4rem; display: block; margin-bottom: 0.5rem; animation: c4Float 2s ease-in-out infinite; }
         .c4-celeb-title { font-family: 'Bebas Neue', sans-serif; font-size: 2.4rem; letter-spacing: 3px; color: #f0c46a; margin-bottom: 0.3rem; }
         .c4-celeb-sub { font-size: 0.85rem; color: #8b98b0; margin-bottom: 1.8rem; }
@@ -760,6 +826,7 @@ export default function Connect4({ onComplete, onHudUpdate, profileName = '' }) 
         }
 
         @media (max-width: 720px) {
+          .c4-card-setup { max-height: max(240px, calc(100dvh - 8rem)); overflow-y: auto; overscroll-behavior: contain; }
           .c4-game-row { display: flex; flex-direction: column; gap: 0.6rem; }
           .c4-side-panel {
             flex-direction: row; width: 100%; max-width: 380px; min-height: 0; padding: 0.5rem 1rem;

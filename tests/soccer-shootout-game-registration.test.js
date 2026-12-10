@@ -53,6 +53,7 @@ test('Soccer Shootout is registered and uses the supplied stadium background', (
   assert.match(styles, /\.ss-keeper--celebrate\s*\{[^}]*goalkeeper-celebration\.webp/);
   assert.match(styles, /\.ss-keeper--disappointed\s*\{[^}]*goalkeeper-defeated\.webp/);
   assert.match(styles, /\.soccer-shootout\.is-setup-screen\s*\{[^}]*overhead-background\.webp/);
+  assert.match(styles, /\.soccer-shootout \.ss-screen\s*\{[^}]*display:\s*block;[^}]*min-height:\s*0;/);
   assert.match(styles, /@media \(max-width: 760px\) and \(orientation: portrait\)\s*\{[\s\S]*?stadium-background-phone\.webp/);
   assert.match(globalStyles, /\.game-shell--soccershootout \.route-game-welcome\.soccer-shootout-route-welcome\s*\{[^}]*splash-desktop\.webp/);
   assert.match(globalStyles, /@media \(max-width: 760px\) and \(orientation: portrait\)\s*\{[\s\S]*?splash-phone\.webp/);

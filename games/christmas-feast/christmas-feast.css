@@ -102,4 +102,18 @@
   .answer-grid { grid-template-columns: 1fr; gap: 9px; margin-top: 22px; }.answer-option { min-height: 59px; font-size: 13px; }.christmas-footer { font-size: 8px; letter-spacing: 1px; padding-top: 22px; }.quiz-bottom-note { font-size: 9px; }
 }
 @media (max-width: 360px) { .christmas-game { padding: 11px; }.language-control > span { display: none; }.language-control select { max-width: 100px; }.quiz-topline > div { padding: 9px 7px; }.quiz-topline strong { font-size: 17px; } }
+@media (max-height: 860px) {
+  .christmas-intro { padding: 20px 24px; }
+  .intro-decoration { font-size: clamp(52px,6vw,72px); margin-bottom: 8px; }
+  .intro-eyebrow { margin-bottom: 8px; }
+  .christmas-intro > p { margin: 12px 0 18px; }
+  .intro-food { margin: 18px 0; }
+  .intro-details { margin: 18px auto; }
+}
+@media (max-width: 360px) and (max-height: 700px) {
+  .christmas-intro { padding-block: 16px 14px; }
+  .intro-decoration { font-size: 48px; margin-bottom: 6px; }
+  .christmas-intro > p { margin: 10px 0 14px; }
+  .intro-food, .intro-details { margin-block: 14px; }
+}
 @media (prefers-reduced-motion: reduce) { .christmas-game *, .christmas-game *::before, .christmas-game *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }

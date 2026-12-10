@@ -584,7 +584,7 @@ export default function MoneyBlocks({ themeId = "black", profileName = '' }) {
 
   if (winner) {
     return (
-      <div className={`money-blocks theme-${theme}`}>
+      <div className={`money-blocks theme-${theme}`} data-screen="victory">
         <div className="winner-overlay">
           <div className="winner-eyebrow">{winner.eyebrow}</div>
           <div className="winner-title">{winner.title}</div>
@@ -612,20 +612,12 @@ export default function MoneyBlocks({ themeId = "black", profileName = '' }) {
   }
 
   return (
-    <div className={`money-blocks theme-${theme}`}>
+    <div className={`money-blocks theme-${theme}`} data-screen={screen}>
       {screen === "welcome" && (
-        <div className="screen-overlay welcome-overlay">
-          <div className="welcome-box">
-            <div className="welcome-eyebrow">Private Table</div>
-            <div className="welcome-title">
-              Money
-              <br />
-              Blocks
-            </div>
-            <div className="welcome-rule" />
-            <p className="welcome-sub">Two players. Hidden tiles. Every flip changes the table. First to a million takes it all.</p>
-            <button className="welcome-btn" type="button" onClick={startGame}>Take a Seat</button>
-          </div>
+        <div className="welcome-overlay">
+          <button className="welcome-start-hitbox" type="button" aria-label="Start Money Blocks" onClick={startGame}>
+            Start Money Blocks
+          </button>
         </div>
       )}
 
@@ -681,14 +673,14 @@ export default function MoneyBlocks({ themeId = "black", profileName = '' }) {
               })}
             </div>
 
-            <button className="setup-start" type="button" onClick={openTable}>Open the Table →</button>
           </div>
+          <button className="setup-start" type="button" onClick={openTable}>Open the Table →</button>
         </div>
       )}
 
       {screen === "game" && (
         <div className="game">
-          <div className="topbar">
+          <div className="money-blocks-game-topbar">
             <div className="brand">
               <div className="eyebrow">Private Table</div>
               <h1>Money Blocks</h1>
