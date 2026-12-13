@@ -9,8 +9,11 @@ const backgroundBytes = fs.statSync(optimizedBackground).size;
 const serviceWorker = read('public/sw.js');
 const head = read('app/head.tsx');
 const backgrounds = read('components/AppBackground.tsx');
-const maxBackgroundBytes = 20 * 1024;
 const publicRoot = path.join(root, 'public');
+const maxBackgroundBytes = 20 * 1024;
+const spriteRoot = path.join(publicRoot, 'games/pac-duel/sprites');
+const maxSpriteBytes = 640 * 1024;
+const maxSpriteTotalBytes = 3.5 * 1024 * 1024;
 
 function collectPngs(dir, files = []) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -21,11 +24,33 @@ function collectPngs(dir, files = []) {
   return files;
 }
 
+function collectWebps(dir, files = []) {
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const file = path.join(dir, entry.name);
+    if (entry.isDirectory()) collectWebps(file, files);
+    else if (path.extname(entry.name).toLowerCase() === '.webp') files.push(file);
+  }
+  return files;
+}
+
 const unconvertedPngs = collectPngs(publicRoot)
   .filter(file => !/^icons\/app-icon-\d+\.png$/i.test(path.relative(publicRoot, file)));
+const spriteFiles = collectWebps(spriteRoot);
+const oversizedSprites = spriteFiles.filter(file => fs.statSync(file).size > maxSpriteBytes);
+const spriteBytes = spriteFiles.reduce((total, file) => total + fs.statSync(file).size, 0);
 
 if (backgroundBytes > maxBackgroundBytes) {
   throw new Error(`Optimized app background is ${backgroundBytes} bytes; maximum is ${maxBackgroundBytes}.`);
+}
+
+if (spriteFiles.length === 0 || oversizedSprites.length > 0 || spriteBytes > maxSpriteTotalBytes) {
+  const details = oversizedSprites
+    .map(file => `${path.relative(publicRoot, file)} (${fs.statSync(file).size} bytes)`)
+    .join('\n');
+  throw new Error(
+    `Pac Duel WebP sprite budget exceeded: ${spriteBytes} / ${maxSpriteTotalBytes} total bytes; `
+    + `each sprite must be at most ${maxSpriteBytes} bytes.${details ? `\n${details}` : ''}`,
+  );
 }
 
 if (unconvertedPngs.length > 0) {
@@ -48,4 +73,8 @@ if (/\/assets\/images\/plain-bg\.png/.test(backgrounds)) {
   throw new Error('App backgrounds must use the optimized WebP instead of the original PNG.');
 }
 
-console.log(`Critical app background is within budget (${backgroundBytes} / ${maxBackgroundBytes} bytes); PNG assets are WebP (except PWA icons); global image preloads are disabled.`);
+console.log(
+  `Performance budgets passed: app background ${backgroundBytes} / ${maxBackgroundBytes} bytes; `
+  + `Pac Duel sprites ${spriteBytes} / ${maxSpriteTotalBytes} bytes; PNG assets are WebP (except PWA icons); `
+  + 'global image preloads are disabled.',
+);

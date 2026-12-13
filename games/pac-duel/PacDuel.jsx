@@ -41,13 +41,13 @@ const THEMES={
 const ARROWS = ["arrowup", "arrowdown", "arrowleft", "arrowright", " "];
 const AR = (W * T) / (H * T + HUD);
 const SPRITES = {
-  pacman: '/games/pac-duel/sprites/pacman-mouth.png',
-  ghostDirections: '/games/pac-duel/sprites/ghost-directions.png',
-  ghostWalk: '/games/pac-duel/sprites/ghost-walk.png',
-  ghostStates: '/games/pac-duel/sprites/ghost-states.png',
-  powerups: '/games/pac-duel/sprites/powerups.png',
-  fruit: '/games/pac-duel/sprites/bonus-fruit.png',
-  collision: '/games/pac-duel/sprites/collision-gameover.png',
+  pacman: '/games/pac-duel/sprites/pacman-mouth.webp',
+  ghostDirections: '/games/pac-duel/sprites/ghost-directions.webp',
+  ghostWalk: '/games/pac-duel/sprites/ghost-walk.webp',
+  ghostStates: '/games/pac-duel/sprites/ghost-states.webp',
+  powerups: '/games/pac-duel/sprites/powerups.webp',
+  fruit: '/games/pac-duel/sprites/bonus-fruit.webp',
+  collision: '/games/pac-duel/sprites/collision-gameover.webp',
 };
 
 /* ---------------- Engine (canvas game logic, framework-free) ---------------- */
@@ -565,7 +565,19 @@ function draw(){
       s.x = e.clientX; s.y = e.clientY;
     },
     pEnd(e) { swipes.delete(e.pointerId); },
-    destroy() { cancelAnimationFrame(raf); },
+    destroy() {
+      cancelAnimationFrame(raf);
+      swipes.clear();
+      Object.values(sheets).forEach(image => {
+        image.onload = null;
+        image.onerror = null;
+        image.removeAttribute("src");
+      });
+      amb = []; parts = []; pickups = []; players = null; ghosts = null; dots = null; hand = [];
+      g.clearRect(0, 0, cv.width, cv.height);
+      cv.width = 0;
+      cv.height = 0;
+    },
   };
 }
 

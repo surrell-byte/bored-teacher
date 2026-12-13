@@ -4,7 +4,6 @@ import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import GameLayout from './GameLayout';
 import GameHeader from './GameHeader';
-import { type GameStat } from './GameSidebar';
 import ErrorBoundary from '@/engine/errors/ErrorBoundary';
 import { isSoundEnabled, setSoundEnabled } from '@/lib/sound/beep';
 import {
@@ -40,11 +39,8 @@ export interface GameShellProps {
   gameId: string;
   title: string;
   icon?: ReactNode;
-  playerAvatar?: string;
-  playerName?: string;
-  stats?: GameStat[];
   controls?: ReactNode;
-  /** Extra buttons rendered inline in the top bar, alongside stats/Pause/Full screen/Exit. */
+  /** Game-specific controls rendered inline in the top bar. */
   headerExtra?: ReactNode;
   /** Controls also available from the compact mobile game menu. */
   mobileMenuExtra?: ReactNode;
@@ -80,7 +76,7 @@ export interface GameShellProps {
  * while each game remains responsible only for its own mechanics and UI.
  */
 export default function GameShell({
-  gameId, title, icon, playerAvatar, playerName, stats, controls, headerExtra, mobileMenuExtra, children, sessionKey = 0,
+  gameId, title, icon, controls, headerExtra, mobileMenuExtra, children, sessionKey = 0,
   completion, onContinue, onRestart, onMainMenu, onSessionEvent, themeVars, hidePauseControl = false, hideExitControl = false, hideMainMenuButton = false, mainMenuInDropdownOnly = false, hideHeader = false, hideSoundControl = false,
   themeOptions, themeValue, onThemeChange,
 }: GameShellProps) {
@@ -427,11 +423,6 @@ export default function GameShell({
     }
   }, []);
 
-  const topBarStats = (stats ?? []).map(stat => ({
-    ...stat,
-    value: typeof stat.value === 'number' && Number.isFinite(stat.value) ? stat.value : 0,
-  }));
-
   return (
     <div
       ref={shellRef}
@@ -453,21 +444,8 @@ export default function GameShell({
             <GameHeader
               title={title}
               icon={icon}
-              playerAvatar={playerAvatar}
-              playerName={playerName}
               actions={
                 <>
-                  {topBarStats.length > 0 && (
-                    <div className="game-shell-topbar-stats" aria-label="Game stats">
-                      {topBarStats.map(stat => (
-                        <span key={stat.label} className="game-shell-topbar-stat">
-                          {stat.icon && <span aria-hidden="true">{stat.icon}</span>}
-                          <b>{stat.value}</b>
-                          <span className="game-shell-topbar-stat-label">{stat.label}</span>
-                        </span>
-                      ))}
-                    </div>
-                  )}
                   {themeOptions && themeValue && onThemeChange && (
                     <label className="game-shell-header-action game-shell-mobile-secondary" style={{ gap: 6 }}>
                       <span aria-hidden="true">🎨</span>

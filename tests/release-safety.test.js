@@ -10,7 +10,20 @@ const packageJson = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 
 test('production builds require environment and catalog checks', () => {
   assert.match(packageJson.scripts.build, /check-env/);
   assert.match(packageJson.scripts.build, /check-games/);
+  assert.match(packageJson.scripts.build, /check-performance/);
   assert.match(packageJson.scripts.build, /npm test/);
+  assert.match(packageJson.scripts['qa:gameplay'], /qa-gameplay-runner\.mjs/);
+});
+
+test('gameplay QA advances through tutorials, avoids reset controls, and waits for rendered states', () => {
+  const runner = fs.readFileSync(path.join(root, 'scripts/qa-gameplay-runner.mjs'), 'utf8');
+
+  assert.match(runner, /id === 'colourclash2'[\s\S]*?\bnext\b/);
+  assert.match(runner, /id === 'familyquest'[\s\S]*?Family Tree next question/);
+  assert.match(runner, /id === 'plantvegetablequiz'[\s\S]*?Garden Tour next plant/);
+  assert.match(runner, /new game/);
+  assert.match(runner, /\.game-shell-play-area \*/);
+  assert.match(runner, /await waitForGameReady\(page\);\s*await waitForVisualTransitions\(page\);/);
 });
 
 test('Firestore rules protect subscription and account-control fields', () => {

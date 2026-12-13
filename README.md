@@ -79,10 +79,12 @@ Use the game QA scripts for focused release checks:
 npm run qa:assets
 npm run qa:featured
 npm run qa:games
+npm run qa:gameplay
 npm run qa:release
 ```
 
 - `qa:assets` audits direct image, audio, icon, and font asset references.
 - `qa:featured` completes the Flagmaster featured-game route at mobile, tablet, and desktop viewports.
 - `qa:games` smoke-tests every available catalog game across mobile, tablet, desktop, and short-landscape viewports.
+- `qa:gameplay` starts each guest-playable game and exercises one gameplay control at mobile, tablet, desktop, short-landscape, and compact-landscape (1006 x 466) viewports; Teacher Pro, creator-only, and coming-soon games are listed as access-restricted.
 - `qa:release` is the minimum automated release gate: catalog checks, asset audit, and regression tests.

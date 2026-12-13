@@ -1,12 +1,13 @@
 'use client';
 // features/achievements/components/AchievementToast.tsx
-// Celebration popup shown when a new achievement is unlocked.
+// Celebration popup shown after an achievement or game reward.
 // Uses a pure CSS confetti burst — no external package needed.
 
 import { useEffect, useRef, useState } from 'react';
 
 interface Props {
   className?: string;
+  eyebrow?: string;
   icon: string;
   title: string;
   description: string;
@@ -25,7 +26,7 @@ const PARTICLES = Array.from({ length: 28 }, (_, i) => ({
   rotate: Math.random() * 360,
 }));
 
-export default function AchievementToast({ className, icon, title, description, color, onDone }: Props) {
+export default function AchievementToast({ className, eyebrow = 'Achievement Unlocked!', icon, title, description, color, onDone }: Props) {
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const dismissedRef = useRef(false);
@@ -77,7 +78,7 @@ export default function AchievementToast({ className, icon, title, description, 
 
       {/* Content */}
       <div className="ach-inner">
-        <div className="ach-eyebrow">Achievement Unlocked!</div>
+        <div className="ach-eyebrow">{eyebrow}</div>
         <div className="ach-icon">{icon}</div>
         <div className="ach-title">{title}</div>
         <div className="ach-desc">{description}</div>

@@ -16,6 +16,9 @@ const viewportFilter = process.env.QA_VIEWPORT;
 const activeViewports = viewportFilter
   ? viewports.filter((viewport) => viewport.name === viewportFilter)
   : viewports;
+const includeComingSoonGames = process.env.QA_INCLUDE_COMING_SOON === '1';
+const captureScreenshots = process.env.QA_CAPTURE_SCREENSHOTS === '1';
+const screenshotsDir = new URL('../qa-results/game-screenshots/', import.meta.url);
 const gameFilter = process.env.QA_GAME_IDS
   ? new Set(process.env.QA_GAME_IDS.split(',').map((id) => id.trim()).filter(Boolean))
   : null;
@@ -62,14 +65,19 @@ async function main() {
     await waitForServer();
     const catalog = await readFile(new URL('../games/catalog.data.ts', import.meta.url), 'utf8');
     const access = await readFile(new URL('../config/game-access.ts', import.meta.url), 'utf8');
+    const comingSoon = parseComingSoon(access);
     const ids = parseCatalogIds(catalog)
-      .filter((id) => !parseComingSoon(access).has(id))
+      .filter((id) => includeComingSoonGames || !comingSoon.has(id))
       .filter((id) => !gameFilter || gameFilter.has(id));
 
     const browser = await chromium.launch({ headless: true });
     const findings = [];
 
     for (const viewport of activeViewports) {
+      if (captureScreenshots) {
+        await mkdir(new URL(`${viewport.name}/`, screenshotsDir), { recursive: true });
+      }
+
       const context = await browser.newContext({ viewport: { width: viewport.width, height: viewport.height } });
       await context.addInitScript(() => {
         localStorage.setItem('guestUser', 'true');
@@ -82,6 +90,9 @@ async function main() {
         const pageErrors = [];
         const failedAssets = [];
         const nonOkAssets = [];
+        const screenshotPath = captureScreenshots
+          ? new URL(`${viewport.name}/${id}.png`, screenshotsDir).pathname
+          : null;
 
         page.on('console', (message) => {
           if (message.type() === 'error') consoleErrors.push(message.text().slice(0, 300));
@@ -104,6 +115,13 @@ async function main() {
           const response = await page.goto(`${baseUrl}/games/${id}`, { waitUntil: 'domcontentloaded', timeout: 12_000 });
           status = response?.status() ?? null;
           await page.waitForTimeout(700);
+          await page.waitForFunction(
+            () => [...document.querySelectorAll('[role="status"]')].every((status) => (
+              !/(?:checking game access|loading\b)/i.test(status.textContent ?? '')
+            )),
+            null,
+            { timeout: 15_000 },
+          );
         } catch (caught) {
           error = String(caught).slice(0, 300);
         }
@@ -114,9 +132,23 @@ async function main() {
           viewportHeight: window.innerHeight,
           documentHeight: document.documentElement.scrollHeight,
           horizontalOverflow: document.documentElement.scrollWidth > window.innerWidth,
+          welcomeActionClipped: (() => {
+            const action = document.querySelector('.fm-welcome-screen .fm-btn-expedition');
+            if (!action) return false;
+            const bounds = action.getBoundingClientRect();
+            return bounds.top < 0 || bounds.bottom > window.innerHeight;
+          })(),
         })).catch(() => null);
 
         const issues = [];
+        if (screenshotPath) {
+          try {
+            await page.screenshot({ path: screenshotPath, animations: 'disabled' });
+          } catch (caught) {
+            issues.push(`Screenshot failed: ${String(caught).slice(0, 300)}`);
+          }
+        }
+
         if (status && status >= 400) issues.push(`HTTP ${status}`);
         if (error) issues.push(error);
         if (pageErrors.length) issues.push(...pageErrors);
@@ -124,6 +156,9 @@ async function main() {
         if (failedAssets.length) issues.push(...failedAssets.map((url) => `Failed asset: ${url}`));
         if (nonOkAssets.length) issues.push(...nonOkAssets.map((item) => `Asset ${item.status}: ${item.url}`));
         if (layout?.horizontalOverflow) issues.push(`Horizontal overflow: ${layout.documentWidth}px > ${layout.viewportWidth}px`);
+        if (id === 'flagmaster' && viewport.name === 'short-landscape' && layout?.welcomeActionClipped) {
+          issues.push('Flagmaster welcome action is outside the viewport');
+        }
 
         if (issues.length) findings.push({ id, viewport: viewport.name, issues });
         await page.close();
@@ -139,6 +174,7 @@ async function main() {
       baseUrl,
       viewports: activeViewports,
       checkedGames: ids.length,
+      screenshots: captureScreenshots ? 'qa-results/game-screenshots/' : null,
       findings,
     };
     await writeFile(new URL('game-smoke.json', resultsDir), JSON.stringify(report, null, 2));

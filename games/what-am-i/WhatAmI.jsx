@@ -404,9 +404,20 @@ export default function WhatAmI() {
     const container = containerRef.current;
     if (!container) return;
 
+    container.innerHTML = WhatAmI_HTML;
     const script = document.createElement('script');
     script.type = 'text/javascript';
     script.text = `(function() {
+const root = document.currentScript?.parentElement;
+const timeouts = new Set();
+function scheduleTimeout(callback, delay) {
+  const timer = window.setTimeout(() => {
+    timeouts.delete(timer);
+    callback();
+  }, delay);
+  timeouts.add(timer);
+  return timer;
+}
 /* ============ DATA ============ */
 const CATEGORIES = [
   {id:'food', label:'Food', icon:'🍎'},
@@ -764,7 +775,7 @@ function handleCorrect(q){
   document.getElementById('qmark').style.display = 'none';
   launchConfetti();
 
-  setTimeout(()=>{ if(state.answered) advance(); }, 2200);
+  scheduleTimeout(()=>{ if(state.answered) advance(); }, 2200);
 }
 
 function handleWrong(q){
@@ -787,7 +798,7 @@ function handleWrong(q){
     document.getElementById('cardStage').classList.add('reveal');
     document.getElementById('nameTag').textContent = q.answer.toUpperCase();
     document.getElementById('qmark').style.display = 'none';
-    setTimeout(()=>{ if(state.answered) advance(); }, 2400);
+    scheduleTimeout(()=>{ if(state.answered) advance(); }, 2400);
   } else {
     fb.textContent = \`❌ Not quite! \${state.lives} attempt\${state.lives===1?'':'s'} remaining.\`;
     state.hintRevealed = Math.min(q.answer.length-1, state.hintRevealed+1);
@@ -821,7 +832,7 @@ function launchConfetti(){
     dot.style.animation = \`pop \${0.6+Math.random()*0.5}s ease-out forwards\`;
     dot.style.animationDelay = (Math.random()*0.15)+'s';
     stage.appendChild(dot);
-    setTimeout(()=>dot.remove(), 1300);
+    scheduleTimeout(()=>dot.remove(), 1300);
   }
 }
 
@@ -853,10 +864,22 @@ function endGame(){
 
 document.getElementById('playAgainBtn').addEventListener('click', startGame);
 document.getElementById('chooseTopicBtn').addEventListener('click', ()=>showScreen('screen-home'));
+if (root) {
+  root.__whatAmICleanup = () => {
+    timeouts.forEach(timer => window.clearTimeout(timer));
+    timeouts.clear();
+    if (audioCtx && audioCtx.state !== 'closed') {
+      void audioCtx.close().catch(error => console.error('Unable to close What Am I audio.', error));
+    }
+    audioCtx = null;
+  };
+}
 })();`;
     container.appendChild(script);
 
     return () => {
+      container.__whatAmICleanup?.();
+      delete container.__whatAmICleanup;
       if (script.parentNode) script.parentNode.removeChild(script);
     };
   }, []);

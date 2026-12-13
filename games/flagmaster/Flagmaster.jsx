@@ -320,11 +320,11 @@ select.fm-field-input { cursor:pointer; }
 .fm-player-pulse { position:absolute; width:20px; height:20px; border-radius:50%; background: rgba(201,168,76,0.3); transform: translate(-50%,-50%); animation: fm-playerPulse 2s ease-out infinite; pointer-events:none; z-index:19; }
 @keyframes fm-playerPulse { 0% { width:20px; height:20px; opacity:.8; } 100% { width:60px; height:60px; opacity:0; } }
 
-.fm-region-btn { width:100%; padding:16px 20px; margin-bottom:10px; border-radius:2px; font-family:'Cinzel',serif; font-size:.85rem; font-weight:600; letter-spacing:.08em; text-align:left; cursor:pointer; border:1px solid rgba(201,168,76,0.2); background: rgba(201,168,76,0.05); color: rgba(201,168,76,0.4); pointer-events:none; opacity:.45; transition: all .2s; position:relative; }
+.fm-region-btn { width:100%; padding:16px 20px; margin-bottom:10px; border-radius:2px; font-family:'Cinzel',serif; font-size:.85rem; font-weight:600; letter-spacing:.08em; text-align:left; cursor:pointer; border:1px solid rgba(201,168,76,0.2); background: rgba(201,168,76,0.05); color: var(--theme-body-text); pointer-events:none; opacity:.82; transition: all .2s; position:relative; }
 .fm-region-btn.fm-region-unlocked { background: var(--theme-region-btn-bg); color: var(--theme-card-color); border-color: rgba(201,168,76,0.4); pointer-events:all; opacity:1; cursor:pointer; }
 .fm-region-btn.fm-region-unlocked:hover { background: var(--theme-option-hover-bg); border-color: var(--gold); transform: translateX(4px); box-shadow: -4px 0 0 var(--gold); }
-.fm-region-meta { font-family:'DM Mono',monospace; font-size:.6rem; letter-spacing:.12em; color: var(--theme-sub-color); margin-top:4px; display:block; }
-.fm-region-lock-icon { position:absolute; right:16px; top:50%; transform: translateY(-50%); font-size:.9rem; opacity:.4; }
+.fm-region-meta { font-family:'DM Mono',monospace; font-size:.6rem; letter-spacing:.12em; color: var(--theme-body-text); margin-top:4px; display:block; }
+.fm-region-lock-icon { position:absolute; right:16px; top:50%; transform: translateY(-50%); font-size:.9rem; opacity:.65; }
 
 /* Large screens use a landscape expedition board instead of a tall, narrow
    passport. The compact mobile layout remains unchanged. */
@@ -356,6 +356,16 @@ select.fm-field-input { cursor:pointer; }
 @media (max-width:640px) {
   .fm-animal-match-columns { grid-template-columns:1fr; }
   .fm-animal-choice { min-height:50px; padding:8px 10px; }
+}
+@media (max-height:480px) and (orientation:landscape) {
+  .fm-screen.fm-welcome-screen .fm-card-inner { padding:8px 24px; }
+  .fm-screen.fm-welcome-screen .fm-emblem { font-size:2rem; margin:0; }
+  .fm-screen.fm-welcome-screen .fm-display-title { font-size:1.75rem; }
+  .fm-screen.fm-welcome-screen .fm-body-text { margin:4px 0; font-size:.85rem; line-height:1.25; }
+  .fm-screen.fm-welcome-screen .fm-ornament-divider { margin:4px 0; }
+  .fm-screen.fm-welcome-screen .fm-welcome-flags { margin:4px 0; font-size:1.2rem; line-height:1.15; letter-spacing:2px; }
+  .fm-screen.fm-welcome-screen .fm-btn-expedition { padding:8px 16px; }
+  .fm-screen.fm-welcome-screen .fm-mono { margin-top:4px !important; }
 }
 
 .fm-pause-overlay { position:fixed; inset:0; background: rgba(11,22,40,0.92); backdrop-filter: blur(10px); z-index:999; display:flex; justify-content:center; align-items:center; flex-direction:column; }

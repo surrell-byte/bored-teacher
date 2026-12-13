@@ -95,12 +95,13 @@ const FarmGameV1_CSS = `.farmgamev1-root, .farmgamev1-root * {
     .farmgamev1-root {
       background: linear-gradient(rgba(12, 50, 30, .18), rgba(12, 50, 30, .18)), url('/assets/games/farm/farm-bg.webp') center / cover fixed;
       font-family: 'Segoe UI', 'Poppins', 'Comic Neue', system-ui, sans-serif;
-      min-height: 100vh;
+      min-height: 100%;
       display: flex;
       justify-content: center;
       align-items: center;
       padding: 10px;
       width: 100%;
+      color: #3f3020;
     }
 
     .farmgamev1-root .screen {
@@ -308,6 +309,7 @@ const FarmGameV1_CSS = `.farmgamev1-root, .farmgamev1-root * {
       color: transparent;
     }
     .farmgamev1-root h2 { color: #4b2f14; }
+    .farmgamev1-root p { color: #4b2f14; }
 
     .farmgamev1-root input, .farmgamev1-root .option, .farmgamev1-root .sound-btn {
       width: 100%;
@@ -318,6 +320,8 @@ const FarmGameV1_CSS = `.farmgamev1-root, .farmgamev1-root * {
       margin: 10px auto;
       border: none;
     }
+    .farmgamev1-root input { background: #fff; color: #2c2b26; }
+    .farmgamev1-root input::placeholder { color: #6b6253; opacity: 1; }
 
     .emoji {
       font-size: clamp(60px, 20vh, 110px);
@@ -374,7 +378,7 @@ const FarmGameV1_CSS = `.farmgamev1-root, .farmgamev1-root * {
     @media (min-height: 600px) { .farmgamev1-root .emoji { margin: 20px auto; } .farmgamev1-root .options-grid { gap: 15px; } }
     @media (max-width: 350px) { .farmgamev1-root h1 { font-size: 1.5rem; } .farmgamev1-root .farm-card { padding: 15px; } }
     @media (orientation: landscape) and (max-height: 500px) {
-      .farmgamev1-root .farm-card { display: flex; flex-direction: row; align-items: center; justify-content: space-around; gap: 20px; padding: 15px; border-radius: 30px; }
+      .farmgamev1-root #gameScreen .farm-card { display: flex; flex-direction: row; align-items: center; justify-content: space-around; gap: 20px; padding: 15px; border-radius: 30px; }
       .farmgamev1-root .left-side { flex: 1; display: flex; flex-direction: column; align-items: center; }
       .farmgamev1-root h1 { font-size: 1.5rem; margin-bottom: 5px; }
       .farmgamev1-root .emoji { font-size: 80px; margin: 5px 0; }
@@ -389,13 +393,14 @@ const FarmGameV1_CSS = `.farmgamev1-root, .farmgamev1-root * {
 
 export default function FarmGameV1({ onComplete, profileName = '' }) {
   const containerRef = useRef(null);
+  const onCompleteRef = useRef(onComplete);
+  const profileNameRef = useRef(profileName);
+  onCompleteRef.current = onComplete;
+  profileNameRef.current = profileName;
 
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
-    window.__farmGameComplete = onComplete;
-    const nameInput = container.querySelector('#playerName');
-    if (nameInput && profileName) nameInput.value = profileName;
 
     // Run the original game script in this component's DOM scope.
     // Wrapped in a function so its top-level `const`/`let` declarations
@@ -433,9 +438,12 @@ export default function FarmGameV1({ onComplete, profileName = '' }) {
   let totalScore = 0;
   let answered = false;
   let gameActive = false;
+  let disposed = false;
   let levelTimeout = null;
   let currentAudio = null;
   let confettiAnimationId = null;
+  const pendingTimeouts = new Set();
+  const root = document.currentScript?.parentElement;
 
   // DOM elements
   const displayNameSpan = document.getElementById("displayName");
@@ -463,8 +471,30 @@ export default function FarmGameV1({ onComplete, profileName = '' }) {
     return arr;
   }
 
-  function clearLevelTimeout() { if (levelTimeout) clearTimeout(levelTimeout); levelTimeout = null; }
-  function stopCurrentAudio() { if (currentAudio) { currentAudio.pause(); currentAudio.currentTime = 0; currentAudio = null; } }
+  function scheduleTimeout(callback, delay) {
+    if (disposed) return null;
+    let timer;
+    timer = window.setTimeout(() => {
+      pendingTimeouts.delete(timer);
+      callback();
+    }, delay);
+    pendingTimeouts.add(timer);
+    return timer;
+  }
+  function clearScheduledTimeout(timer) {
+    if (timer === null) return;
+    window.clearTimeout(timer);
+    pendingTimeouts.delete(timer);
+  }
+  function clearLevelTimeout() { if (levelTimeout !== null) clearScheduledTimeout(levelTimeout); levelTimeout = null; }
+  function stopCurrentAudio() {
+    if (currentAudio) {
+      currentAudio.pause();
+      currentAudio.removeAttribute("src");
+      currentAudio.load();
+      currentAudio = null;
+    }
+  }
   function clearPeekBlur() { if (emojiEl.style.filter === "blur(4px)") emojiEl.style.filter = ""; }
   function showScreen(id) { document.querySelectorAll(".farmgamev1-root .screen").forEach(s => s.classList.remove("active")); document.getElementById(id).classList.add("active"); }
 
@@ -524,7 +554,7 @@ export default function FarmGameV1({ onComplete, profileName = '' }) {
     emojiEl.classList.remove("reveal");
     emojiEl.style.opacity = "0";
     const q = currentQuestions[currentQuestionIndex];
-    setTimeout(() => {
+    scheduleTimeout(() => {
       emojiEl.textContent = q.emoji;
       emojiEl.style.opacity = "1";
       messageArea.textContent = "🐣 Which animal is this?";
@@ -554,7 +584,11 @@ export default function FarmGameV1({ onComplete, profileName = '' }) {
     currentAudio = new Audio();
     currentAudio.src = fullURL;
     currentAudio.load();
-    currentAudio.play().catch(() => { messageArea.textContent = "🔊 Tap again to load sound"; setTimeout(() => { if (gameActive && !answered && currentQuestionIndex < currentQuestions.length) messageArea.textContent = "🐣 Which animal is this?"; }, 1500); });
+    currentAudio.play().catch(() => {
+      if (disposed) return;
+      messageArea.textContent = "🔊 Tap again to load sound";
+      scheduleTimeout(() => { if (gameActive && !answered && currentQuestionIndex < currentQuestions.length) messageArea.textContent = "🐣 Which animal is this?"; }, 1500);
+    });
   }
 
   function checkAnswer(button, selected) {
@@ -573,7 +607,7 @@ export default function FarmGameV1({ onComplete, profileName = '' }) {
       messageArea.style.background = "#c8f0d1";
       document.querySelectorAll(".option").forEach(btn => { btn.style.pointerEvents = "none"; btn.disabled = true; });
       clearLevelTimeout();
-      levelTimeout = setTimeout(() => {
+      levelTimeout = scheduleTimeout(() => {
         levelTimeout = null;
         currentQuestionIndex++;
         if (currentQuestionIndex < currentQuestions.length) loadQuestion();
@@ -583,10 +617,10 @@ export default function FarmGameV1({ onComplete, profileName = '' }) {
       button.classList.add("wrong");
       const card = document.querySelector("#gameScreen .farm-card");
       card.classList.add("shake-bad");
-      setTimeout(() => card.classList.remove("shake-bad"), 300);
+      scheduleTimeout(() => card.classList.remove("shake-bad"), 300);
       messageArea.textContent = "❌ OOPS! Try again! 🐾";
       messageArea.style.background = "#ffe0db";
-      setTimeout(() => {
+      scheduleTimeout(() => {
         if (button && button.classList) { button.classList.remove("wrong"); button.style.pointerEvents = "auto"; button.disabled = false; }
       }, 800);
     }
@@ -619,7 +653,7 @@ export default function FarmGameV1({ onComplete, profileName = '' }) {
       // Disable buttons during transition
       document.querySelectorAll(".option").forEach(btn => { btn.style.pointerEvents = "none"; btn.disabled = true; });
       clearLevelTimeout();
-      levelTimeout = setTimeout(() => {
+      levelTimeout = scheduleTimeout(() => {
         levelTimeout = null;
         startLevel(currentLevelIndex + 1);
       }, 1800);
@@ -654,7 +688,7 @@ export default function FarmGameV1({ onComplete, profileName = '' }) {
         color: \`hsl(\${Math.random() * 360}, 100%, 50%)\`
       });
     }
-    if (confettiAnimationId) cancelAnimationFrame(confettiAnimationId);
+    if (confettiAnimationId !== null) cancelAnimationFrame(confettiAnimationId);
     function update() {
       if (!ctx || !ctx.canvas.parentElement) return;
       ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -670,7 +704,8 @@ export default function FarmGameV1({ onComplete, profileName = '' }) {
   }
 
   function stopConfetti() {
-    if (confettiAnimationId) cancelAnimationFrame(confettiAnimationId);
+    if (confettiAnimationId !== null) cancelAnimationFrame(confettiAnimationId);
+    confettiAnimationId = null;
     const canvas = document.getElementById("confettiCanvas");
     if (canvas && canvas.getContext) canvas.getContext("2d").clearRect(0, 0, canvas.width, canvas.height);
   }
@@ -703,7 +738,7 @@ export default function FarmGameV1({ onComplete, profileName = '' }) {
   function peekEmoji() {
     if (!gameActive || answered) return;
     emojiEl.style.filter = "blur(4px)";
-    setTimeout(() => { if (!answered && gameActive && emojiEl.style.filter === "blur(4px)") emojiEl.style.filter = ""; }, 800);
+    scheduleTimeout(() => { if (!answered && gameActive && emojiEl.style.filter === "blur(4px)") emojiEl.style.filter = ""; }, 800);
   }
 
   // Trophy button: show trophy screen with confetti
@@ -734,16 +769,41 @@ export default function FarmGameV1({ onComplete, profileName = '' }) {
   document.head.appendChild(style);
 
   renderLevels();
+  if (root) {
+    root.__farmGameCleanup = () => {
+      disposed = true;
+      gameActive = false;
+      answered = false;
+      clearLevelTimeout();
+      pendingTimeouts.forEach(timer => window.clearTimeout(timer));
+      pendingTimeouts.clear();
+      stopCurrentAudio();
+      stopConfetti();
+      const canvas = root.querySelector("#confettiCanvas");
+      if (canvas) { canvas.width = 0; canvas.height = 0; }
+    };
+  }
 })();`;
+    container.innerHTML = FarmGameV1_HTML;
+    const completeGame = (...args) => onCompleteRef.current?.(...args);
+    window.__farmGameComplete = completeGame;
+    const nameInput = container.querySelector('#playerName');
+    if (nameInput && profileNameRef.current) nameInput.value = profileNameRef.current;
     container.appendChild(script);
 
     return () => {
-      // Clean up injected script tag and any dynamic styles on unmount
+      container.__farmGameCleanup?.();
+      delete container.__farmGameCleanup;
       if (script.parentNode) script.parentNode.removeChild(script);
       document.head.querySelectorAll('style[data-farmgamev1-shake="true"]').forEach(el => el.remove());
-      delete window.__farmGameComplete;
+      if (window.__farmGameComplete === completeGame) delete window.__farmGameComplete;
     };
-  }, [onComplete, profileName]);
+  }, []);
+
+  useEffect(() => {
+    const nameInput = containerRef.current?.querySelector('#playerName');
+    if (nameInput && profileName && !nameInput.value) nameInput.value = profileName;
+  }, [profileName]);
 
   return (
     <>

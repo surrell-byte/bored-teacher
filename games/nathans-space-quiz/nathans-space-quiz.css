@@ -180,12 +180,13 @@
   .nsq-start { width: 100%; }
   .nsq-game { padding: 10px; }
   .nsq-question-card { min-height: 0; grid-template-columns: 1fr; }
-  .nsq-question-image { min-height: 150px; max-height: 150px; }
+  .nsq-question-image { min-height: clamp(90px, 13svh, 118px); max-height: clamp(90px, 13svh, 118px); }
   .nsq-question-image::after { background: linear-gradient(0deg, rgba(9, 10, 52, .95), transparent 60%); }
-  .nsq-question-copy { padding: 18px 14px 14px; }
-  .nsq-question-copy h2 { margin: 6px 0 14px; font-size: clamp(1.35rem, 6vw, 1.8rem); }
-  .nsq-answers { grid-template-columns: 1fr; gap: 7px; }
-  .nsq-answer { min-height: 54px; }
+  .nsq-question-copy { padding: 14px 14px 12px; }
+  .nsq-question-copy h2 { margin: 5px 0 10px; font-size: clamp(1.25rem, 5.6vw, 1.65rem); }
+  .nsq-answers { grid-template-columns: 1fr; gap: 6px; }
+  .nsq-answer { min-height: 48px; }
+  .nsq-feedback button { min-height: 44px; }
   .nsq-feedback { grid-template-columns: 42px 1fr; margin-top: 8px; padding: 9px; }
   .nsq-feedback-icon { width: 40px; height: 40px; }
   .nsq-feedback button { grid-column: 1/-1; width: 100%; }
@@ -193,4 +194,60 @@
   .nsq-results-card h1 { font-size: clamp(2.8rem, 14vw, 4.5rem); }
   .nsq-result-ring { width: 150px; height: 150px; }
   .nsq-result-ring strong { font-size: 3.2rem; }
+}
+
+@media (max-height: 480px) and (orientation: landscape) {
+  .nsq-game { padding: 4px 12px; }
+  .nsq-header { margin-bottom: 4px; }
+  .nsq-header p { margin: 0; line-height: 1; }
+  .nsq-header strong { margin-top: 2px; font-size: .9rem; }
+  .nsq-score { min-width: 62px; }
+  .nsq-score strong { font-size: 1.1rem; }
+  .nsq-progress { height: 4px; margin-bottom: 6px; }
+  .nsq-question-card {
+    height: clamp(160px, 46vh, 200px);
+    min-height: 0;
+    grid-template-columns: minmax(160px, .75fr) 1fr;
+    border-radius: 18px;
+  }
+
+  @media (max-height: 600px) and (orientation: landscape) {
+    .nsq { overflow-x: hidden; overflow-y: auto; }
+    .nsq-game { padding: 6px clamp(10px, 2vw, 20px); }
+    .nsq-header { margin-bottom: 4px; }
+    .nsq-header p { margin: 0; }
+    .nsq-progress { height: 4px; margin-bottom: 8px; }
+    .nsq-question-card { min-height: 0; }
+    .nsq-question-image { min-height: 0; }
+    .nsq-question-copy { padding: 8px clamp(14px, 2vw, 24px); }
+    .nsq-question-copy h2 { margin: 3px 0 6px; font-size: clamp(1rem, 3.8vh, 1.5rem); }
+    .nsq-answer { min-height: 36px; }
+    .nsq-feedback { min-height: 56px; margin-top: 6px; padding: 8px; }
+    .nsq-feedback-icon { width: 36px; height: 36px; }
+    .nsq-feedback button { min-height: 40px; }
+  }
+  .nsq-question-image { min-height: 0; }
+  .nsq-question-copy { padding: 8px 12px; }
+  .nsq-category { margin: 0; font-size: .55rem; }
+  .nsq-question-copy h2 { margin: 4px 0 8px; font-size: clamp(1.05rem, 3.8vh, 1.35rem); line-height: 1.05; }
+  .nsq-answers { gap: 6px; }
+  .nsq-answer { min-height: 34px; gap: 8px; padding: 5px 8px; border-radius: 10px; }
+  .nsq-answer > span { width: 26px; height: 26px; flex-basis: 26px; border-radius: 7px; }
+  .nsq-answer strong { font-size: .72rem; }
+  .nsq-feedback { min-height: 48px; margin-top: 6px; gap: 8px; padding: 5px 8px; grid-template-columns: 32px minmax(0, 1fr) auto; }
+  .nsq-feedback-icon { width: 30px; height: 30px; font-size: 1rem; }
+  .nsq-feedback p { margin-bottom: 1px; font-size: .52rem; }
+  .nsq-feedback strong { font-size: .62rem; }
+  .nsq-feedback button { min-height: 34px; padding: 5px 10px; font-size: .7rem; }
+  .nsq-intro-card {
+    width: calc(100% - 32px);
+    height: calc(100% - 24px);
+    min-height: 0;
+    margin: 12px auto;
+  }
+  .nsq-planet { width: min(30vh, 220px); }
+  .nsq-intro-copy { padding: 16px clamp(20px, 4vw, 36px); }
+  .nsq-intro-copy h1 { margin: 8px 0 10px; font-size: clamp(2.2rem, 5vw, 3.8rem); }
+  .nsq-intro-text { margin: 0; font-size: .9rem; line-height: 1.35; }
+  .nsq-start { min-height: 46px; margin-top: 12px; }
 }

@@ -4619,14 +4619,6 @@ a { color: inherit; }
   font-family: var(--font-display, Syne);
 }
 .game-header-icon { font-size: 1.2em; line-height: 1; }
-.game-header-player-avatar {
-  flex: 0 0 30px;
-  width: 30px;
-  height: 30px;
-  border: 1px solid rgb(255 255 255 / 0.3);
-  border-radius: 50%;
-  background: rgb(255 255 255 / 0.12);
-}
 .game-header-actions { display: flex; gap: var(--space-xs); }
 
 .game-sidebar-default {
@@ -4785,6 +4777,7 @@ a { color: inherit; }
 .game-shell .game-header-default { min-width: 0; }
 .game-shell .game-header-title { min-width: 0; color: var(--game-shell-nav-text); font-size: clamp(1.05rem, 1.6vw, 1.35rem); font-weight: 800; }
 .game-shell .game-header-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.game-shell .game-header-name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .game-shell-play-area { position: relative; display: flex; flex: 1; min-width: 0; min-height: 0; width: 100%; }
 .game-shell-play-area > :first-child { flex: 1; min-width: 0; min-height: 0; }
 .game-shell-play-area > :first-child { width: 100%; }
@@ -5147,6 +5140,13 @@ a { color: inherit; }
 .route-game-welcome-kicker { margin: 0 0 4px; color: var(--muted); font-size: 0.78rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; }
 .route-game-welcome-card h1 { margin: 0 0 12px; font-family: var(--font-display, Syne); font-size: clamp(1.7rem, 4vw, 2.5rem); }
 .route-game-welcome-card > p:not(.route-game-welcome-kicker) { margin: 0 0 24px; color: var(--muted); }
+@media (max-height: 480px) and (orientation: landscape) {
+  .route-game-welcome { padding: 12px; }
+  .route-game-welcome-card { padding: 20px 24px; }
+  .route-game-welcome-icon { margin-bottom: 6px; font-size: 2.5rem; }
+  .route-game-welcome-card h1 { margin-bottom: 8px; font-size: clamp(1.55rem, 5vh, 2.1rem); }
+  .route-game-welcome-card > p:not(.route-game-welcome-kicker) { margin-bottom: 12px; }
+}
 @media (max-width: 760px) and (orientation: portrait) {
   .game-shell--soccershootout .route-game-welcome.soccer-shootout-route-welcome {
     background-image: url('/assets/games/soccer-shootout/splash-phone.webp');

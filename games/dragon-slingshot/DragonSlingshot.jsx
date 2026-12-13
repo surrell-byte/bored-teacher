@@ -25,25 +25,29 @@ function readStoredObject(key) {
 export default function DragonSlingshot({ onComplete }) {
   const canvasRef = useRef(null);
   const gameRef = useRef(null);
-  const frameRef = useRef(null);
+  const updateFrameRef = useRef(null), drawFrameRef = useRef(null);
+  const onCompleteRef = useRef(onComplete);
+  onCompleteRef.current = onComplete;
   const [screen, setScreen] = useState('landing');
   const [hud, setHud] = useState({ score: 0, level: 1, dragons: 0, stars: 0 });
   const [bestScores, setBestScores] = useState(() => readStoredObject('ds_best_scores'));
   const [levelStars, setLevelStars] = useState(() => readStoredObject('ds_level_stars'));
+  const bestScoresRef = useRef(bestScores);
+  const levelStarsRef = useRef(levelStars);
   const currentLevelStars = Number(levelStars?.[hud.level] ?? 0);
   const starsForLevel = Number(hud.stars ?? currentLevelStars ?? 0);
+  bestScoresRef.current = bestScores;
+  levelStarsRef.current = levelStars;
 
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return undefined;
+    canvas.width = WIDTH;
+    canvas.height = HEIGHT;
     const ctx = canvas.getContext('2d');
     let dragging = false;
     let lastTap = 0;
 
-    const saveProgress = () => {
-      localStorage.setItem('ds_best_scores', JSON.stringify(bestScores));
-      localStorage.setItem('ds_level_stars', JSON.stringify(levelStars));
-    };
     const floatingText = (x, y, label, color = '#fff') => {
       const game = gameRef.current;
       if (game) game.parts.push({ x, y, vx: 0, vy: -1.3, life: 1.2, color, size: 14, text: true, label });
@@ -127,22 +131,22 @@ export default function DragonSlingshot({ onComplete }) {
           const source = LEVELS[game.level - 1];
           const efficiency = game.dragonIndex / Math.max(game.dragons, 1);
           const stars = Math.min(3, 1 + (efficiency <= .5 ? 1 : 0) + (game.destroyedBlocks >= (source?.blocks.length || 1) * .9 ? 1 : 0));
-          const nextBestScores = { ...(bestScores || {}), [game.level]: Math.max(Number(bestScores?.[game.level] ?? 0), game.score) };
-          const nextLevelStars = { ...(levelStars || {}), [game.level]: Math.max(Number(levelStars?.[game.level] ?? 0), stars) };
+          const nextBestScores = { ...(bestScoresRef.current || {}), [game.level]: Math.max(Number(bestScoresRef.current?.[game.level] ?? 0), game.score) };
+          const nextLevelStars = { ...(levelStarsRef.current || {}), [game.level]: Math.max(Number(levelStarsRef.current?.[game.level] ?? 0), stars) };
           setBestScores(nextBestScores);
           setLevelStars(nextLevelStars);
           localStorage.setItem('ds_best_scores', JSON.stringify(nextBestScores));
           localStorage.setItem('ds_level_stars', JSON.stringify(nextLevelStars));
-          setHud({ score: game.score, level: game.level, dragons: game.dragons, combo: game.maxCombo, stars: Math.max(Number(levelStars?.[game.level] ?? 0), stars) });
-          if (game.level >= Math.min(10, LEVELS.length)) { onComplete?.(game.score, 100); setScreen('victory'); }
+          setHud({ score: game.score, level: game.level, dragons: game.dragons, combo: game.maxCombo, stars: Math.max(Number(levelStarsRef.current?.[game.level] ?? 0), stars) });
+          if (game.level >= Math.min(10, LEVELS.length)) { onCompleteRef.current?.(game.score, 100); setScreen('victory'); }
           else setScreen('level');
         } else if (dragon.y > HEIGHT + 50 || dragon.x > WIDTH + 50 || dragon.x < -80) {
           game.dragonIndex += 1; game.dragon = null; game.abilityUsed = false;
           if (game.dragonIndex >= game.dragons) { game.phase = 'over'; setScreen('gameover'); } else game.phase = 'aim';
         }
-        setHud({ score: game.score, level: game.level, dragons: Math.max(0, game.dragons - game.dragonIndex), combo: game.combo, stars: Number(levelStars?.[game.level] ?? 0) });
+        setHud({ score: game.score, level: game.level, dragons: Math.max(0, game.dragons - game.dragonIndex), combo: game.combo, stars: Number(levelStarsRef.current?.[game.level] ?? 0) });
       }
-      frameRef.current = requestAnimationFrame(update);
+      updateFrameRef.current = requestAnimationFrame(update);
     };
     const draw = () => {
       const game = gameRef.current;
@@ -160,16 +164,29 @@ export default function DragonSlingshot({ onComplete }) {
         for (let index = game.parts.length - 1; index >= 0; index -= 1) { const part = game.parts[index]; part.x += part.vx; part.y += part.vy; if (!part.text) part.vy += .2; part.life -= part.text ? .018 : .022; ctx.globalAlpha = Math.max(0, part.life); ctx.fillStyle = part.color; if (part.text) { ctx.font = `bold ${part.size}px Georgia,serif`; ctx.textAlign = 'center'; ctx.fillText(part.label, part.x, part.y); } else { ctx.beginPath(); ctx.arc(part.x, part.y, part.size || 3, 0, Math.PI * 2); ctx.fill(); } if (part.life <= 0) game.parts.splice(index, 1); }
         ctx.globalAlpha = 1; ctx.textAlign = 'left';
       }
-      frameRef.current = requestAnimationFrame(draw);
+      drawFrameRef.current = requestAnimationFrame(draw);
     };
     canvas.addEventListener('pointerdown', down);
     canvas.addEventListener('pointermove', move);
     canvas.addEventListener('pointerup', release);
     canvas.addEventListener('dblclick', ability);
-    const updateFrame = requestAnimationFrame(update);
-    const drawFrame = requestAnimationFrame(draw);
-    return () => { cancelAnimationFrame(updateFrame); cancelAnimationFrame(drawFrame); cancelAnimationFrame(frameRef.current); canvas.removeEventListener('pointerdown', down); canvas.removeEventListener('pointermove', move); canvas.removeEventListener('pointerup', release); canvas.removeEventListener('dblclick', ability); };
-  }, [onComplete]);
+    updateFrameRef.current = requestAnimationFrame(update);
+    drawFrameRef.current = requestAnimationFrame(draw);
+    return () => {
+      if (updateFrameRef.current !== null) cancelAnimationFrame(updateFrameRef.current);
+      if (drawFrameRef.current !== null) cancelAnimationFrame(drawFrameRef.current);
+      updateFrameRef.current = null;
+      drawFrameRef.current = null;
+      canvas.removeEventListener('pointerdown', down);
+      canvas.removeEventListener('pointermove', move);
+      canvas.removeEventListener('pointerup', release);
+      canvas.removeEventListener('dblclick', ability);
+      gameRef.current = null;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      canvas.width = 0;
+      canvas.height = 0;
+    };
+  }, []);
 
   function loadLevel(level, score = gameRef.current?.score || 0) {
     const source = LEVELS[level - 1];

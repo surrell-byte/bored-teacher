@@ -107,6 +107,7 @@ const GAMES_WITH_WELCOME = new Set([
   'tracingtrials',
   'frytheegg',
   'hiddentreasure',
+  'santarun',
   'volcanoescape',
   'languagetower',
   'duelofthevoid',
@@ -202,23 +203,16 @@ export default function GamePage() {
       zoogame: ['/assets/games/zoo-game/zoo-game-welcome-bg.webp', '/assets/games/zoo-game/zoo-game-welcome-phone-bg.webp', '/assets/games/zoo-game/zoo-game-menu-bg.webp', '/assets/games/zoo-game/zoo-game-game-bg.webp', '/assets/games/zoo-game/zoo-game-user-input-bg.webp'],
       snowyslopes: ['/assets/games/snowy-slopes/snowy-slopes-welcome-bg.webp', '/assets/games/snowy-slopes/snowy-slopes-welcome-phone-bg.webp', '/assets/games/snowy-slopes/snowy-slopes-game-screen-bg.webp', '/assets/games/snowy-slopes/snowy-slopes-game-screen-phone-bg.webp'],
     };
-    const queue = assets[gameId] || [];
-    if (!queue.length) return;
-    const load = (src: string) => { const image = new Image(); image.decoding = 'async'; image.src = src; image.decode?.().catch(() => {}); };
-    load(queue[0]);
-    const rest = queue.slice(1);
-    const requestIdle = typeof window.requestIdleCallback === 'function'
-      ? window.requestIdleCallback.bind(window)
-      : null;
-    const cancelIdle = typeof window.cancelIdleCallback === 'function'
-      ? window.cancelIdleCallback.bind(window)
-      : null;
-    const idleId = requestIdle
-      ? requestIdle(() => rest.forEach(load), { timeout: 1200 })
-      : window.setTimeout(() => rest.forEach(load), 250);
+    const src = assets[gameId]?.[0];
+    if (!src) return undefined;
+    const image = new Image();
+    image.decoding = 'async';
+    image.src = src;
+    image.decode().catch(() => {});
     return () => {
-      if (cancelIdle && typeof idleId === 'number') cancelIdle(idleId);
-      else window.clearTimeout(idleId as number);
+      image.onload = null;
+      image.onerror = null;
+      image.removeAttribute('src');
     };
   }, [gameId]);
 
@@ -625,8 +619,6 @@ export default function GamePage() {
         gameId={gameId}
         title={gameName}
         icon={gameIcon}
-        playerAvatar={state.avatar}
-        playerName={state.name}
         sessionKey={gameSession}
         completion={result}
         onContinue={handleContinue}
@@ -814,10 +806,6 @@ export default function GamePage() {
             )}
           </>
         }
-        stats={isNumberClouds || isAirPuck || isBlockFight || isFryTheEgg || isCountAdd || (isReadingRescue && readingRescueHud?.active) ? [] : [
-          { label: 'Best', value: state.games[gameId]?.highScore ?? 0, icon: '⭐' },
-          { label: 'Coins', value: state.coins, icon: '🪙' },
-        ]}
         mobileMenuExtra={
           <>
             {isTracingTrials && tracingTrialsHud?.screen === 'game' && (

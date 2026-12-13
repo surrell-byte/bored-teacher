@@ -131,6 +131,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
         <AchievementToast
           key={reward.id}
           className={isGameRoute ? 'achievement-toast--game' : undefined}
+          eyebrow="GAME RESULTS"
           icon={reward.icon}
           title={reward.title}
           description={reward.description}

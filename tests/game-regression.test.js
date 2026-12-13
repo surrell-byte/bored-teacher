@@ -19,6 +19,17 @@ test('Games catalog defers modal, game chunks, and offscreen cover images', () =
   assert.match(gameCard, /decoding="async"/);
 });
 
+test('a wrong Monty’s Orchestra spelling guess becomes available when it matches the next letter', async () => {
+  const { advanceSpellingAfterCorrectChoice } = await import('../games/montys-orchestra/spelling.mjs');
+  const spelling = { position: 0, hadWrongGuess: true, wrong: [1, 2], used: [] };
+
+  const next = advanceSpellingAfterCorrectChoice(spelling, 0, ['o', 'r', 'x'], ['o', 'r']);
+
+  assert.equal(next.position, 1);
+  assert.deepEqual(next.used, [0]);
+  assert.deepEqual(next.wrong, [2]);
+});
+
 test('home landing invites visitors to play as guests before registration', () => {
   const home = read('app/page.tsx');
   const background = read('components/AppBackground.tsx');
@@ -429,6 +440,75 @@ test('game menu ellipsis is centered inside its square navbar control', () => {
   assert.match(styles, /\.game-shell \.game-header-actions \.game-shell-mobile-menu-toggle > span\s*\{[^}]*line-height:\s*1;/);
 });
 
+test('mobile game headers prioritize long titles without showing account counters', () => {
+  const header = read('engine/layout/GameHeader.tsx');
+  const shell = read('engine/layout/GameShell.tsx');
+  const gamePage = read('app/games/[game]/page.tsx');
+  const appShell = read('components/AppShell.tsx');
+  const toast = read('features/achievements/components/AchievementToast.tsx');
+  const styles = read('app/globals.css');
+
+  assert.match(header, /<span className="game-header-name">\{title\}<\/span>/);
+  assert.doesNotMatch(header, /AvatarDisplay|playerAvatar/);
+  assert.doesNotMatch(shell, /playerAvatar=\{playerAvatar\}/);
+  assert.match(styles, /\.game-shell \.game-header-name\s*\{[^}]*min-width:\s*0;[^}]*text-overflow:\s*ellipsis;[^}]*white-space:\s*nowrap;/);
+  assert.doesNotMatch(shell, /topBarStats|game-shell-mobile-menu-stats/);
+  assert.doesNotMatch(gamePage, /label: 'Best'|label: 'Coins'/);
+  assert.match(gamePage, /coins: state\.coins \+ Math\.round\(acc \/ 10\)/);
+  assert.match(gamePage, /description: `\+\$\{Math\.round\(acc \/ 2\)\} XP  •  \+\$\{Math\.round\(acc \/ 10\)\} coins  •  \$\{scr\} points`/);
+  assert.match(appShell, /eyebrow="GAME RESULTS"/);
+  assert.match(toast, /eyebrow = 'Achievement Unlocked!'/);
+});
+
+test("welcome screens and Nathan's Space Quiz fit short landscape viewports", () => {
+  const styles = read('app/globals.css');
+  const quizStyles = read('games/nathans-space-quiz/nathans-space-quiz.css');
+
+  assert.match(styles, /@media \(max-height: 480px\) and \(orientation: landscape\)\s*\{[\s\S]*?\.route-game-welcome-card \{ padding: 20px 24px; \}/);
+  assert.match(quizStyles, /@media \(max-height: 480px\) and \(orientation: landscape\)\s*\{[\s\S]*?\.nsq-intro-card \{[\s\S]*?height: calc\(100% - 24px\);[\s\S]*?\.nsq-start \{ min-height: 46px; margin-top: 12px; \}/);
+  assert.match(quizStyles, /@media \(max-height: 480px\) and \(orientation: landscape\)\s*\{[\s\S]*?\.nsq-question-card \{[\s\S]*?height: clamp\(160px, 46vh, 200px\);[\s\S]*?min-height: 0;/);
+  assert.match(quizStyles, /@media \(max-height: 600px\) and \(orientation: landscape\)\s*\{[\s\S]*?\.nsq-question-card \{ min-height: 0; \}[\s\S]*?\.nsq-feedback \{ min-height: 56px;/);
+  assert.match(quizStyles, /\.nsq-question-image \{ min-height: clamp\(90px, 13svh, 118px\); max-height: clamp\(90px, 13svh, 118px\); \}/);
+});
+
+test('Quick Fire setup and game controls compact for short landscape screens', () => {
+  const styles = read('games/quick-fire/quick-fire.css');
+
+  assert.match(styles, /@media \(max-height: 600px\) and \(orientation: landscape\) \{[\s\S]*?\.qf-root \{[\s\S]*?place-items: start center;[\s\S]*?\.qf-player-panel > \.qf-primary-button \{ min-height: 42px;/);
+  assert.match(styles, /\.qf-theme-button \{ min-height: 40px;/);
+  assert.match(styles, /\.qf-rule-card \{ min-height: 62px; \}/);
+  assert.match(styles, /\.qf-game-panel \{[\s\S]*?grid-template-columns: minmax\(0, 0\.8fr\) minmax\(0, 1\.2fr\);/);
+  assert.match(styles, /\.qf-question-card h2 \{ font-size: 1rem; line-height: 1\.15; \}/);
+  assert.match(styles, /\.qf-option-button \{ min-height: 38px;/);
+});
+
+test('Farm Game keeps welcome screens stacked and name-entry text readable on small viewports', () => {
+  const farm = read('games/farm-game/FarmGame.jsx');
+
+  assert.match(farm, /\.farmgamev1-root \{[\s\S]*?min-height: 100%;[\s\S]*?color: #3f3020;/);
+  assert.match(farm, /\.farmgamev1-root p \{ color: #4b2f14; \}/);
+  assert.match(farm, /\.farmgamev1-root input \{ background: #fff; color: #2c2b26; \}/);
+  assert.match(farm, /\.farmgamev1-root input::placeholder \{ color: #6b6253; opacity: 1; \}/);
+  assert.match(farm, /@media \(orientation: landscape\) and \(max-height: 500px\) \{[\s\S]*?\.farmgamev1-root #gameScreen \.farm-card \{ display: flex; flex-direction: row;/);
+});
+
+test('Santa Run is registered and reports validated iframe completions', () => {
+  const catalog = read('games/catalog.data.ts');
+  const components = read('games/catalog.components.tsx');
+  const route = read('app/games/[game]/page.tsx');
+  const component = read('games/santa-run/SantaRun.tsx');
+  const game = read('public/games/santa-run/index.html');
+  const runner = read('scripts/qa-gameplay-runner.mjs');
+
+  assert.match(catalog, /santarun:\s*\{[\s\S]*?name:\s*"Santa Run"[\s\S]*?hasComponent:\s*true/);
+  assert.match(components, /santarun:\s*lazyGame\('santarun',\s*\(\) => import\('@\/games\/santa-run\/SantaRun'\)\)/);
+  assert.match(route, /'santarun'/);
+  assert.match(component, /event\.origin !== window\.location\.origin/);
+  assert.match(component, /event\.source !== frameRef\.current\?\.contentWindow/);
+  assert.match(game, /type: 'santa-run:complete', score/);
+  assert.match(runner, /if \(id === 'santarun'\)/);
+});
+
 test('Build the Tower welcome button aligns with the artwork and its stack fits the game viewport', () => {
   const component = read('games/build-tower/BuildTower.jsx');
 
@@ -694,7 +774,6 @@ test('Emoji Spelling uses its stage artwork with portrait-specific phone backgro
   assert.match(component, /setState\(\{ name, avatar: avatarInput \}\)/);
   assert.match(component, /PLAYER_AVATARS\.map\(avatar =>/);
   assert.match(component, /window\.addEventListener\("emoji-spelling:main-menu", showMainMenu\)/);
-  assert.match(gameRoute, /gameId === 'emojispelling'[\s\S]*?setEmojiSpellingStartAtMenu\(true\)[\s\S]*?emoji-spelling:main-menu/);
   assert.match(gameRoute, /emojiSpellingStartAtMenu/);
   assert.match(component, /aria-pressed=\{menuLevel === lvl\}/);
   assert.match(component, /className=\{`esm-card\$\{feedback === "correct" \? " is-correct" : feedback === "wrong" \? " is-wrong" : ""\}`\}/);
@@ -719,6 +798,53 @@ test('Emoji Spelling uses its stage artwork with portrait-specific phone backgro
   assert.match(styles, /\.esm-answer-grid button:active:not\(:disabled\)[^}]*transform: translateY\(2px\)/);
   assert.match(styles, /@media \(max-width: 420px\)[\s\S]*?\.esm-answer-grid--missing \{ grid-template-columns: repeat\(5, minmax\(0, 1fr\)\); \}/);
   assert.match(styles, /@media \(max-width: 760px\) and \(orientation: portrait\)[\s\S]*emoji-spelling-welcome-bg-phone\.webp[\s\S]*emoji-spelling-main-menu-phone-bg\.webp[\s\S]*emoji-spelling-general-bg-phone\.webp/);
+});
+
+test('game background preloading releases its image and avoids eagerly decoding every stage', () => {
+  const gameRoute = read('app/games/[game]/page.tsx');
+
+  assert.match(gameRoute, /const src = assets\[gameId\]\?\.\[0\];[\s\S]*?const image = new Image\(\);[\s\S]*?image\.src = src;[\s\S]*?image\.decode\(\)\.catch/);
+  assert.match(gameRoute, /return \(\) => \{\s+image\.onload = null;\s+image\.onerror = null;\s+image\.removeAttribute\('src'\);/);
+  assert.doesNotMatch(gameRoute, /queue\.slice\(1\)|requestIdleCallback/);
+});
+
+test('What Am I closes its audio context and clears delayed callbacks on unmount', () => {
+  const game = read('games/what-am-i/WhatAmI.jsx');
+
+  assert.match(game, /container\.innerHTML = WhatAmI_HTML;\s+const script = document\.createElement\('script'\)/);
+  assert.match(game, /function scheduleTimeout\(callback, delay\)/);
+  assert.match(game, /root\.__whatAmICleanup = \(\) => \{[\s\S]*?timeouts\.forEach\(timer => window\.clearTimeout\(timer\)\);[\s\S]*?audioCtx\.close\(\)\.catch/);
+  assert.match(game, /container\.__whatAmICleanup\?\.\(\);\s+delete container\.__whatAmICleanup;/);
+  assert.doesNotMatch(game, /setTimeout\(\(\)=>/);
+});
+
+test('Farm Game stops transient audio, timers, and confetti on unmount', () => {
+  const game = read('games/farm-game/FarmGame.jsx');
+
+  assert.match(game, /container\.innerHTML = FarmGameV1_HTML;[\s\S]*?container\.appendChild\(script\)/);
+  assert.match(game, /function scheduleTimeout\(callback, delay\)[\s\S]*?pendingTimeouts\.add\(timer\)/);
+  assert.match(game, /root\.__farmGameCleanup = \(\) => \{[\s\S]*?pendingTimeouts\.forEach\(timer => window\.clearTimeout\(timer\)\);[\s\S]*?stopCurrentAudio\(\);[\s\S]*?stopConfetti\(\);[\s\S]*?canvas\.width = 0; canvas\.height = 0;/);
+  assert.match(game, /function stopCurrentAudio\(\)[\s\S]*?currentAudio\.removeAttribute\("src"\);[\s\S]*?currentAudio\.load\(\)/);
+  assert.match(game, /container\.__farmGameCleanup\?\.\(\);\s+delete container\.__farmGameCleanup;/);
+  assert.equal([...game.matchAll(/(?<![\w.])setTimeout\(/g)].length, 0);
+});
+
+test('Pac Duel releases sprite requests and its canvas backing store on unmount', () => {
+  const game = read('games/pac-duel/PacDuel.jsx');
+
+  assert.match(game, /destroy\(\) \{\s*cancelAnimationFrame\(raf\);[\s\S]*?Object\.values\(sheets\)\.forEach\(image => \{[\s\S]*?image\.removeAttribute\("src"\);[\s\S]*?g\.clearRect\(0, 0, cv\.width, cv\.height\);[\s\S]*?cv\.width = 0;\s+cv\.height = 0;/);
+  assert.match(game, /return \(\) => eng\.destroy\(\);/);
+});
+
+test('Dragon Slingshot cancels both animation loops and releases game state on unmount', () => {
+  const game = read('games/dragon-slingshot/DragonSlingshot.jsx');
+
+  assert.match(game, /const updateFrameRef = useRef\(null\), drawFrameRef = useRef\(null\)/);
+  assert.match(game, /updateFrameRef\.current = requestAnimationFrame\(update\)/);
+  assert.match(game, /drawFrameRef\.current = requestAnimationFrame\(draw\)/);
+  assert.match(game, /if \(updateFrameRef\.current !== null\) cancelAnimationFrame\(updateFrameRef\.current\);[\s\S]*?if \(drawFrameRef\.current !== null\) cancelAnimationFrame\(drawFrameRef\.current\);[\s\S]*?gameRef\.current = null;[\s\S]*?canvas\.width = 0;[\s\S]*?canvas\.height = 0;/);
+  assert.match(game, /onCompleteRef\.current\?\.\(game\.score, 100\)/);
+  assert.doesNotMatch(game, /frameRef/);
 });
 
 test('Colour Clash uses the approved palette and responsive high-visibility instructions', () => {
@@ -827,7 +953,7 @@ test('Fry the Egg hides navbar counters and keeps portrait cooking visuals visib
   assert.match(component, /eggFlips\[player\]=\{elapsed:0,duration:\.55\}/);
   assert.match(component, /function styleEggForProgress\(player,amount\)/);
   assert.match(component, /font-size:12px;border-radius:10px/);
-  assert.match(gamePage, /stats=\{isNumberClouds \|\| isAirPuck \|\| isBlockFight \|\| isFryTheEgg \|\| isCountAdd \|\| \(isReadingRescue && readingRescueHud\?\.active\) \? \[\]/);
+  assert.doesNotMatch(gamePage, /stats=\{/);
   assert.doesNotMatch(gamePage, /fryTheEggHud\.scores\[/);
 });
 
@@ -1591,7 +1717,7 @@ test('earned avatars unlock from game completions and are available in profile a
   const profile = read('app/profile/page.tsx');
   const shop = read('app/shop/page.tsx');
   const findMyFood = read('games/find-my-food/FindMyFood.jsx');
-  const shell = read('engine/layout/GameShell.tsx');
+  const header = read('engine/layout/GameHeader.tsx');
 
   assert.match(avatars, /id: 'avatar-mjolnir'[\s\S]*?gameId: 'spellcheckersofasgard', completions: 1/);
   assert.match(avatars, /id: 'avatar-bunny'[\s\S]*?gameId: 'findmyfood', completions: 5/);
@@ -1602,7 +1728,8 @@ test('earned avatars unlock from game completions and are available in profile a
   assert.match(shop, /Progress: \$\{Math\.min\(completions, item\.unlock\.completions\)\}/);
   assert.match(findMyFood, /avatar: profileAvatar \|\| "🐶"/);
   assert.match(findMyFood, /<AvatarDisplay value=\{p1\.avatar\}/);
-  assert.match(shell, /playerAvatar=\{playerAvatar\}/);
+  assert.match(route, /profileAvatar: state\.avatar/);
+  assert.doesNotMatch(header, /AvatarDisplay|playerAvatar/);
   for (const asset of ['mjolnir-avatar.webp', 'bunny-avatar.webp', 'robot-avatar.webp']) {
     assert.ok(fs.existsSync(path.join(root, 'public/assets/images/avatars', asset)), `${asset} is published`);
   }
@@ -1647,7 +1774,7 @@ test('Reading Rescue keeps full background artwork and portrait game content wit
   assert.match(riddleBombs, /@media\(max-width:639px\) and \(orientation:portrait\)\{[\s\S]*?\.rb-game-grid\{height:auto;min-height:calc\(100dvh - 130px\);grid-template-columns:minmax\(0,1fr\)/);
   assert.match(riddleBombs, /\.rb-answers\{grid-template-columns:1fr;gap:7px\}\s*\.rb-answers button\{min-height:44px;padding:9px 11px/);
   assert.match(findLetterStyles, /@media \(max-width: 680px\) and \(orientation: portrait\) \{[\s\S]*?justify-content: center;[\s\S]*?\.find-letter-layout \{[\s\S]*?grid-template-columns: minmax\(0, 1fr\)/);
-  assert.match(route, /stats=\{isNumberClouds \|\| isAirPuck \|\| isBlockFight \|\| isFryTheEgg \|\| isCountAdd \|\| \(isReadingRescue && readingRescueHud\?\.active\) \? \[\]/);
+  assert.doesNotMatch(route, /stats=\{/);
   assert.match(route, /Find the Letter lives remaining/);
 });
 
