@@ -505,6 +505,70 @@ test('Santa Run is registered and reports validated iframe completions', () => {
   assert.match(route, /'santarun'/);
   assert.match(component, /event\.origin !== window\.location\.origin/);
   assert.match(component, /event\.source !== frameRef\.current\?\.contentWindow/);
+  assert.match(route, /santarun:\s*\['\/assets\/games\/santa-run\/santa-run-splash-desktop\.webp',\s*'\/assets\/games\/santa-run\/santa-run-splash-phone\.webp'\]/);
+  assert.match(route, /gameId === 'santarun'[\s\S]*?window\.matchMedia\('\(max-width: 700px\) and \(orientation: portrait\)'\)\.matches/);
+  assert.match(game, /<source media="\(max-width: 700px\) and \(orientation: portrait\)" srcset="\/assets\/games\/santa-run\/santa-run-splash-phone\.webp">/);
+  assert.match(game, /<img src="\/assets\/games\/santa-run\/santa-run-splash-desktop\.webp"/);
+  assert.match(game, /\.splash-art img\{object-fit:fill;object-position:center\}/);
+  assert.match(game, /data-avatar="santa" aria-label="Santa" aria-pressed="false"/);
+  assert.match(game, /data-avatar="mrs-claus" aria-label="Mrs\. Claus" aria-pressed="false"/);
+  assert.match(game, /data-avatar="tanya" aria-label="Tanya" aria-pressed="false"/);
+  assert.match(game, /data-avatar="reindeer" aria-label="Reindeer" aria-pressed="false"/);
+  assert.match(game, /data-avatar="snowman" aria-label="Snowman" aria-pressed="false"/);
+  assert.match(game, /run: Array\.from\(\{ length: 6 \}/);
+  assert.match(game, /mrsClausRun: Array\.from\(\{ length: 6 \}/);
+  assert.match(game, /tanyaRun: Array\.from\(\{ length: 6 \}/);
+  assert.match(game, /tanyaJump: loadSprite\('santa-run-tanya-jump'\)/);
+  assert.match(game, /tanyaDuck: loadSprite\('santa-run-tanya-duck'\)/);
+  assert.match(game, /reindeerRun: Array\.from\(\{ length: 6 \}/);
+  assert.match(game, /reindeerJump: loadSprite\('santa-run-reindeer-jump'\)/);
+  assert.match(game, /reindeerDuck: loadSprite\('santa-run-reindeer-duck'\)/);
+  assert.match(game, /snowmanRun: Array\.from\(\{ length: 6 \}/);
+  assert.match(game, /snowmanJump: loadSprite\('santa-run-snowman-jump'\)/);
+  assert.match(game, /snowmanDuck: loadSprite\('santa-run-snowman-duck'\)/);
+  assert.match(game, /avatar === 'reindeer' \|\| avatar === '🦌'/);
+  assert.match(game, /avatar === 'snowman' \|\| avatar === '⛄'/);
+  assert.match(game, /reindeer: \{ run: sprites\.reindeerRun, jump: sprites\.reindeerJump, duck: sprites\.reindeerDuck \}/);
+  assert.match(game, /snowman: \{ run: sprites\.snowmanRun, jump: sprites\.snowmanJump, duck: sprites\.snowmanDuck \}/);
+  assert.match(game, /const runner = runnerAnimations\[profile\.avatar\]/);
+  assert.match(game, /const runningFrames = runner \? runner\.run : sprites\.run/);
+  assert.match(game, /x\.setAttribute\('aria-pressed', String\(selected\)\)/);
+  assert.match(game, /runnerPortraits\[profile\.avatar\]/);
+  assert.match(game, /drawSpriteGround\(o\.green \? sprites\.giftGreen : sprites\.giftRed/);
+  assert.match(game, /drawSpriteGround\(sprites\.snowman/);
+  assert.match(game, /drawSpriteGround\(sprites\.candyCane/);
+  assert.match(game, /drawSpriteFit\(sprites\.wingedGift/);
+  assert.match(game, /drawSpriteFit\(sprites\.coin/);
+  assert.match(game, /it\.kind === 'shield' \? sprites\.shield : it\.kind === 'magnet' \? sprites\.magnet : sprites\.doubleScore/);
+  for (const asset of [
+    ...Array.from({ length: 6 }, (_, index) => `santa-run-player-run-${index + 1}.webp`),
+    ...Array.from({ length: 6 }, (_, index) => `santa-run-mrs-claus-run-${index + 1}.webp`),
+    ...Array.from({ length: 6 }, (_, index) => `santa-run-tanya-run-${index + 1}.webp`),
+    ...Array.from({ length: 6 }, (_, index) => `santa-run-reindeer-run-${index + 1}.webp`),
+    ...Array.from({ length: 6 }, (_, index) => `santa-run-snowman-run-${index + 1}.webp`),
+    'santa-run-mrs-claus-jump.webp',
+    'santa-run-mrs-claus-duck.webp',
+    'santa-run-tanya-jump.webp',
+    'santa-run-tanya-duck.webp',
+    'santa-run-reindeer-jump.webp',
+    'santa-run-reindeer-duck.webp',
+    'santa-run-snowman-jump.webp',
+    'santa-run-snowman-duck.webp',
+    'santa-run-player-jump.webp',
+    'santa-run-player-duck.webp',
+    'santa-run-gift-red.webp',
+    'santa-run-gift-green.webp',
+    'santa-run-snowman.webp',
+    'santa-run-candy-cane.webp',
+    'santa-run-gift-winged.webp',
+    'santa-run-coin.webp',
+    'santa-run-power-shield.webp',
+    'santa-run-power-magnet.webp',
+    'santa-run-power-double-score.webp',
+  ]) {
+    assert.ok(fs.existsSync(path.join(root, 'public/assets/games/santa-run', asset)), `Missing Santa Run sprite: ${asset}`);
+  }
+  assert.doesNotMatch(game, /#splashScreen\{[^}]*radial-gradient/);
   assert.match(game, /type: 'santa-run:complete', score/);
   assert.match(runner, /if \(id === 'santarun'\)/);
 });
@@ -803,7 +867,7 @@ test('Emoji Spelling uses its stage artwork with portrait-specific phone backgro
 test('game background preloading releases its image and avoids eagerly decoding every stage', () => {
   const gameRoute = read('app/games/[game]/page.tsx');
 
-  assert.match(gameRoute, /const src = assets\[gameId\]\?\.\[0\];[\s\S]*?const image = new Image\(\);[\s\S]*?image\.src = src;[\s\S]*?image\.decode\(\)\.catch/);
+  assert.match(gameRoute, /const isPortraitPhone = gameId === 'santarun'[\s\S]*?const src = assets\[gameId\]\?\.\[isPortraitPhone \? 1 : 0\];[\s\S]*?const image = new Image\(\);[\s\S]*?image\.src = src;[\s\S]*?image\.decode\(\)\.catch/);
   assert.match(gameRoute, /return \(\) => \{\s+image\.onload = null;\s+image\.onerror = null;\s+image\.removeAttribute\('src'\);/);
   assert.doesNotMatch(gameRoute, /queue\.slice\(1\)|requestIdleCallback/);
 });

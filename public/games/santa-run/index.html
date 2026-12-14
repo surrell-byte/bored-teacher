@@ -17,23 +17,22 @@ body.in-game #homeBtn,body.in-game #pauseBtn{display:flex}
 body.on-splash #muteBtn{opacity:0;pointer-events:none}
 .screen{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:22px;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .32s ease,visibility 0s linear .32s}
 .screen.active{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .32s ease,visibility 0s linear 0s}
-#splashScreen{background:radial-gradient(ellipse at 50% 42%,rgba(30,60,105,.35),rgba(4,9,18,.82) 72%)}
+#splashScreen{padding:0;background:#061b50}
 #pauseScreen{background:rgba(4,9,18,.55)}
-.splash-inner{text-align:center;animation:floatIn .9s ease both}
-.splash-santa{font-size:88px;line-height:1;filter:drop-shadow(0 14px 34px rgba(120,180,255,.4));animation:bob 2.6s ease-in-out infinite}
-.splash-title{font-size:clamp(36px,9vw,62px);font-weight:900;letter-spacing:.09em;color:#fff;text-shadow:0 0 34px rgba(130,190,255,.55),0 4px 0 rgba(0,0,0,.25);margin:12px 0 8px}
-.splash-sub{color:#9db8d8;font-size:13px;letter-spacing:.24em;text-transform:uppercase;font-weight:600}
-.tap-hint{margin-top:52px;background:none;border:none;cursor:pointer;color:#cfe3ff;font:700 14px system-ui;letter-spacing:.24em;animation:pulse 1.7s ease-in-out infinite}
-@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.splash-art{position:absolute;inset:0;display:block;width:100%;height:100%;padding:0;border:0;background:#061b50;cursor:pointer}
+.splash-art picture,.splash-art img{position:absolute;inset:0;display:block;width:100%;height:100%}
+.splash-art img{object-fit:fill;object-position:center}
+.splash-art:focus-visible{outline:4px solid #fff;outline-offset:-6px}
 @keyframes pulse{0%,100%{opacity:.45}50%{opacity:1}}
-@keyframes floatIn{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
 @keyframes panelIn{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:none}}
 .panel{width:100%;max-width:380px;background:rgba(8,16,31,.8);border:1px solid rgba(140,180,235,.22);border-radius:26px;padding:26px 24px 24px;text-align:center;box-shadow:0 24px 70px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.06);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
 .screen.active .panel{animation:panelIn .38s cubic-bezier(.2,.9,.3,1.15) both}
 .panel h2{font-size:25px;font-weight:800;letter-spacing:.01em}
 .panel .sub{color:var(--muted);font-size:13px;margin-top:7px;letter-spacing:.05em}
-.avatars{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:18px 0 16px}
-.avatar-btn{width:52px;height:52px;border-radius:16px;background:rgba(120,160,215,.1);border:2px solid rgba(150,190,235,.22);font-size:26px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:border-color .15s,background .15s,box-shadow .15s,transform .1s}
+.avatars{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:18px 0 16px}
+.avatar-btn{width:100%;min-width:0;height:82px;border-radius:12px;background:rgba(120,160,215,.1);border:2px solid rgba(150,190,235,.22);font-size:26px;line-height:1;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;transition:border-color .15s,background .15s,box-shadow .15s,transform .1s}
+.avatar-btn img{width:38px;height:51px;object-fit:contain;pointer-events:none}
+.avatar-btn span{color:#d7e6fa;font:600 8px/1.2 system-ui,sans-serif;white-space:nowrap}
 .avatar-btn:active{transform:scale(.94)}
 .avatar-btn.selected{border-color:var(--gold);background:rgba(255,213,79,.14);box-shadow:0 0 0 3px rgba(255,213,79,.18),0 0 18px rgba(255,213,79,.25)}
 #nameInput{width:100%;margin:2px 0 16px;padding:14px 16px;border-radius:14px;background:rgba(120,160,215,.1);border:1.5px solid rgba(150,190,235,.28);color:#fff;font:600 16px system-ui;text-align:center;outline:none;transition:border-color .15s,box-shadow .15s}
@@ -44,7 +43,7 @@ body.on-splash #muteBtn{opacity:0;pointer-events:none}
 .btn:focus-visible,.avatar-btn:focus-visible,.icon-btn:focus-visible{outline:3px solid #7fb2ef;outline-offset:2px}
 .btn-primary{background:linear-gradient(180deg,#ef4444,#b91c1c);color:#fff;box-shadow:0 8px 24px rgba(185,28,28,.45),inset 0 1px 0 rgba(255,255,255,.25)}
 .btn-ghost{background:rgba(120,160,215,.12);border:1.5px solid rgba(150,190,235,.28);color:#d7e6fa;font-weight:700;font-size:13px;margin-top:10px}
-.menu-avatar{font-size:58px;line-height:1;margin-bottom:6px;filter:drop-shadow(0 8px 22px rgba(120,180,255,.3))}
+.menu-avatar{display:block;width:58px;height:68px;object-fit:contain;margin:0 auto 6px;filter:drop-shadow(0 8px 22px rgba(120,180,255,.3))}
 .pills{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:16px 0 20px}
 .pill{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;background:rgba(255,213,79,.1);border:1px solid rgba(255,213,79,.3);color:var(--gold);font:700 13px var(--mono);letter-spacing:.08em}
 .menu-row{display:flex;gap:10px;margin-top:10px}
@@ -71,12 +70,12 @@ body.touch-on.in-game #touch{display:flex}
 <button id="pauseBtn" class="icon-btn" aria-label="Pause">⏸️</button>
 
 <section class="screen active" id="splashScreen">
-  <div class="splash-inner">
-    <div class="splash-santa">🎅</div>
-    <h1 class="splash-title">SANTA RUN</h1>
-    <p class="splash-sub">Dash through the snow</p>
-    <button class="tap-hint" id="splashGo">TAP TO CONTINUE</button>
-  </div>
+  <button type="button" class="splash-art" id="splashGo" aria-label="Start Santa Run">
+    <picture aria-hidden="true">
+      <source media="(max-width: 700px) and (orientation: portrait)" srcset="/assets/games/santa-run/santa-run-splash-phone.webp">
+      <img src="/assets/games/santa-run/santa-run-splash-desktop.webp" alt="" draggable="false">
+    </picture>
+  </button>
 </section>
 
 <section class="screen" id="userScreen">
@@ -84,12 +83,21 @@ body.touch-on.in-game #touch{display:flex}
     <h2>Who's running?</h2>
     <p class="sub">Pick your look and name</p>
     <div class="avatars" id="avatarRow">
-      <button class="avatar-btn" data-avatar="🎅" aria-label="Santa">🎅</button>
-      <button class="avatar-btn" data-avatar="🧑‍🎄" aria-label="Mx Claus">🧑‍🎄</button>
-      <button class="avatar-btn" data-avatar="⛄" aria-label="Snowman">⛄</button>
-      <button class="avatar-btn" data-avatar="🦌" aria-label="Reindeer">🦌</button>
-      <button class="avatar-btn" data-avatar="🎁" aria-label="Present">🎁</button>
-      <button class="avatar-btn" data-avatar="⭐" aria-label="Star">⭐</button>
+      <button class="avatar-btn" type="button" data-avatar="santa" aria-label="Santa" aria-pressed="false">
+        <img src="/assets/games/santa-run/santa-run-player-run-1.webp" alt=""><span>Santa</span>
+      </button>
+      <button class="avatar-btn" type="button" data-avatar="mrs-claus" aria-label="Mrs. Claus" aria-pressed="false">
+        <img src="/assets/games/santa-run/santa-run-mrs-claus-run-1.webp" alt=""><span>Mrs. Claus</span>
+      </button>
+      <button class="avatar-btn" type="button" data-avatar="tanya" aria-label="Tanya" aria-pressed="false">
+        <img src="/assets/games/santa-run/santa-run-tanya-run-1.webp" alt=""><span>Tanya</span>
+      </button>
+      <button class="avatar-btn" type="button" data-avatar="reindeer" aria-label="Reindeer" aria-pressed="false">
+        <img src="/assets/games/santa-run/santa-run-reindeer-run-1.webp" alt=""><span>Reindeer</span>
+      </button>
+      <button class="avatar-btn" type="button" data-avatar="snowman" aria-label="Snowman" aria-pressed="false">
+        <img src="/assets/games/santa-run/santa-run-snowman-run-1.webp" alt=""><span>Snowman</span>
+      </button>
     </div>
     <input id="nameInput" maxlength="16" placeholder="Your name" aria-label="Your name" autocomplete="off" spellcheck="false">
     <button class="btn btn-primary" id="userContinue">LET'S GO</button>
@@ -98,7 +106,7 @@ body.touch-on.in-game #touch{display:flex}
 
 <section class="screen" id="menuScreen">
   <div class="panel">
-    <div class="menu-avatar" id="menuAvatar">🎅</div>
+    <img class="menu-avatar" id="menuAvatar" src="/assets/games/santa-run/santa-run-player-run-1.webp" alt="">
     <h2 id="menuGreeting">Ho ho ho!</h2>
     <div class="pills">
       <div class="pill">🏆 BEST <span id="menuBest">00000</span></div>
@@ -153,13 +161,27 @@ body.touch-on.in-game #touch{display:flex}
   const muteBtn = $('muteBtn'), homeBtn = $('homeBtn'), pauseBtn = $('pauseBtn');
 
   let muted = false, best = 0, wallet = 0;
-  let profile = { name: '', avatar: '🎅' };
+  const runnerPortraits = {
+    santa: '/assets/games/santa-run/santa-run-player-run-1.webp',
+    'mrs-claus': '/assets/games/santa-run/santa-run-mrs-claus-run-1.webp',
+    tanya: '/assets/games/santa-run/santa-run-tanya-run-1.webp',
+    reindeer: '/assets/games/santa-run/santa-run-reindeer-run-1.webp',
+    snowman: '/assets/games/santa-run/santa-run-snowman-run-1.webp'
+  };
+  const normalizeAvatar = avatar => {
+    if (avatar === 'mrs-claus' || avatar === '👩‍🎄') return 'mrs-claus';
+    if (avatar === 'tanya') return 'tanya';
+    if (avatar === 'reindeer' || avatar === '🦌') return 'reindeer';
+    if (avatar === 'snowman' || avatar === '⛄') return 'snowman';
+    return 'santa';
+  };
+  let profile = { name: '', avatar: 'santa' };
   try { muted  = localStorage.getItem('santaRunMuted') === '1'; } catch (e) {}
   try { best   = parseInt(localStorage.getItem('santaRunBest') || '0', 10) || 0; } catch (e) {}
   try { wallet = parseInt(localStorage.getItem('santaRunCoins') || '0', 10) || 0; } catch (e) {}
   try {
     const p = JSON.parse(localStorage.getItem('santaRunProfile') || 'null');
-    if (p && typeof p.name === 'string') profile = { name: p.name, avatar: p.avatar || '🎅' };
+    if (p && typeof p.name === 'string') profile = { name: p.name, avatar: normalizeAvatar(p.avatar) };
   } catch (e) {}
   const hasProfile = () => profile.name.trim().length > 0;
   const saveCoins = () => { try { localStorage.setItem('santaRunCoins', String(wallet)); } catch (e) {} };
@@ -170,6 +192,43 @@ body.touch-on.in-game #touch{display:flex}
   const GRAVITY = 2400, JUMP_V = -830;
   const BASE_SPEED = 380, MAX_SPEED = 920;
   const MAGNET_T = 8, DOUBLE_T = 10, COIN_R = 10;
+  const loadSprite = name => {
+    const image = new Image();
+    image.src = '/assets/games/santa-run/' + name + '.webp';
+    return image;
+  };
+  const sprites = {
+    run: Array.from({ length: 6 }, (_, i) => loadSprite('santa-run-player-run-' + (i + 1))),
+    mrsClausRun: Array.from({ length: 6 }, (_, i) => loadSprite('santa-run-mrs-claus-run-' + (i + 1))),
+    mrsClausJump: loadSprite('santa-run-mrs-claus-jump'),
+    mrsClausDuck: loadSprite('santa-run-mrs-claus-duck'),
+    tanyaRun: Array.from({ length: 6 }, (_, i) => loadSprite('santa-run-tanya-run-' + (i + 1))),
+    tanyaJump: loadSprite('santa-run-tanya-jump'),
+    tanyaDuck: loadSprite('santa-run-tanya-duck'),
+    reindeerRun: Array.from({ length: 6 }, (_, i) => loadSprite('santa-run-reindeer-run-' + (i + 1))),
+    reindeerJump: loadSprite('santa-run-reindeer-jump'),
+    reindeerDuck: loadSprite('santa-run-reindeer-duck'),
+    snowmanRun: Array.from({ length: 6 }, (_, i) => loadSprite('santa-run-snowman-run-' + (i + 1))),
+    snowmanJump: loadSprite('santa-run-snowman-jump'),
+    snowmanDuck: loadSprite('santa-run-snowman-duck'),
+    jump: loadSprite('santa-run-player-jump'),
+    duck: loadSprite('santa-run-player-duck'),
+    giftRed: loadSprite('santa-run-gift-red'),
+    giftGreen: loadSprite('santa-run-gift-green'),
+    snowman: loadSprite('santa-run-snowman'),
+    candyCane: loadSprite('santa-run-candy-cane'),
+    wingedGift: loadSprite('santa-run-gift-winged'),
+    coin: loadSprite('santa-run-coin'),
+    shield: loadSprite('santa-run-power-shield'),
+    magnet: loadSprite('santa-run-power-magnet'),
+    doubleScore: loadSprite('santa-run-power-double-score')
+  };
+  const runnerAnimations = {
+    'mrs-claus': { run: sprites.mrsClausRun, jump: sprites.mrsClausJump, duck: sprites.mrsClausDuck },
+    tanya: { run: sprites.tanyaRun, jump: sprites.tanyaJump, duck: sprites.tanyaDuck },
+    reindeer: { run: sprites.reindeerRun, jump: sprites.reindeerJump, duck: sprites.reindeerDuck },
+    snowman: { run: sprites.snowmanRun, jump: sprites.snowmanJump, duck: sprites.snowmanDuck }
+  };
 
   // difficulty phases (by distance score)
   const PHASES = [[0, 'BEGINNER'], [500, 'EASY'], [1500, 'MEDIUM'], [3000, 'HARD'], [5000, 'EXTREME']];
@@ -236,6 +295,20 @@ body.touch-on.in-game #touch{display:flex}
     ctx.arcTo(x, y + h, x, y, r);
     ctx.arcTo(x, y, x + w, y, r);
     ctx.closePath();
+  }
+  function drawSpriteFit(image, cx, cy, maxW, maxH) {
+    if (!image.complete || !image.naturalWidth) return false;
+    const scale = Math.min(maxW / image.naturalWidth, maxH / image.naturalHeight);
+    const w = image.naturalWidth * scale, h = image.naturalHeight * scale;
+    ctx.drawImage(image, cx - w / 2, cy - h / 2, w, h);
+    return true;
+  }
+  function drawSpriteGround(image, cx, baseY, maxW, maxH) {
+    if (!image.complete || !image.naturalWidth) return false;
+    const scale = Math.min(maxW / image.naturalWidth, maxH / image.naturalHeight);
+    const w = image.naturalWidth * scale, h = image.naturalHeight * scale;
+    ctx.drawImage(image, cx - w / 2, baseY - h, w, h);
+    return true;
   }
   const overlaps = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
   const pad5 = n => String(n).padStart(5, '0');
@@ -352,7 +425,7 @@ body.touch-on.in-game #touch{display:flex}
 
   /* ---------- menu / profile ---------- */
   function refreshMenu() {
-    $('menuAvatar').textContent = profile.avatar;
+    $('menuAvatar').src = runnerPortraits[profile.avatar] || runnerPortraits.santa;
     $('menuGreeting').textContent = 'Ho ho ho, ' + profile.name + '!';
     $('menuBest').textContent = pad5(best);
     $('menuCoins').textContent = wallet;
@@ -360,11 +433,15 @@ body.touch-on.in-game #touch{display:flex}
   function openUserScreen() {
     $('nameInput').value = profile.name;
     pendingAvatar = profile.avatar;
-    document.querySelectorAll('.avatar-btn').forEach(b => b.classList.toggle('selected', b.dataset.avatar === pendingAvatar));
+    document.querySelectorAll('.avatar-btn').forEach(b => {
+      const selected = b.dataset.avatar === pendingAvatar;
+      b.classList.toggle('selected', selected);
+      b.setAttribute('aria-pressed', String(selected));
+    });
   }
   function submitUser() {
     profile.name = $('nameInput').value.trim().slice(0, 16) || 'Player';
-    profile.avatar = pendingAvatar;
+    profile.avatar = normalizeAvatar(pendingAvatar);
     try { localStorage.setItem('santaRunProfile', JSON.stringify(profile)); } catch (e) {}
     refreshMenu(); toScreen('menu');
     beep(760, 0.09, 'sine', 0.05, 980);
@@ -439,13 +516,16 @@ body.touch-on.in-game #touch{display:flex}
     if (gameState === 'paused') resumeGame(); else pauseGame();
   });
 
-  $('splashScreen').addEventListener('pointerdown', (e) => { e.preventDefault(); advanceFromSplash(); });
   $('splashGo').addEventListener('click', (e) => { e.stopPropagation(); advanceFromSplash(); });
   $('userContinue').addEventListener('click', submitUser);
   $('nameInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); submitUser(); } });
   document.querySelectorAll('.avatar-btn').forEach(b => b.addEventListener('click', () => {
-    pendingAvatar = b.dataset.avatar;
-    document.querySelectorAll('.avatar-btn').forEach(x => x.classList.toggle('selected', x === b));
+    pendingAvatar = normalizeAvatar(b.dataset.avatar);
+    document.querySelectorAll('.avatar-btn').forEach(x => {
+      const selected = x === b;
+      x.classList.toggle('selected', selected);
+      x.setAttribute('aria-pressed', String(selected));
+    });
   }));
   $('playBtn').addEventListener('click', startGame);
   $('menuSound').addEventListener('click', toggleMute);
@@ -670,13 +750,24 @@ body.touch-on.in-game #touch{display:flex}
     if (invuln > 0 && Math.floor(t * 18) % 2) ctx.globalAlpha = 0.45;   // flicker after a shield hit
     ctx.translate(santa.x + SANTA_W / 2, santa.feetY);
     if (crashed) ctx.rotate(-0.35);
-    ctx.translate(-SANTA_W / 2, -h);
-    if (ducking) {
-      ctx.translate(SANTA_W / 2, h);
-      ctx.scale(1.10, h / SANTA_H);
-      ctx.translate(-SANTA_W / 2, -SANTA_H);
+    const runner = runnerAnimations[profile.avatar];
+    const runningFrames = runner ? runner.run : sprites.run;
+    const runningFrame = reduced ? 0 : Math.floor(t * 12) % runningFrames.length;
+    let image = runningFrames[runningFrame];
+    if (ducking) image = runner ? runner.duck : sprites.duck;
+    else if (!santa.onGround) image = runner ? runner.jump : sprites.jump;
+    const spriteDrawn = runner && ducking
+      ? drawSpriteGround(image, 0, 0, SANTA_W, h)
+      : drawSpriteFit(image, 0, -h / 2, SANTA_W, h);
+    if (!spriteDrawn) {
+      ctx.translate(-SANTA_W / 2, -h);
+      if (ducking) {
+        ctx.translate(SANTA_W / 2, h);
+        ctx.scale(1.10, h / SANTA_H);
+        ctx.translate(-SANTA_W / 2, -SANTA_H);
+      }
+      drawSantaBody(t);
     }
-    drawSantaBody(t);
     ctx.restore();
 
     if (shield && gameState !== 'over') {
@@ -723,6 +814,7 @@ body.touch-on.in-game #touch{display:flex}
   function drawPresent(o) {
     const x = o.x, y = o.y, w = o.w, h = o.h;
     groundShadow(x + w / 2, w);
+    if (drawSpriteGround(o.green ? sprites.giftGreen : sprites.giftRed, x + w / 2, groundY, w + 12, h + 8)) return;
     ctx.fillStyle = o.green ? '#2e7d32' : '#c62828'; rr(x, y, w, h, 5); ctx.fill();
     ctx.fillStyle = '#ffd54f';
     ctx.fillRect(x + w / 2 - 3, y, 6, h); ctx.fillRect(x, y + h / 2 - 3, w, 6);
@@ -735,6 +827,7 @@ body.touch-on.in-game #touch{display:flex}
   function drawSnowman(o) {
     const cx = o.x + o.w / 2, b = o.y + o.h;
     groundShadow(cx, o.w);
+    if (drawSpriteGround(sprites.snowman, cx, groundY, o.w + 10, o.h)) return;
     ctx.lineWidth = 2; ctx.strokeStyle = '#2a3f5f'; ctx.fillStyle = '#ffffff';
     [[b - 18, 18], [b - 44, 14], [b - 62, 10]].forEach(([cy, r]) => { ctx.beginPath(); ctx.arc(cx, cy, r, 0, 6.283); ctx.fill(); ctx.stroke(); });
     ctx.strokeStyle = '#6b4a2f'; ctx.lineWidth = 2.5;
@@ -748,6 +841,7 @@ body.touch-on.in-game #touch{display:flex}
   function drawCandy(o) {
     const cx = o.x + o.w / 2, b = o.y + o.h;
     groundShadow(cx, o.w);
+    if (drawSpriteGround(sprites.candyCane, cx, groundY, o.w + 12, o.h)) return;
     ctx.save(); ctx.lineCap = 'round';
     const path = () => { ctx.beginPath(); ctx.moveTo(cx, b - 2); ctx.lineTo(cx, o.y + 24); ctx.quadraticCurveTo(cx, o.y + 8, cx + 11, o.y + 8); };
     path(); ctx.strokeStyle = '#25406b'; ctx.lineWidth = 16; ctx.stroke();
@@ -757,6 +851,13 @@ body.touch-on.in-game #touch{display:flex}
   }
   function drawFlyGift(o, t) {
     const cx = o.x + o.w / 2, cy = o.y + o.h / 2, flap = Math.sin(t * 16);
+    ctx.save();
+    ctx.translate(0, Math.sin(t * 16) * 2);
+    if (drawSpriteFit(sprites.wingedGift, cx, cy, o.w + 18, o.h + 12)) {
+      ctx.restore();
+      return;
+    }
+    ctx.restore();
     ctx.strokeStyle = 'rgba(55,85,125,0.55)'; ctx.lineWidth = 1.6; ctx.fillStyle = 'rgba(233,244,255,0.94)';
     [[-13, -0.45, -0.55], [13, 0.45, 0.55]].forEach(([dx, a, f]) => {
       ctx.save(); ctx.translate(cx + dx, cy - 3); ctx.rotate(a + flap * f);
@@ -779,6 +880,10 @@ body.touch-on.in-game #touch{display:flex}
     if (it.kind === 'coin') {
       const sx = reduced ? 1 : Math.max(0.15, Math.abs(Math.cos(t * 4 + it.ph)));
       ctx.save(); ctx.translate(it.x, it.y); ctx.scale(sx, 1);
+      if (drawSpriteFit(sprites.coin, 0, 0, COIN_R * 2.4, COIN_R * 2.4)) {
+        ctx.restore();
+        return;
+      }
       ctx.shadowColor = 'rgba(255,213,79,.8)'; ctx.shadowBlur = 10;
       ctx.fillStyle = '#ffca28'; ctx.beginPath(); ctx.arc(0, 0, COIN_R, 0, 6.283); ctx.fill();
       ctx.shadowBlur = 0;
@@ -793,9 +898,12 @@ body.touch-on.in-game #touch{display:flex}
     ctx.fillStyle = 'rgba(20,50,90,.85)'; ctx.strokeStyle = '#9be7ff'; ctx.lineWidth = 2.5;
     ctx.beginPath(); ctx.arc(0, 0, 16, 0, 6.283); ctx.fill(); ctx.stroke();
     ctx.shadowBlur = 0;
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#fff';
-    if (it.kind === 'dbl') { ctx.font = '800 14px system-ui'; ctx.fillText('×2', 0, 1); }
-    else { ctx.font = '16px system-ui'; ctx.fillText(it.kind === 'shield' ? '🛡️' : '🧲', 0, 1); }
+    const image = it.kind === 'shield' ? sprites.shield : it.kind === 'magnet' ? sprites.magnet : sprites.doubleScore;
+    if (!drawSpriteFit(image, 0, 0, 28, 28)) {
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#fff';
+      if (it.kind === 'dbl') { ctx.font = '800 14px system-ui'; ctx.fillText('×2', 0, 1); }
+      else { ctx.font = '16px system-ui'; ctx.fillText(it.kind === 'shield' ? '🛡️' : '🧲', 0, 1); }
+    }
     ctx.restore();
   }
   function drawParts() {
