@@ -108,6 +108,8 @@ const GAMES_WITH_WELCOME = new Set([
   'frytheegg',
   'hiddentreasure',
   'santarun',
+  'santashiddentreasure',
+  'grinchgoldengift',
   'volcanoescape',
   'languagetower',
   'duelofthevoid',
@@ -203,6 +205,7 @@ export default function GamePage() {
       zoogame: ['/assets/games/zoo-game/zoo-game-welcome-bg.webp', '/assets/games/zoo-game/zoo-game-welcome-phone-bg.webp', '/assets/games/zoo-game/zoo-game-menu-bg.webp', '/assets/games/zoo-game/zoo-game-game-bg.webp', '/assets/games/zoo-game/zoo-game-user-input-bg.webp'],
       snowyslopes: ['/assets/games/snowy-slopes/snowy-slopes-welcome-bg.webp', '/assets/games/snowy-slopes/snowy-slopes-welcome-phone-bg.webp', '/assets/games/snowy-slopes/snowy-slopes-game-screen-bg.webp', '/assets/games/snowy-slopes/snowy-slopes-game-screen-phone-bg.webp'],
       santarun: ['/assets/games/santa-run/santa-run-splash-desktop.webp', '/assets/games/santa-run/santa-run-splash-phone.webp'],
+      grinchgoldengift: ['/assets/covers/grinch-golden-gift-cover.webp'],
     };
     const isPortraitPhone = gameId === 'santarun'
       && window.matchMedia('(max-width: 700px) and (orientation: portrait)').matches;

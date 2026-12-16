@@ -14,6 +14,7 @@ body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;-webkit-us
 .icon-btn:active{background:rgba(140,185,240,.4);transform:scale(.95)}
 #muteBtn{left:12px}#homeBtn{left:64px;display:none}#pauseBtn{left:116px;display:none}
 body.in-game #homeBtn,body.in-game #pauseBtn{display:flex}
+body.quiz-open #pauseBtn{display:none}
 body.on-splash #muteBtn{opacity:0;pointer-events:none}
 .screen{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:22px;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .32s ease,visibility 0s linear .32s}
 .screen.active{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .32s ease,visibility 0s linear 0s}
@@ -50,6 +51,17 @@ body.on-splash #muteBtn{opacity:0;pointer-events:none}
 .menu-row .btn{margin-top:0;padding:13px 10px;font-size:12px}
 .hint{margin-top:18px;color:rgba(140,175,215,.6);font:500 11.5px var(--mono);letter-spacing:.04em;line-height:1.6}
 .over-score{margin:16px 0 4px}
+.quiz-distance{margin-top:8px;color:var(--gold);font:700 12px var(--mono);letter-spacing:.1em}
+.quiz-question{margin:18px 0 14px;font-size:19px;line-height:1.4;font-weight:750}
+.quiz-answers{display:grid;gap:9px;margin-top:14px}
+.quiz-answer{width:100%;padding:12px 14px;border-radius:13px;border:1.5px solid rgba(150,190,235,.28);background:rgba(120,160,215,.1);color:#e8f2ff;font:700 14px system-ui;cursor:pointer;text-align:left}
+.quiz-answer:hover:not(:disabled){background:rgba(120,160,215,.2);border-color:#7fb2ef}
+.quiz-answer:disabled{cursor:default;opacity:.7}
+.quiz-answer.correct{border-color:#61d095;background:rgba(34,150,95,.2)}
+.quiz-answer.incorrect{border-color:#ef7777;background:rgba(185,40,40,.2)}
+.quiz-feedback{min-height:22px;margin-top:12px;color:var(--muted);font-size:13px;font-weight:650}
+.quiz-feedback.correct{color:#8be3ae}.quiz-feedback.incorrect{color:#ff9c9c}
+.quiz-continue{margin-top:12px}
 .over-score .label{font:700 11px var(--mono);letter-spacing:.26em;color:var(--muted)}
 .over-score .big{font:800 52px var(--mono);color:#fff;line-height:1.15;letter-spacing:.04em;text-shadow:0 0 30px rgba(130,190,255,.35)}
 .over-best{font:600 13px var(--mono);color:var(--muted);letter-spacing:.12em;margin-bottom:6px}
@@ -130,9 +142,21 @@ body.touch-on.in-game #touch{display:flex}
   </div>
 </section>
 
+<section class="screen" id="quizScreen" aria-live="polite">
+  <div class="panel">
+    <h2 id="quizTitle">ESL CHECKPOINT</h2>
+    <p class="sub" id="quizSubtitle">Answer correctly to earn points</p>
+    <div class="quiz-distance" id="quizDistance">250 M</div>
+    <p class="quiz-question" id="quizQuestion"></p>
+    <div class="quiz-answers" id="quizAnswers"></div>
+    <p class="quiz-feedback" id="quizFeedback" role="status"></p>
+    <button class="btn btn-primary quiz-continue" id="quizContinue" disabled>ANSWER TO CONTINUE</button>
+  </div>
+</section>
+
 <section class="screen" id="overScreen">
   <div class="panel">
-    <h2>GAME OVER</h2>
+    <h2 id="overTitle">GAME OVER</h2>
     <div class="new-best" id="newBest">NEW BEST!</div>
     <div class="over-score">
       <div class="label">SCORE</div>
@@ -230,8 +254,41 @@ body.touch-on.in-game #touch{display:flex}
     snowman: { run: sprites.snowmanRun, jump: sprites.snowmanJump, duck: sprites.snowmanDuck }
   };
 
-  // difficulty phases (by distance score)
-  const PHASES = [[0, 'BEGINNER'], [500, 'EASY'], [1500, 'MEDIUM'], [3000, 'HARD'], [5000, 'EXTREME']];
+  // five progressively harder 1,000 m stages
+  const PHASES = [[0, 'BEGINNER'], [1000, 'EASY'], [2000, 'MEDIUM'], [3000, 'HARD'], [4000, 'EXTREME']];
+  const STAGE_LENGTH = 1000, RUN_LENGTH = 5000, QUIZ_INTERVAL = 250, ESL_POINTS = 100;
+  const ESL_QUESTIONS = [
+    [
+      { q: 'Choose the correct sentence.', a: ['She walks to school.', 'She walk to school.', 'She walking to school.'], correct: 0 },
+      { q: 'What is the opposite of “hot”?', a: ['Warm', 'Cold', 'Dry'], correct: 1 },
+      { q: 'Complete: “I ___ a red scarf.”', a: ['has', 'having', 'have'], correct: 2 },
+      { q: 'Which word is a noun?', a: ['Quickly', 'Reindeer', 'Run'], correct: 1 },
+    ],
+    [
+      { q: 'Complete: “Yesterday, we ___ a snowman.”', a: ['built', 'build', 'building'], correct: 0 },
+      { q: 'Choose the correct sentence.', a: ['They is happy.', 'They are happy.', 'They am happy.'], correct: 1 },
+      { q: 'What does “enormous” mean?', a: ['Very small', 'Very cold', 'Very large'], correct: 2 },
+      { q: 'Complete: “The gifts are ___ the tree.”', a: ['under', 'between of', 'at to'], correct: 0 },
+    ],
+    [
+      { q: 'Complete: “If it snows, we ___ inside.”', a: ['stayed', 'will stay', 'staying'], correct: 1 },
+      { q: 'Which word means “to look for”?', a: ['Search', 'Shout', 'Share'], correct: 0 },
+      { q: 'Choose the correct sentence.', a: ['He has eaten lunch.', 'He have eaten lunch.', 'He eating lunch.'], correct: 0 },
+      { q: 'Complete: “This path is ___ than that one.”', a: ['narrow', 'narrower', 'narrowest'], correct: 1 },
+    ],
+    [
+      { q: 'Complete: “The parcel ___ before noon.”', a: ['was delivered', 'delivered by', 'is deliver'], correct: 0 },
+      { q: 'Which word is closest to “delighted”?', a: ['Pleased', 'Worried', 'Tired'], correct: 0 },
+      { q: 'Choose the correct sentence.', a: ['There are less presents.', 'There are fewer presents.', 'There is fewer presents.'], correct: 1 },
+      { q: 'Complete: “Although it was cold, ___.”', a: ['but we went out', 'we went out', 'and because went out'], correct: 1 },
+    ],
+    [
+      { q: 'Complete: “By the time Santa arrived, we ___ asleep.”', a: ['had fallen', 'have fell', 'were fall'], correct: 0 },
+      { q: 'Which phrase is a polite request?', a: ['Give me that.', 'Could you please help me?', 'You must help now.'], correct: 1 },
+      { q: 'What does “generous” mean?', a: ['Willing to give and share', 'Easy to frighten', 'Often late'], correct: 0 },
+      { q: 'Choose the correct sentence.', a: ['If I had more time, I would read.', 'If I have more time, I would read yesterday.', 'If I had more time, I will read.'], correct: 0 },
+    ]
+  ];
 
   // obstacle patterns per phase: [type, gapInSecondsAfterPrevious]
   // g present · gg double present · s snowman · c candy cane · f flying gift
@@ -247,9 +304,10 @@ body.touch-on.in-game #touch{display:flex}
   /* ---------- state ---------- */
   let W = 0, H = 0, groundY = 0, dpr = 1;
   let screen = 'splash';          // splash | user | menu | game | pause | over
-  let gameState = 'idle';         // idle | playing | paused | over
+  let gameState = 'idle';         // idle | playing | quiz | paused | over
   let santa, obstacles = [], items = [], parts = [], flakes = [], stars = [];
   let elapsed = 0, distance = 0, score = 0, scoreAcc = 0, bonus = 0, runCoins = 0, phase = 0;
+  let nextQuizMeter = QUIZ_INTERVAL, currentQuestion = null, questionOrder = [], quizWasAnswered = false, runComplete = false;
   let shield = false, magnet = 0, dbl = 0, invuln = 0;
   let gameSpeed = BASE_SPEED;
   let groundOffset = 0, farOffset = 0, nearOffset = 0;
@@ -317,7 +375,8 @@ body.touch-on.in-game #touch{display:flex}
   function toScreen(name) {
     screen = name;
     document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === name + 'Screen'));
-    document.body.classList.toggle('in-game', name === 'game' || name === 'pause');
+    document.body.classList.toggle('in-game', name === 'game' || name === 'pause' || name === 'quiz');
+    document.body.classList.toggle('quiz-open', name === 'quiz');
     document.body.classList.toggle('on-splash', name === 'splash');
   }
 
@@ -364,6 +423,14 @@ body.touch-on.in-game #touch{display:flex}
     santa = { x: Math.min(80, Math.max(34, W * 0.10)), feetY: groundY, vy: 0, onGround: true, ducking: false };
     obstacles = []; items = []; parts = [];
     elapsed = distance = score = scoreAcc = bonus = runCoins = phase = 0;
+    nextQuizMeter = QUIZ_INTERVAL; currentQuestion = null; quizWasAnswered = false; runComplete = false;
+    questionOrder = ESL_QUESTIONS.map(group => group.map((_, index) => index));
+    questionOrder.forEach(order => {
+      for (let i = order.length - 1; i > 0; i--) {
+        const j = Math.random() * (i + 1) | 0;
+        [order[i], order[j]] = [order[j], order[i]];
+      }
+    });
     shield = false; magnet = dbl = invuln = 0;
     gameSpeed = BASE_SPEED;
     groundOffset = farOffset = nearOffset = runPhase = 0;
@@ -390,12 +457,87 @@ body.touch-on.in-game #touch{display:flex}
     setTimeout(() => {
       if (gameState !== 'over') return;
       $('overScore').textContent = pad5(score);
+      $('overTitle').textContent = runComplete ? 'RUN COMPLETE!' : 'GAME OVER';
       $('overBest').textContent = pad5(best);
       $('overRunCoins').textContent = runCoins;
       $('overCoins').textContent = wallet;
       $('newBest').classList.toggle('show', isBest);
       toScreen('over');
     }, 620);
+  }
+  function openQuiz(meter) {
+    const stageIndex = Math.min(ESL_QUESTIONS.length - 1, Math.floor((meter - 1) / STAGE_LENGTH));
+    const stageQuestions = ESL_QUESTIONS[stageIndex];
+    const questionIndex = questionOrder[stageIndex].pop();
+    currentQuestion = stageQuestions[questionIndex];
+    quizWasAnswered = false;
+    gameState = 'quiz';
+    santa.ducking = false;
+    obstacles = []; items = [];
+
+    const isStageGate = meter % STAGE_LENGTH === 0;
+    const isFinal = meter >= RUN_LENGTH;
+    $('quizTitle').textContent = isFinal ? 'FINAL CHECKPOINT' : isStageGate ? 'STAGE ' + (meter / STAGE_LENGTH) + ' COMPLETE' : 'ESL CHECKPOINT';
+    $('quizSubtitle').textContent = isFinal
+      ? 'Answer the final question to finish your run.'
+      : isStageGate ? 'Answer to unlock the next, harder stage.' : 'Answer correctly to earn ' + ESL_POINTS + ' points.';
+    $('quizDistance').textContent = meter.toLocaleString() + ' M · STAGE ' + Math.ceil(meter / STAGE_LENGTH) + ' OF ' + (RUN_LENGTH / STAGE_LENGTH);
+    $('quizQuestion').textContent = currentQuestion.q;
+    $('quizFeedback').textContent = '';
+    $('quizFeedback').className = 'quiz-feedback';
+    $('quizContinue').disabled = true;
+    $('quizContinue').textContent = isFinal ? 'ANSWER TO FINISH' : isStageGate ? 'ANSWER TO CONTINUE' : 'ANSWER TO RUN';
+
+    const answers = $('quizAnswers');
+    answers.replaceChildren();
+    currentQuestion.a.forEach((answer, index) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'quiz-answer';
+      button.textContent = answer;
+      button.addEventListener('click', () => {
+        if (quizWasAnswered) return;
+        quizWasAnswered = true;
+        const correct = index === currentQuestion.correct;
+        if (correct) {
+          bonus += ESL_POINTS;
+          score += ESL_POINTS;
+          $('quizFeedback').textContent = 'Correct! +' + ESL_POINTS + ' points';
+          $('quizFeedback').classList.add('correct');
+          button.classList.add('correct');
+          beep(880, 0.1, 'sine', 0.05, 1320);
+        } else {
+          $('quizFeedback').textContent = 'Not quite. The correct answer is “' + currentQuestion.a[currentQuestion.correct] + '”.';
+          $('quizFeedback').classList.add('incorrect');
+          button.classList.add('incorrect');
+        }
+        answers.querySelectorAll('button').forEach((option, optionIndex) => {
+          option.disabled = true;
+          if (optionIndex === currentQuestion.correct) option.classList.add('correct');
+        });
+        $('quizContinue').disabled = false;
+        $('quizContinue').textContent = isFinal ? 'FINISH RUN' : isStageGate ? 'START STAGE ' + (meter / STAGE_LENGTH + 1) : 'CONTINUE RUN';
+      });
+      answers.appendChild(button);
+    });
+    toScreen('quiz');
+    requestAnimationFrame(() => answers.querySelector('button')?.focus());
+  }
+  function continueAfterQuiz() {
+    if (gameState !== 'quiz' || !quizWasAnswered) return;
+    const answeredMeter = nextQuizMeter;
+    nextQuizMeter += QUIZ_INTERVAL;
+    if (answeredMeter >= RUN_LENGTH) {
+      runComplete = true;
+      gameState = 'playing';
+      toScreen('game');
+      gameOver();
+      return;
+    }
+    gameState = 'playing';
+    nextSpawnDist = Math.max(nextSpawnDist, gameSpeed * 0.75);
+    lastTime = performance.now();
+    toScreen('game');
   }
   function pauseGame() {
     if (screen !== 'game' || gameState !== 'playing') return;
@@ -468,6 +610,10 @@ body.touch-on.in-game #touch{display:flex}
       if (k === 'Enter' && screen === 'user') { e.preventDefault(); submitUser(); }
       return;
     }
+    if (screen === 'quiz') {
+      if (k === 'Escape') quitToMenu();
+      return;
+    }
     if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(k)) e.preventDefault();
     if (e.repeat) return;
     if (k === 'KeyM') { toggleMute(); return; }
@@ -533,6 +679,7 @@ body.touch-on.in-game #touch{display:flex}
   $('againBtn').addEventListener('click', startGame);
   $('toMenuBtn').addEventListener('click', quitToMenu);
   $('resumeBtn').addEventListener('click', resumeGame);
+  $('quizContinue').addEventListener('click', continueAfterQuiz);
   $('pauseMenuBtn').addEventListener('click', quitToMenu);
 
   // auto-pause when the tab is hidden; reset the frame clock when it returns
@@ -622,8 +769,10 @@ body.touch-on.in-game #touch{display:flex}
 
     elapsed += dt;
     gameSpeed = Math.min(BASE_SPEED + elapsed * 11, MAX_SPEED);
-    distance += gameSpeed * dt;
-    scoreAcc += gameSpeed * dt / 10 * (dbl > 0 ? 2 : 1);
+    const previousDistance = distance;
+    distance = Math.min(RUN_LENGTH * 10, distance + gameSpeed * dt);
+    const distanceDelta = distance - previousDistance;
+    scoreAcc += distanceDelta / 10 * (dbl > 0 ? 2 : 1);
     score = Math.floor(scoreAcc) + bonus;
     const ds = distance / 10;
     phase = 0; for (let i = 0; i < PHASES.length; i++) if (ds >= PHASES[i][0]) phase = i;
@@ -681,6 +830,7 @@ body.touch-on.in-game #touch{display:flex}
         gameOver(); break;
       }
     }
+    if (gameState === 'playing' && distance / 10 >= nextQuizMeter) openQuiz(nextQuizMeter);
   }
 
   /* ---------- background render ---------- */
@@ -930,8 +1080,9 @@ body.touch-on.in-game #touch{display:flex}
     // difficulty + progress to next phase
     const ds = distance / 10, cur = PHASES[phase], nxt = PHASES[phase + 1];
     ctx.font = '700 11px ' + F; ctx.fillStyle = 'rgba(190,215,245,0.85)';
-    ctx.fillText(cur[1], W - 20, 88);
-    const bw = 96, bx = W - 20 - bw, by = 105, pr = nxt ? Math.min(1, (ds - cur[0]) / (nxt[0] - cur[0])) : 1;
+    ctx.fillText('DIST ' + Math.min(RUN_LENGTH, Math.floor(ds)) + ' / ' + RUN_LENGTH + ' M', W - 20, 88);
+    ctx.fillText('STAGE ' + (phase + 1) + ' · ' + cur[1], W - 20, 105);
+    const bw = 96, bx = W - 20 - bw, by = 122, pr = nxt ? Math.min(1, (ds - cur[0]) / (nxt[0] - cur[0])) : Math.min(1, ds / RUN_LENGTH);
     ctx.fillStyle = 'rgba(150,185,225,0.25)'; rr(bx, by, bw, 5, 2.5); ctx.fill();
     ctx.fillStyle = phase >= 3 ? '#ff7043' : '#7fb2ef'; rr(bx, by, Math.max(5, bw * pr), 5, 2.5); ctx.fill();
 
