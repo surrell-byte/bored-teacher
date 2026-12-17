@@ -19,6 +19,9 @@ export default function AppShell({ children }: { children: ReactNode }) {
   const router = useRouter();
   const isGameRoute = pathname.startsWith('/games/');
   const gameId = isGameRoute ? pathname.split('/')[2] : '';
+  const gameToastClass = isGameRoute
+    ? `achievement-toast--game${gameId === 'hararerun' ? ' achievement-toast--harare' : ''}`
+    : undefined;
   const shellStyle = isGameRoute
     ? { '--game-toast-accent': GAME_BAR_COLOR[gameId] ?? 'var(--purple)' } as CSSProperties
     : undefined;
@@ -119,7 +122,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
       {pendingAchievement && (
         <AchievementToast
           key={pendingAchievement.id}
-          className={isGameRoute ? 'achievement-toast--game' : undefined}
+          className={gameToastClass}
           icon={pendingAchievement.icon}
           title={pendingAchievement.name}
           description={pendingAchievement.description}
@@ -130,7 +133,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
       {reward && !pendingAchievement && (
         <AchievementToast
           key={reward.id}
-          className={isGameRoute ? 'achievement-toast--game' : undefined}
+          className={gameToastClass}
           eyebrow="GAME RESULTS"
           icon={reward.icon}
           title={reward.title}

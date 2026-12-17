@@ -6,6 +6,7 @@ import { GAME_COVERS, GAME_DESC, GAME_DIFFICULTY, GAME_KEYS, GAME_NAMES, GAME_TA
 import { isPublicGame } from '@/config/game-access';
 
 const QUICK_RULES: Partial<Record<string, string>> = {
+  hararerun: 'Jump over obstacles and slide under overhead hazards while collecting cash in this Zimbabwean endless runner.',
   alphabethunt: 'Flip tiles in turns, find your own target, and score points before the other player does.',
   powerpointslide: 'Work through slide-style quiz rounds and answer correctly to complete the challenge.',
   miniracer: 'Steer, avoid the edges, and complete three laps without crashing.',

@@ -96,11 +96,6 @@ export default function GrinchGoldenGift({ onComplete }: { onComplete?: (score: 
         <img src="/assets/games/grinch-golden-gift/gold-sparkles.webp" alt="" />
       </div>
       <header className="ggg-header">
-        <div className="ggg-title">
-          <img className="ggg-title-elf" src="/assets/games/grinch-golden-gift/elf-red-happy.webp" alt="" aria-hidden="true" />
-          <div><p>WHOVILLE WINTER GAME</p><h1>The Grinch’s Golden Gift</h1></div>
-          <img className="ggg-title-elf" src="/assets/games/grinch-golden-gift/elf-happy.webp" alt="" aria-hidden="true" />
-        </div>
         <p className="ggg-subtitle">Find six candy canes before the Grinch catches you!</p>
       </header>
 

@@ -70,6 +70,32 @@ export interface GameShellProps {
   };
 }
 
+function SoundIcon({ muted }: { muted: boolean }) {
+  return (
+    <svg
+      aria-hidden="true"
+      width="20"
+      height="20"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M11 5 6 9H3v6h3l5 4z" />
+      {muted
+        ? <path d="m16 9 5 6m0-6-5 6" />
+        : (
+          <>
+            <path d="M15.5 8.5a5 5 0 0 1 0 7" />
+            <path d="M19 5a10 10 0 0 1 0 14" />
+          </>
+        )}
+    </svg>
+  );
+}
+
 /**
  * The universal, game-route boundary. It owns page-level concerns—pause,
  * fullscreen, lifecycle events, error recovery and completion presentation—
@@ -479,12 +505,12 @@ export default function GameShell({
                   {headerExtra}
                   {!hideSoundControl && <button
                     type="button"
-                    className="game-shell-header-action game-shell-mobile-secondary"
+                    className="game-shell-header-action game-shell-mobile-secondary game-shell-sound-action"
                     onClick={() => setSoundOn(value => !value)}
                     aria-label={shellText(soundOn ? 'Mute sound' : 'Enable sound')}
                     title={shellText(soundOn ? 'Mute sound' : 'Enable sound')}
                   >
-                    <span aria-hidden="true">{soundOn ? '🔊' : '🔇'}</span>
+                   <SoundIcon muted={!soundOn} />
                     <span className="game-shell-action-label">{shellLabel(soundOn ? 'Sound' : 'Sound off')}</span>
                   </button>}
                   <button
@@ -512,8 +538,11 @@ export default function GameShell({
                     <span className="game-shell-action-label">{shellLabel(isFullscreen ? 'Exit full screen' : 'Full screen')}</span>
                   </button>
                   {!hideMainMenuButton && !mainMenuInDropdownOnly && onMainMenu && (
-                    <button type="button" className="game-shell-header-action game-shell-mobile-secondary" onClick={onMainMenu} aria-label={shellText('Main menu')} title={shellText('Main menu')}>
-                      <span aria-hidden="true">⌂</span>
+                    <button type="button" className="game-shell-header-action game-shell-mobile-secondary game-shell-main-menu-action" onClick={onMainMenu} aria-label={shellText('Main menu')} title={shellText('Main menu')}>
+                      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="m3 10 9-7 9 7" />
+                        <path d="M5 9v11h14V9M9 20v-6h6v6" />
+                      </svg>
                       <span className="game-shell-action-label">{shellLabel('Main menu')}</span>
                     </button>
                   )}
@@ -567,7 +596,7 @@ export default function GameShell({
                           </select>
                         </label>}
                         {!hideSoundControl && <button type="button" role="menuitem" onClick={() => setSoundOn(value => !value)}>
-                          <span aria-hidden="true">{soundOn ? '🔊' : '🔇'}</span>
+                          <SoundIcon muted={!soundOn} />
                           <span>{shellLabel('Sound')}</span>
                           <small>{shellLabel(soundOn ? 'On' : 'Off')}</small>
                         </button>}

@@ -90,6 +90,7 @@ function getCatalogShellTheme(gameId: string) {
 }
 
 const GAMES_WITH_WELCOME = new Set([
+  'hararerun',
   'airpuck', 'animalAdventureRace', 'blockfight', 'christmasfeast', 'connect4', 'farmgame', 'findmyfood', 'flagmaster', 'emojimatch', 'emojicategories',
   'finnthefox', 'oceanquest', 'parachutedrop', 'weatherwizard',
   'phonicsadventure', 'riddlebombs', 'tictacroll', 'tornado', 'wordfusion', 'weatherwizard', 'victoryvet',
@@ -115,6 +116,7 @@ const GAMES_WITH_WELCOME = new Set([
   'duelofthevoid',
   'spellcheckersofasgard',
 ]);
+const HARARE_RUN_REWARD_MILESTONES = [5, 10, 25, 50, 100];
 
 // ── Page ──────────────────────────────────────────────────────
 export default function GamePage() {
@@ -411,17 +413,22 @@ export default function GamePage() {
     if (currentUser && state.classId) {
       saveStudentScore(currentUser.uid, state.classId, state.name, updatedGames).catch(() => {});
     }
-    window.dispatchEvent(new CustomEvent('esl-game-reward', {
-      detail: {
-        id: `${gameId}-${Date.now()}`,
-        icon: newlyUnlockedAvatars[0]?.icon || '🏆',
-        title: newlyUnlockedAvatars.length
-          ? `${newlyUnlockedAvatars.map(avatar => avatar.name).join(', ')} unlocked`
-          : `${gameName} complete`,
-        description: `+${Math.round(acc / 2)} XP  •  +${Math.round(acc / 10)} coins  •  ${scr} points`,
-        color: 'var(--gold)',
-      },
-    }));
+    const showResultToast = gameId !== 'hararerun'
+      || updatedRecord.completions === 1
+      || HARARE_RUN_REWARD_MILESTONES.includes(updatedRecord.completions);
+    if (showResultToast) {
+      window.dispatchEvent(new CustomEvent('esl-game-reward', {
+        detail: {
+          id: `${gameId}-${Date.now()}`,
+          icon: newlyUnlockedAvatars[0]?.icon || '🏆',
+          title: newlyUnlockedAvatars.length
+            ? `${newlyUnlockedAvatars.map(avatar => avatar.name).join(', ')} unlocked`
+            : `${gameName} complete`,
+          description: `+${Math.round(acc / 2)} XP  •  +${Math.round(acc / 10)} coins  •  ${scr} points`,
+          color: 'var(--gold)',
+        },
+      }));
+    }
   }
 
   function handleContinue() {

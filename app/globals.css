@@ -3412,6 +3412,17 @@ a { color: inherit; }
     margin-inline: auto;
   }
 }
+.achievement-toast--harare.achievement-toast--game {
+  top: max(64px, env(safe-area-inset-top));
+  animation: harareToastIn 0.45s ease both;
+}
+.achievement-toast--harare.achievement-toast--game.closing {
+  animation: achOut 0.36s ease forwards;
+}
+@keyframes harareToastIn {
+  from { opacity: 0; transform: scale(0.97); }
+  to { opacity: 1; transform: scale(1); }
+}
 
 /* CSS confetti layer */
 .ach-confetti {
@@ -5630,3 +5641,22 @@ a { color: inherit; }
   display: block !important;
 }
 .game-shell .game-header-actions .game-shell-mobile-menu-toggle { display: inline-flex !important; }
+
+.game-shell.game-shell--spellcheckersofasgard .game-header-actions > .game-shell-sound-action,
+.game-shell.game-shell--spellcheckersofasgard .game-header-actions > .game-shell-main-menu-action {
+  display: inline-flex !important;
+  width: 44px !important;
+  height: 44px;
+  min-width: 44px;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  padding: 6px;
+}
+.game-shell.game-shell--spellcheckersofasgard .game-header-actions > .game-shell-sound-action { order: 97; }
+.game-shell.game-shell--spellcheckersofasgard .game-header-actions > .game-shell-main-menu-action { order: 98; }
+.game-shell.game-shell--spellcheckersofasgard .game-header-actions > .game-shell-mobile-menu-wrap { order: 99; }
+.game-shell.game-shell--spellcheckersofasgard .game-header-actions > .game-shell-sound-action .game-shell-action-label,
+.game-shell.game-shell--spellcheckersofasgard .game-header-actions > .game-shell-main-menu-action .game-shell-action-label {
+  display: none !important;
+}

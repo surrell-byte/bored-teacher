@@ -1,4 +1,4 @@
-.ggg-root { position: relative; isolation: isolate; display: flex; flex-direction: column; width: 100%; min-height: 100%; overflow: auto; padding: clamp(16px, 2.4vw, 32px); color: #fff9ec; font-family: var(--font-body, system-ui, sans-serif); background: radial-gradient(ellipse at 50% 36%, #8b4b19 0, #4a2818 39%, #10232b 100%); }
+.ggg-root { position: relative; isolation: isolate; display: flex; flex-direction: column; width: 100%; min-height: 100%; overflow: auto; padding: clamp(16px, 2.4vw, 32px); color: #fff9ec; font-family: var(--font-body, system-ui, sans-serif); background: #10232b url('/assets/games/grinch-golden-gift/grinch-fireplace-room.webp') center / cover no-repeat; }
 .ggg-root *, .ggg-root *::before, .ggg-root *::after { box-sizing: border-box; }
 .ggg-root button, .ggg-root input { font: inherit; }
 .ggg-snow { position: absolute; z-index: -1; inset: 0; display: flex; align-items: flex-start; justify-content: space-around; overflow: hidden; opacity: .72; pointer-events: none; }
@@ -6,12 +6,7 @@
 .ggg-snow img:nth-child(2) { align-self: flex-end; margin-bottom: 3%; width: clamp(100px, 16vw, 220px); }
 .ggg-snow img:nth-child(4) { width: clamp(45px, 7vw, 95px); }
 .ggg-header { text-align: center; }
-.ggg-title { display: flex; justify-content: center; align-items: center; gap: clamp(8px, 2vw, 24px); }
-.ggg-title > img { width: clamp(54px, 7vw, 92px); height: clamp(70px, 9vw, 118px); object-fit: contain; filter: drop-shadow(0 4px 4px #1a110d); }
-.ggg-title > .ggg-title-elf { width: clamp(58px, 8vw, 112px); height: clamp(82px, 12vw, 150px); margin: -20px 0 -12px; }
-.ggg-title p { margin: 0 0 3px; color: #ffd16d; font-size: clamp(.57rem, 1vw, .74rem); font-weight: 900; letter-spacing: .23em; }
-.ggg-title h1 { margin: 0; color: #fff5dc; font-family: Georgia, serif; font-size: clamp(1.45rem, 3vw, 2.65rem); line-height: 1.08; text-shadow: 0 3px 0 #73391b, 0 5px 15px #21130c; }
-.ggg-subtitle { margin: 7px 0 14px; color: #f6d9ab; font-size: clamp(.78rem, 1.3vw, .98rem); }
+.ggg-subtitle { margin: 0 0 14px; color: #fff4dc; font-size: clamp(.78rem, 1.3vw, .98rem); font-weight: 800; text-shadow: 0 2px 4px #1b100b; }
 .ggg-scoreboard { position: relative; z-index: 2; display: grid; grid-template-columns: 1fr 1fr; gap: clamp(10px, 2vw, 24px); width: min(950px, 100%); margin: 0 auto 13px; }
 .ggg-player-card { position: relative; display: flex; min-width: 0; align-items: center; gap: 12px; padding: 9px 15px; border: 3px solid #fff8e8; border-radius: 17px; box-shadow: 0 5px 0 #29170f, 0 9px 17px #140c0880; transition: transform .2s, box-shadow .2s; }
 .ggg-player-card.mint { background: linear-gradient(110deg, #08794e, #18a76d); }
@@ -28,7 +23,7 @@
 .ggg-score img { width: 30px; height: 42px; object-fit: contain; }
 .ggg-score small { align-self: flex-end; padding-bottom: 4px; font-weight: 800; opacity: .82; }
 .ggg-turn-tag { position: absolute; right: 11px; bottom: -10px; padding: 3px 8px; border: 2px solid white; border-radius: 20px; color: #3b2612; background: #ffd46f; font-size: .53rem; font-weight: 950; letter-spacing: .08em; }
-.ggg-scene { position: relative; isolation: isolate; flex: 1; min-height: 360px; overflow: hidden; border: 5px solid #fff2d7; border-radius: 22px; background: url('/assets/games/grinch-golden-gift/grinch-fireplace-room.webp') center / cover no-repeat; box-shadow: 0 8px 0 #29170f, 0 15px 30px #0b1116aa; }
+.ggg-scene { position: relative; isolation: isolate; flex: 1; min-height: 360px; overflow: hidden; border: 5px solid #fff2d7; border-radius: 22px; background: transparent; box-shadow: 0 8px 0 #29170f, 0 15px 30px #0b1116aa; }
 .ggg-cave-glow { display: none; }
 .ggg-fireplace { position: absolute; top: 12%; left: 50%; display: flex; width: clamp(125px, 19vw, 230px); height: 29%; flex-direction: column; align-items: flex-end; justify-content: flex-end; transform: translateX(-50%); pointer-events: none; }
 .ggg-fireplace small { display: none; }
@@ -77,8 +72,6 @@
   .ggg-footer { grid-template-columns: 1fr auto; }
 }
 @media (max-width: 430px) {
-  .ggg-title > img { width: 46px; height: 64px; }
-  .ggg-title { gap: 7px; }
   .ggg-player-card { gap: 5px; padding: 7px; }
   .ggg-player-info input { font-size: .78rem; }
   .ggg-score strong { font-size: 1.75rem; }

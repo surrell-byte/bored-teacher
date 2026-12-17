@@ -12,6 +12,36 @@
   font-family: "Trebuchet MS", "Segoe UI", sans-serif;
 }
 
+.soag-page--player-info,
+.soag-page--menu {
+  height: 100%;
+  min-height: 100%;
+  padding: 0;
+  background: #100b20 url("/assets/games/spellcheckers-of-asgard/asgard-menu-bg.webp") center / cover no-repeat;
+}
+
+.soag-page--splash {
+  height: 100%;
+  min-height: 100%;
+  padding: 0;
+  background: #100b20 url("/assets/games/spellcheckers-of-asgard/asgard-menu-bg.webp") center / cover no-repeat;
+}
+
+.soag-page--player-info .soag-panel,
+.soag-page--splash .soag-panel,
+.soag-page--menu .soag-panel {
+  display: grid;
+  width: 100%;
+  max-width: none;
+  min-height: 100%;
+  place-items: center;
+  padding: clamp(20px, 5vw, 54px);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
 .soag-page *,
 .soag-page *::before,
 .soag-page *::after {
@@ -67,10 +97,69 @@
   text-wrap: balance;
 }
 
-.soag-screen h1 span {
+.soag-screen h1 > span:not(.soag-splash-title-state) {
   display: block;
   margin-top: .12em;
   color: #8ce9ff;
+}
+
+.soag-screen--splash {
+  width: min(100%, 1080px);
+}
+
+.soag-screen--splash .soag-eyebrow {
+  margin-bottom: 22px;
+  font-size: clamp(.85rem, 1.2vw, 1rem);
+}
+
+.soag-screen--splash .soag-rune-mark {
+  width: 92px;
+  height: 92px;
+  margin: 4px 0 22px;
+  font-size: 3.2rem;
+}
+
+.soag-screen--splash .soag-splash-title {
+  display: grid;
+  width: 100%;
+  font-size: clamp(2.5rem, 6.8vw, 5.25rem);
+}
+
+.soag-splash-title-state {
+  display: flex;
+  grid-area: 1 / 1;
+  flex-direction: column;
+  align-items: center;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity .7s ease, transform .7s ease;
+}
+
+.soag-splash-title-state.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.soag-screen--splash .soag-splash-title-state > span {
+  display: block;
+  color: #fff3c4;
+}
+
+.soag-screen--splash .soag-splash-title-state > .soag-splash-title-accent {
+  margin-top: .12em;
+  color: #8ce9ff;
+}
+
+.soag-screen--splash .soag-lede {
+  max-width: 680px;
+  margin: 22px 0 32px;
+  font-size: clamp(1.1rem, 2.1vw, 1.4rem);
+}
+
+.soag-screen--splash .soag-primary-button {
+  min-height: 60px;
+  padding: 16px 34px;
+  font-size: 1.15rem;
 }
 
 .soag-lede {
@@ -226,52 +315,128 @@
 
 .soag-game-layout {
   display: flex;
-  width: min(100%, 1000px);
-  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
   align-items: center;
-  gap: 12px;
+  justify-content: center;
 }
 
-.soag-game-toolbar {
+.soag-game-stage {
   display: flex;
-  width: min(100%, 960px);
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  flex-direction: column;
+  gap: 6px;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 0;
+  background: linear-gradient(160deg, #120d20, #080611);
+  box-shadow: none;
+}
+
+.soag-canvas-frame {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 6px;
+  align-items: stretch;
+  justify-content: stretch;
+  overflow: hidden;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: linear-gradient(160deg, #100b1b, #080611);
+}
+
+.soag-canvas-viewport {
+  display: flex;
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  flex: 1 1 0;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
+  justify-content: center;
+  overflow: hidden;
+  background: #000;
 }
 
-.soag-game-toolbar p {
-  margin: 0;
-  color: #d7d2e7;
+.soag-canvas-board {
+  position: relative;
+  flex: 0 0 auto;
+  overflow: hidden;
 }
 
-.soag-game-toolbar strong {
-  color: #f5df99;
+.soag-canvas-controls {
+  position: absolute;
+  z-index: 1;
+  bottom: 12.5%;
+  left: 50%;
+  display: grid;
+  width: min(940px, calc(var(--soag-board-width, 100%) - 48px));
+  max-width: calc(100% - 24px);
+  gap: 10px;
+  transform: translate(-50%, 50%);
 }
 
 .soag-game-canvas {
   display: block;
-  max-width: 100%;
+  width: 100%;
+  height: 100%;
   background: #000;
   image-rendering: pixelated;
-  box-shadow: 0 0 0 2px #d8a828, 0 0 48px rgba(216, 168, 40, .2), 0 0 110px rgba(127, 232, 255, .1);
+  box-shadow: none;
+}
+
+.soag-page--game {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  align-items: stretch;
+  justify-content: stretch;
+  padding: 0;
+  overflow: hidden;
 }
 
 .soag-game-hint {
   margin: 0;
+  flex: 0 0 auto;
   color: #c9c1d9;
-  font-size: .9rem;
+  font-size: 1.05rem;
+  line-height: 1.3;
   text-align: center;
 }
 
 .soag-answer-form {
-  display: flex;
-  width: min(100%, 720px);
-  gap: 10px;
+  display: grid;
+  width: 100%;
+  flex: 0 0 auto;
+  align-self: center;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: stretch;
+  gap: 12px;
 }
 
 .soag-answer-form input {
-  flex: 1;
+  width: 100%;
+  min-height: 62px;
+  padding: 14px 18px;
+  font-size: 1.05rem;
+}
+
+.soag-answer-form button {
+  min-width: 190px;
+  min-height: 62px;
+  font-size: 1.05rem;
+  white-space: nowrap;
 }
 
 .soag-sr-only {
@@ -289,6 +454,10 @@
     padding: 24px 18px;
   }
 
+  .soag-screen--splash .soag-splash-title {
+    font-size: clamp(2.25rem, 8vw, 3rem);
+  }
+
   .soag-quest-details {
     grid-template-columns: 1fr;
   }
@@ -297,41 +466,64 @@
     min-height: 76px;
   }
 
-  .soag-game-toolbar {
-    align-items: flex-start;
-  }
-
-  .soag-game-toolbar p {
-    padding-top: 10px;
-  }
-
   .soag-answer-form {
-    flex-direction: column;
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-height: 560px) and (orientation: landscape) {
+  .soag-page--splash .soag-panel {
+    padding: 12px 24px;
+  }
+
+  .soag-screen--splash .soag-eyebrow {
+    margin-bottom: 6px;
+    font-size: .7rem;
+  }
+
+  .soag-screen--splash .soag-rune-mark {
+    width: 52px;
+    height: 52px;
+    margin: 0 0 8px;
+    font-size: 2rem;
+  }
+
+  .soag-screen--splash .soag-splash-title {
+    font-size: clamp(2rem, 10vh, 3rem);
+  }
+
+  .soag-screen--splash .soag-lede {
+    margin: 8px 0 12px;
+    font-size: .95rem;
+    line-height: 1.35;
+  }
+
+  .soag-screen--splash .soag-primary-button {
+    min-height: 44px;
+    padding: 10px 24px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .soag-splash-title-state {
+    transition: none;
+    transform: none;
   }
 }
 
 @media (max-width: 760px) and (orientation: portrait) {
   .soag-page--game {
-    height: 100%;
-    min-height: 0;
-    padding: 8px;
-    overflow: hidden;
+    padding: 0;
   }
 
   .soag-game-layout {
-    width: 100%;
-    height: 100%;
-    min-height: 0;
     justify-content: center;
-    gap: 6px;
+    gap: 4px;
   }
 
-  .soag-game-toolbar {
-    min-height: 24px;
-  }
-
-  .soag-game-toolbar p {
-    padding-top: 0;
+  .soag-game-stage {
+    gap: 4px;
+    padding: 0;
   }
 
   .soag-game-hint {
@@ -339,15 +531,61 @@
     line-height: 1.2;
   }
 
+  .soag-canvas-frame {
+    gap: 4px;
+  }
+
+  .soag-canvas-viewport {
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 4px;
+  }
+
+  .soag-canvas-board {
+    align-self: center;
+  }
+
+  .soag-canvas-controls {
+    position: static;
+    width: 100%;
+    max-width: 100%;
+    padding: 0 4px 4px;
+    transform: none;
+  }
+
   .soag-answer-form {
     width: 100%;
-    flex-direction: column;
+    grid-template-columns: minmax(0, 1fr);
     gap: 6px;
   }
 
   .soag-answer-form input,
   .soag-answer-form button {
     min-height: 44px;
+  }
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+  .soag-page--game {
+    padding: 0;
+  }
+
+  .soag-game-layout {
+    gap: 4px;
+  }
+
+  .soag-game-hint {
+    font-size: .72rem;
+    line-height: 1;
+  }
+
+  .soag-canvas-controls {
+    gap: 4px;
+  }
+
+  .soag-answer-form input,
+  .soag-answer-form button {
+    min-height: 38px;
   }
 }
 

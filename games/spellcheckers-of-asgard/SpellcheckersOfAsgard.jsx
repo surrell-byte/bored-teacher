@@ -2,6 +2,9 @@
 
 import React, { useRef, useEffect, useState } from "react";
 import "./SpellcheckersOfAsgard.css";
+import { fitCanvasToBounds } from "./canvasSizing.mjs";
+import { toNorseRunes } from "./runeNames.mjs";
+import { isSoundEnabled } from "@/lib/sound/beep";
 
 /* =========================================================
    SPELLCHECKERS OF ASGARD — 128-bit (React/JSX port)
@@ -9,7 +12,11 @@ import "./SpellcheckersOfAsgard.css";
 
 const W = 640, H = 360;
 const PORTRAIT_W = 360, PORTRAIT_H = 640;
-const HORIZON = 190, BRIDGE_TOP = 220, FEET_Y = 244, UI_Y = 258;
+const NORSE_SPLASH_TITLE = {
+  firstLine: toNorseRunes("Spellcheckers"),
+  secondLine: toNorseRunes("of Asgard"),
+};
+const HORIZON = 190, BRIDGE_TOP = 220, FEET_Y = 244, UI_Y = 270;
 const GATE_X0 = 36, GATE_Y0 = 76, GATE_W = 148, GATE_H = 170;
 const GATE_CX = GATE_X0 + GATE_W / 2;
 const HEIMDALL_HOME = 110, HEIMDALL_ASIDE = 208;
@@ -179,8 +186,12 @@ function shuffle(arr) {
 function AsgardGameCanvas({ onWin, playerName }) {
   const canvasRef = useRef(null);
   const portraitRef = useRef(false);
+  const dprRef = useRef(1);
+  const renderScaleRef = useRef({ x: 1, y: 1 });
   const stateRef = useRef(null);
+  const playerNameRef = useRef(playerName);
   const onWinRef = useRef(onWin);
+  playerNameRef.current = playerName;
   onWinRef.current = onWin;
   const answerInputRef = useRef(null);
   const submitRef = useRef(null);
@@ -190,26 +201,62 @@ function AsgardGameCanvas({ onWin, playerName }) {
   /* -------- canvas scale on resize -------- */
   useEffect(() => {
     const canvas = canvasRef.current;
-    const onResize = () => {
+    const board = canvas?.parentElement;
+    const frame = canvas?.closest(".soag-canvas-viewport");
+    if (!canvas || !board || !frame) return undefined;
+
+    let resizeFrame = 0;
+    const resizeCanvas = () => {
       const isPortrait = window.matchMedia("(max-width: 760px) and (orientation: portrait)").matches;
       portraitRef.current = isPortrait;
       const logicalWidth = isPortrait ? PORTRAIT_W : W;
       const logicalHeight = isPortrait ? PORTRAIT_H : H;
-      const maxW = Math.max(1, window.innerWidth - 32);
-      const maxH = Math.max(1, window.innerHeight - (isPortrait ? 260 : 200));
-      const fit = Math.min(maxW / logicalWidth, maxH / logicalHeight, 1.5);
-      const s = fit >= 1 ? Math.floor(fit) : fit;
-      if (canvas.width !== logicalWidth || canvas.height !== logicalHeight) {
-        canvas.width = logicalWidth;
-        canvas.height = logicalHeight;
-        canvas.getContext("2d").imageSmoothingEnabled = false;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      dprRef.current = dpr;
+      const controls = frame.querySelector(".soag-canvas-controls");
+      const portraitControlsHeight = isPortrait ? controls?.getBoundingClientRect().height ?? 0 : 0;
+      const portraitGap = isPortrait ? Number.parseFloat(getComputedStyle(frame).rowGap) || 0 : 0;
+      const maxW = Math.max(1, frame.clientWidth);
+      const maxH = Math.max(1, frame.clientHeight - portraitControlsHeight - portraitGap);
+      const size = isPortrait
+        ? fitCanvasToBounds(logicalWidth, logicalHeight, maxW, maxH)
+        : { width: maxW, height: maxH };
+      renderScaleRef.current = {
+        x: size.width / logicalWidth,
+        y: size.height / logicalHeight,
+      };
+      const backingWidth = Math.max(1, Math.round(size.width * dpr));
+      const backingHeight = Math.max(1, Math.round(size.height * dpr));
+      if (canvas.width !== backingWidth || canvas.height !== backingHeight) {
+        canvas.width = backingWidth;
+        canvas.height = backingHeight;
       }
-      canvas.style.width = logicalWidth * s + "px";
-      canvas.style.height = logicalHeight * s + "px";
+      canvas.getContext("2d").imageSmoothingEnabled = false;
+      board.style.width = `${size.width}px`;
+      board.style.height = `${size.height}px`;
+      frame.style.setProperty("--soag-board-width", `${size.width}px`);
+      canvas.style.width = "100%";
+      canvas.style.height = "100%";
     };
-    window.addEventListener("resize", onResize);
-    onResize();
-    return () => window.removeEventListener("resize", onResize);
+    const scheduleResize = () => {
+      if (resizeFrame) cancelAnimationFrame(resizeFrame);
+      resizeFrame = requestAnimationFrame(() => {
+        resizeFrame = 0;
+        resizeCanvas();
+      });
+    };
+
+    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(scheduleResize);
+    observer?.observe(frame);
+    window.addEventListener("resize", scheduleResize);
+    window.visualViewport?.addEventListener("resize", scheduleResize);
+    scheduleResize();
+    return () => {
+      if (resizeFrame) cancelAnimationFrame(resizeFrame);
+      observer?.disconnect();
+      window.removeEventListener("resize", scheduleResize);
+      window.visualViewport?.removeEventListener("resize", scheduleResize);
+    };
   }, []);
 
   /* -------- game boot -------- */
@@ -217,6 +264,77 @@ function AsgardGameCanvas({ onWin, playerName }) {
     const canvas = canvasRef.current;
     const ctx = canvas.getContext("2d");
     ctx.imageSmoothingEnabled = false;
+    const spriteSheets = {
+      backgrounds: new Image(),
+      gates: new Image(),
+      bridge: new Image(),
+      players: new Image(),
+      heimdall: new Image(),
+    };
+    const spriteUrls = {
+      backgrounds: "/assets/games/spellcheckers-of-asgard/asgard-background-sprites.webp",
+      gates: "/assets/games/spellcheckers-of-asgard/asgard-gate-effects.webp",
+      bridge: "/assets/games/spellcheckers-of-asgard/asgard-bridge-effects.webp",
+      players: "/assets/games/spellcheckers-of-asgard/asgard-player-actions.webp",
+      heimdall: "/assets/games/spellcheckers-of-asgard/asgard-heimdall-actions.webp",
+    };
+    const loadedSprites = {
+      backgrounds: false,
+      gates: false,
+      bridge: false,
+      players: false,
+      heimdall: false,
+    };
+    const backgroundScenes = [
+      [18, 248, 338, 224],
+      [17, 248, 338, 224],
+      [17, 247, 338, 225],
+      [17, 247, 338, 225],
+      [17, 247, 338, 225],
+      [17, 247, 337, 225],
+    ];
+    const gateFrames = [
+      [10, 109, 352, 485],
+      [0, 168, 362, 426],
+      [0, 172, 362, 425],
+      [0, 177, 362, 428],
+      [0, 158, 362, 439],
+      [0, 120, 349, 475],
+    ];
+    const bridgeFrames = [
+      [17, 285, 345, 127],
+      [0, 286, 362, 126],
+      [0, 280, 362, 99],
+      [0, 326, 362, 55],
+      [0, 276, 361, 150],
+      [11, 272, 310, 156],
+    ];
+    const playerFrames = [
+      [4, 187, 306, 389],
+      [10, 186, 314, 390],
+      [1, 186, 361, 389],
+      [0, 152, 362, 439],
+      [0, 147, 362, 447],
+      [0, 161, 304, 413],
+    ];
+    const heimdallFrames = [
+      [7, 120, 339, 490],
+      [10, 125, 352, 485],
+      [0, 123, 328, 486],
+      [0, 123, 355, 486],
+      [5, 101, 357, 508],
+      [0, 145, 326, 464],
+    ];
+    for (const [key, image] of Object.entries(spriteSheets)) {
+      image.decoding = "async";
+      image.onload = () => {
+        loadedSprites[key] = true;
+      };
+      image.onerror = () => {
+        console.error(`Failed to load Spellcheckers ${key} sprites from ${spriteUrls[key]}`);
+      };
+      image.src = spriteUrls[key];
+    }
 
     /* ====================== helpers ====================== */
     const rect = (x, y, w, h, c) => {
@@ -251,10 +369,21 @@ function AsgardGameCanvas({ onWin, playerName }) {
       ctx.globalAlpha = 1;
     };
 
+    const drawSheetFrame = (key, frames, index, x, y, width, height) => {
+      const image = spriteSheets[key];
+      if (!loadedSprites[key] || !image.complete || !image.naturalWidth) return false;
+      const [frameX, frameY, sourceWidth, sourceHeight] = frames[index];
+      const sourceX = frameX + index * 362;
+      const sourceY = frameY;
+      ctx.drawImage(image, sourceX, sourceY, sourceWidth, sourceHeight, x, y, width, height);
+      return true;
+    };
+
     /* ====================== audio ====================== */
     let actx = null;
     let noiseBuf = null;
     const ac = () => {
+      if (!isSoundEnabled()) return null;
       if (!actx) {
         try {
           actx = new (window.AudioContext || window.webkitAudioContext)();
@@ -303,6 +432,7 @@ function AsgardGameCanvas({ onWin, playerName }) {
       screen: "title",
       level: 0,
       streak: 0,
+      runeNames: false,
       typed: "",
       correctAnswers: 0,
       attempts: 0,
@@ -499,6 +629,8 @@ function AsgardGameCanvas({ onWin, playerName }) {
 
     const resetLevel = (i) => {
       S.level = i;
+      if (i === 0) S.runeNames = false;
+      else S.runeNames = !S.runeNames;
       S.streak = 0;
       S.typed = "";
       S.pool = shuffle(LEVELS[i].words.slice());
@@ -519,6 +651,7 @@ function AsgardGameCanvas({ onWin, playerName }) {
     const nextWord = () => {
       if (!S.pool.length) S.pool = shuffle(LEVELS[S.level].words.slice());
       S.word = S.pool.pop();
+      S.runeNames = !S.runeNames;
       setClue(S.word[0]);
     };
 
@@ -741,6 +874,25 @@ function AsgardGameCanvas({ onWin, playerName }) {
       ctx.fillRect(0, HORIZON - 70, W, 76);
     };
 
+    const drawBackgroundSprite = () => {
+      const sprite = backgroundScenes[Math.min(S.level, backgroundScenes.length - 1)];
+      const [sourceX, sourceY, sourceWidth, sourceHeight] = sprite;
+      ctx.save();
+      ctx.imageSmoothingEnabled = true;
+      ctx.drawImage(
+        spriteSheets.backgrounds,
+        sourceX,
+        sourceY,
+        sourceWidth,
+        sourceHeight,
+        0,
+        0,
+        W,
+        BRIDGE_TOP + 1,
+      );
+      ctx.restore();
+    };
+
     const drawBridge = (t) => {
       const n = BIFROST.length;
       const bh = (FEET_Y - BRIDGE_TOP + 2) / n;
@@ -779,6 +931,19 @@ function AsgardGameCanvas({ onWin, playerName }) {
       ctx.globalAlpha = 0.5;
       rect(0, FEET_Y, W, 1, "#3a2a6a");
       ctx.globalAlpha = 1;
+
+      for (let x = 0; x < W; x += 80) {
+        drawSheetFrame("bridge", bridgeFrames, 0, x, BRIDGE_TOP - 4, 88, 32);
+      }
+      for (let x = -6; x < W; x += 108) {
+        drawSheetFrame("bridge", bridgeFrames, 3, x, BRIDGE_TOP - 7, 114, 17);
+      }
+      const sparkleFrame = S.level % 2 === 0 ? 4 : 5;
+      for (let i = 0; i < 5; i++) {
+        const x = ((t * 28 + i * 139) % (W + 70)) - 35;
+        const y = BRIDGE_TOP + 2 + (i % 2) * 8;
+        drawSheetFrame("bridge", bridgeFrames, sparkleFrame, x, y, 34, 15);
+      }
     };
 
     const drawGate = (t, charge) => {
@@ -831,15 +996,18 @@ function AsgardGameCanvas({ onWin, playerName }) {
       ctx.save();
       archPath(px0, py0, pw, ph);
       ctx.clip();
-      const pg = ctx.createRadialGradient(GATE_CX, FEET_Y - 34, 4, GATE_CX, FEET_Y - 52, 118);
-      pg.addColorStop(0.0, "#ffffff");
-      pg.addColorStop(0.16, "#c8f8ff");
-      pg.addColorStop(0.36, "#5cc4ff");
-      pg.addColorStop(0.58, "#3a56d8");
-      pg.addColorStop(0.8, "#2a1a78");
-      pg.addColorStop(1.0, "#100828");
-      ctx.fillStyle = pg;
-      ctx.fillRect(px0, py0, pw, ph);
+      const portalFrame = S.screen === "levelclear" ? 3 : 1 + (Math.floor(t * 0.6) % 2);
+      if (!drawSheetFrame("gates", gateFrames, portalFrame, px0, py0, pw, ph)) {
+        const pg = ctx.createRadialGradient(GATE_CX, FEET_Y - 34, 4, GATE_CX, FEET_Y - 52, 118);
+        pg.addColorStop(0.0, "#ffffff");
+        pg.addColorStop(0.16, "#c8f8ff");
+        pg.addColorStop(0.36, "#5cc4ff");
+        pg.addColorStop(0.58, "#3a56d8");
+        pg.addColorStop(0.8, "#2a1a78");
+        pg.addColorStop(1.0, "#100828");
+        ctx.fillStyle = pg;
+        ctx.fillRect(px0, py0, pw, ph);
+      }
 
       ctx.globalCompositeOperation = "lighter";
       for (let i = 0; i < 7; i++) {
@@ -903,6 +1071,8 @@ function AsgardGameCanvas({ onWin, playerName }) {
       ctx.globalAlpha = 1;
       rect(GATE_CX - 2, GATE_Y0 + 7, 4, 4, "#ffffff");
 
+      drawSheetFrame("gates", gateFrames, 0, GATE_CX - 70, GATE_Y0 - 20, 140, 193);
+
       ctx.globalCompositeOperation = "lighter";
       const bloom = ctx.createRadialGradient(
         GATE_CX, FEET_Y - 70, 10,
@@ -916,9 +1086,50 @@ function AsgardGameCanvas({ onWin, playerName }) {
       ctx.globalCompositeOperation = "source-over";
     };
 
+    const drawCharacterName = (name, x, baseline, maxWidth, color) => {
+      const englishLabel = String(name).trim().toUpperCase();
+      const label = S.runeNames ? toNorseRunes(englishLabel) : englishLabel;
+      ctx.save();
+      ctx.font = "bold 8px monospace";
+      const width = Math.min(maxWidth, Math.max(48, ctx.measureText(label).width + 10));
+      ctx.fillStyle = "rgba(5,3,15,.84)";
+      ctx.fillRect(x - width / 2, baseline - 12, width, 15);
+      ctx.strokeStyle = "rgba(232,195,74,.68)";
+      ctx.lineWidth = 1;
+      ctx.strokeRect(x - width / 2 + 0.5, baseline - 11.5, width - 1, 14);
+      ctx.textAlign = "center";
+      ctx.textBaseline = "alphabetic";
+      ctx.fillStyle = color;
+      ctx.fillText(label, x, baseline - 2, maxWidth - 8);
+      ctx.restore();
+    };
+
     const drawHeimdall = (cx, fy, t) => {
       const y = Math.round(fy + Math.sin(t * 1.35) * 0.9);
       const x = Math.round(cx);
+      const spriteScale = portraitRef.current ? 1.3 : 1;
+      const heimdallFrame = S.screen === "levelclear" || S.screen === "win"
+        ? 4
+        : S.screen === "fail"
+          ? 3
+          : S.msg?.text === "CORRECT!"
+            ? 2
+            : S.msg?.text.startsWith("LEVEL")
+              ? 1
+              : 0;
+      if (drawSheetFrame(
+        "heimdall",
+        heimdallFrames,
+        heimdallFrame,
+        x - 35 * spriteScale,
+        y - 96 * spriteScale,
+        70 * spriteScale,
+        102 * spriteScale,
+      )) {
+        drawCharacterName("HEIMDALL", x, fy + 13, portraitRef.current ? 96 : 76, "#f5df99");
+        return;
+      }
+
       ctx.globalAlpha = 0.34;
       ctx.fillStyle = "#000000";
       ctx.beginPath();
@@ -1107,6 +1318,7 @@ function AsgardGameCanvas({ onWin, playerName }) {
       ctx.fillStyle = eg;
       ctx.fillRect(x - 20, y - 76, 40, 40);
       ctx.globalCompositeOperation = "source-over";
+      drawCharacterName("HEIMDALL", x, fy + 13, portraitRef.current ? 96 : 76, "#f5df99");
     };
 
     const drawPlayer = (cx, fy, t, moving) => {
@@ -1114,6 +1326,26 @@ function AsgardGameCanvas({ onWin, playerName }) {
       const y = Math.round(fy - bob);
       const x = Math.round(cx);
       const step = moving ? Math.sin(t * 13) : 0;
+      const spriteScale = portraitRef.current ? 1.25 : 1;
+      const movingLeft = S.playerTX < S.playerX;
+      const movementFrame = Math.floor(t * 5) % 3;
+      const playerFrame = S.screen === "levelclear"
+        ? (S.playerAlpha > 0.55 ? 3 : 4)
+        : moving
+          ? (movingLeft ? movementFrame : 2 - movementFrame)
+          : 0;
+      if (drawSheetFrame(
+        "players",
+        playerFrames,
+        playerFrame,
+        x - 32 * spriteScale,
+        y - 80 * spriteScale,
+        64 * spriteScale,
+        82 * spriteScale,
+      )) {
+        drawCharacterName(playerNameRef.current || "WARRIOR", x, fy + 13, portraitRef.current ? 144 : 88, "#8ce9ff");
+        return;
+      }
 
       ctx.globalAlpha = 0.3;
       ctx.fillStyle = "#000000";
@@ -1198,11 +1430,82 @@ function AsgardGameCanvas({ onWin, playerName }) {
       rect(-3, -22, 5, 5, "#c8d0d8");
       rect(-5, 10, 9, 3, "#d8a828");
       ctx.restore();
+      drawCharacterName(playerNameRef.current || "WARRIOR", x, fy + 13, portraitRef.current ? 144 : 88, "#8ce9ff");
+    };
+
+    const drawProgressPips = (t, pipY, pipW, pipH, gap) => {
+      const canvasWidth = portraitRef.current ? PORTRAIT_W : W;
+      const totalW = GOAL * pipW + (GOAL - 1) * gap;
+      const startX = Math.round((canvasWidth - totalW) / 2);
+      for (let i = 0; i < GOAL; i++) {
+        const x = startX + i * (pipW + gap);
+        const filled = i < S.streak;
+        archPath(x, pipY, pipW, pipH);
+        ctx.fillStyle = "#1b1236";
+        ctx.fill();
+        if (filled) {
+          const pulse = 0.75 + 0.25 * Math.sin(t * 5 + i * 0.5);
+          archPath(x + 1.5, pipY + 1.5, pipW - 3, pipH - 3);
+          const fg = ctx.createLinearGradient(x, pipY, x, pipY + pipH);
+          fg.addColorStop(0, "#fff5b8");
+          fg.addColorStop(0.5, "#e8c34a");
+          fg.addColorStop(1, "#a07c1c");
+          ctx.globalAlpha = pulse;
+          ctx.fillStyle = fg;
+          ctx.fill();
+          ctx.globalAlpha = 1;
+          ctx.globalCompositeOperation = "lighter";
+          const glowRadius = Math.max(pipW, pipH);
+          const gg = ctx.createRadialGradient(
+            x + pipW / 2, pipY + pipH / 2, 0,
+            x + pipW / 2, pipY + pipH / 2, glowRadius
+          );
+          gg.addColorStop(0, "rgba(255,220,120," + 0.32 * pulse + ")");
+          gg.addColorStop(1, "rgba(255,220,120,0)");
+          ctx.fillStyle = gg;
+          ctx.fillRect(x - pipW, pipY - pipH / 2, pipW * 3, pipH * 2);
+          ctx.globalCompositeOperation = "source-over";
+        } else {
+          archPath(x, pipY, pipW, pipH);
+          ctx.strokeStyle = "#2e2354";
+          ctx.lineWidth = 1;
+          ctx.stroke();
+        }
+      }
+    };
+
+    const drawSpellingPrompt = (top, width) => {
+      if (!S.word) return;
+      const x = portraitRef.current ? PORTRAIT_W / 2 : W / 2;
+      const maxWidth = Math.min(width, (portraitRef.current ? PORTRAIT_W : W) - 24);
+      const height = 44;
+      ctx.save();
+      ctx.fillStyle = "rgba(8,5,20,.92)";
+      ctx.fillRect(x - maxWidth / 2, top, maxWidth, height);
+      ctx.strokeStyle = S.screen === "fail" ? "#ff9a9a" : "#e8c34a";
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(x - maxWidth / 2 + 0.5, top + 0.5, maxWidth - 1, height - 1);
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.font = "bold 8px monospace";
+      ctx.fillStyle = "#8ce9ff";
+      ctx.fillText("SPELL THIS WORD", x, top + 10);
+      ctx.font = 'bold 19px "Courier New", monospace';
+      ctx.fillStyle = S.screen === "fail" ? "#ff9a9a" : "#ffe14d";
+      ctx.fillText(S.word[0], x, top + 30, maxWidth - 18);
+      ctx.restore();
     };
 
     const drawPortraitScene = (t) => {
       const pw = PORTRAIT_W, ph = PORTRAIT_H;
-      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.setTransform(
+        dprRef.current * renderScaleRef.current.x,
+        0,
+        0,
+        dprRef.current * renderScaleRef.current.y,
+        0,
+        0,
+      );
       ctx.clearRect(0, 0, pw, ph);
       ctx.globalAlpha = 1;
       ctx.globalCompositeOperation = "source-over";
@@ -1296,13 +1599,16 @@ function AsgardGameCanvas({ onWin, playerName }) {
       gateGlow.addColorStop(1, "rgba(58,79,211,0)");
       ctx.fillStyle = gateGlow;
       ctx.fillRect(42, 70, 276, 240);
-      drawPortraitArch(90, 90, 180, 180, "#875f18", "#f0d26c", 6);
+      if (!loadedSprites.gates) drawPortraitArch(90, 90, 180, 180, "#875f18", "#f0d26c", 6);
       const portal = ctx.createRadialGradient(180, 200, 8, 180, 190, 100);
       portal.addColorStop(0, "#f5ffff");
       portal.addColorStop(0.24, "#83e5ff");
       portal.addColorStop(0.62, "#475fe3");
       portal.addColorStop(1, "#170b3c");
-      drawPortraitArch(111, 116, 138, 150, portal, "#c7f5ff", 3);
+      const portraitPortalFrame = S.screen === "levelclear" ? 3 : 1 + (Math.floor(t * 0.6) % 2);
+      if (!drawSheetFrame("gates", gateFrames, portraitPortalFrame, 111, 116, 138, 150)) {
+        drawPortraitArch(111, 116, 138, 150, portal, "#c7f5ff", 3);
+      }
       ctx.save();
       ctx.globalCompositeOperation = "lighter";
       for (let i = 0; i < 7; i++) {
@@ -1319,6 +1625,7 @@ function AsgardGameCanvas({ onWin, playerName }) {
         drawRune(96, y, 12, i, "#ffd75e", 0.7 + 0.3 * Math.sin(t * 2 + i));
         drawRune(253, y, 12, i + 2, "#ffd75e", 0.7 + 0.3 * Math.sin(t * 2 + i));
       }
+      drawSheetFrame("gates", gateFrames, 0, 98, 72, 164, 226);
 
       const heimdallX = 180 + (S.heimdallX - HEIMDALL_HOME) * 0.75;
       drawHeimdall(heimdallX, 386, t);
@@ -1346,27 +1653,19 @@ function AsgardGameCanvas({ onWin, playerName }) {
       ctx.fillStyle = "#ffffff";
       ctx.fillText(LEVELS[S.level].name, 180, 50);
 
-      if (S.word) {
-        ctx.fillStyle = "rgba(8,5,20,.9)";
-        ctx.fillRect(24, 590, 312, 34);
-        ctx.strokeStyle = "#4a3a6e";
-        ctx.strokeRect(24.5, 590.5, 311, 33);
-        ctx.font = "bold 14px monospace";
-        ctx.fillStyle = S.screen === "fail" ? "#ff9a9a" : "#ffe14d";
-        ctx.fillText(`SPELL: ${S.word[0]}`, 180, 612);
-      }
-
       if (S.msg) {
         const message = S.msg.text.length > 27 ? S.msg.text.slice(0, 27) : S.msg.text;
         ctx.fillStyle = "rgba(8,5,20,.9)";
-        ctx.fillRect(32, 70, 296, 28);
+        ctx.fillRect(32, 158, 296, 28);
         ctx.strokeStyle = S.msg.color;
-        ctx.strokeRect(32.5, 70.5, 295, 27);
+        ctx.strokeRect(32.5, 158.5, 295, 27);
         ctx.textAlign = "center";
         ctx.font = "bold 10px monospace";
         ctx.fillStyle = S.msg.color;
-        ctx.fillText(message, 180, 88);
+        ctx.fillText(message, 180, 176);
       }
+      drawProgressPips(t, 22, 9, 16, 3);
+      drawSpellingPrompt(108, 300);
       if (S.screen === "title" || S.screen === "win") {
         ctx.fillStyle = "rgba(5,3,15,.88)";
         ctx.fillRect(18, 270, 324, 76);
@@ -1389,7 +1688,7 @@ function AsgardGameCanvas({ onWin, playerName }) {
     };
 
     /* ====================== UI ====================== */
-    const drawUI = (t) => {
+    const drawUI = () => {
       const pg = ctx.createLinearGradient(0, UI_Y, 0, H);
       pg.addColorStop(0, "#0f0922");
       pg.addColorStop(0.5, "#0a0518");
@@ -1403,129 +1702,21 @@ function AsgardGameCanvas({ onWin, playerName }) {
       rect(0, UI_Y + 3, W, 2, "#e8c34a");
       ctx.globalAlpha = 1;
 
-      ctx.textBaseline = "alphabetic";
+      ctx.textBaseline = "top";
       ctx.textAlign = "left";
-      ctx.font = "bold 13px monospace";
-      ctx.fillStyle = "#e8c34a";
-      ctx.fillText("LEVEL " + (S.level + 1) + " / " + LEVELS.length, 20, UI_Y + 22);
-
-      ctx.font = "bold 11px monospace";
-      ctx.fillStyle = "#8a7fc0";
-      ctx.fillText("\u00B7 " + LEVELS[S.level].name, 122, UI_Y + 22);
-
-      ctx.textAlign = "right";
       ctx.font = "bold 12px monospace";
-      ctx.fillStyle = S.streak > 0 ? "#7fe8ff" : "#4a5570";
-      ctx.fillText("STREAK " + S.streak + " / " + GOAL, W - 20, UI_Y + 22);
+      ctx.fillStyle = "#e8c34a";
+      ctx.fillText("LEVEL " + (S.level + 1) + " / " + LEVELS.length, 14, 12);
 
-      const pipW = 18, pipH = 24, gap = 10;
-      const totalW = GOAL * pipW + (GOAL - 1) * gap;
-      const startX = Math.round((W - totalW) / 2);
-      const pipY = UI_Y + 28;
-      for (let i = 0; i < GOAL; i++) {
-        const x = startX + i * (pipW + gap);
-        const filled = i < S.streak;
-        archPath(x, pipY, pipW, pipH);
-        ctx.fillStyle = "#1b1236";
-        ctx.fill();
-        if (filled) {
-          const pulse = 0.75 + 0.25 * Math.sin(t * 5 + i * 0.5);
-          archPath(x + 1.5, pipY + 1.5, pipW - 3, pipH - 3);
-          const fg = ctx.createLinearGradient(x, pipY, x, pipY + pipH);
-          fg.addColorStop(0, "#fff5b8");
-          fg.addColorStop(0.5, "#e8c34a");
-          fg.addColorStop(1, "#a07c1c");
-          ctx.globalAlpha = pulse;
-          ctx.fillStyle = fg;
-          ctx.fill();
-          ctx.globalAlpha = 1;
-          ctx.globalCompositeOperation = "lighter";
-          const gg = ctx.createRadialGradient(
-            x + pipW / 2, pipY + pipH / 2, 0,
-            x + pipW / 2, pipY + pipH / 2, 22
-          );
-          gg.addColorStop(0, "rgba(255,220,120," + 0.32 * pulse + ")");
-          gg.addColorStop(1, "rgba(255,220,120,0)");
-          ctx.fillStyle = gg;
-          ctx.fillRect(x - 14, pipY - 10, pipW + 28, pipH + 20);
-          ctx.globalCompositeOperation = "source-over";
-        } else {
-          archPath(x, pipY, pipW, pipH);
-          ctx.strokeStyle = "#2e2354";
-          ctx.lineWidth = 1;
-          ctx.stroke();
-        }
-      }
-
-      const bx = 108, by = UI_Y + 58, bw = W - 216, bh = 28;
-      ctx.globalAlpha = 0.9;
-      ctx.fillStyle = "#150e28";
-      ctx.fillRect(bx, by, bw, bh);
-      ctx.globalAlpha = 1;
-
-      const borderCol =
-        S.screen === "fail" ? "#ff5a5a"
-        : S.screen === "levelclear" ? "#7fe8ff"
-        : "#4a3a6e";
-      ctx.strokeStyle = borderCol;
-      ctx.lineWidth = 1.5;
-      ctx.strokeRect(bx + 0.5, by + 0.5, bw - 1, bh - 1);
-      ctx.globalAlpha = 0.25;
-      rect(bx + 4, by + 1, bw - 8, 1, borderCol);
-      ctx.globalAlpha = 1;
-
-      if (S.word) {
-        ctx.textAlign = "center";
-        ctx.font = 'bold 20px "Courier New", monospace';
-        const word = S.word[0];
-        const wcol = S.screen === "fail" ? "#ff9a9a" : "#ffe14d";
-        ctx.fillStyle = "rgba(0,0,0,0.7)";
-        ctx.fillText(word, W / 2 + 1, by + 21);
-        ctx.globalCompositeOperation = "lighter";
-        ctx.globalAlpha = 0.28;
-        ctx.fillStyle = wcol;
-        ctx.fillText(word, W / 2, by + 20);
-        ctx.globalAlpha = 1;
-        ctx.globalCompositeOperation = "source-over";
-        ctx.fillStyle = wcol;
-        ctx.fillText(word, W / 2, by + 20);
-      }
-
-      const iy = by + bh + 8;
-      const blink = Math.floor(t * 2.4) % 2 === 0;
-      ctx.textAlign = "center";
-      ctx.font = 'bold 13px "Courier New", monospace';
-      if (S.typed.length === 0) {
-        ctx.fillStyle = "#3e3560";
-        ctx.fillText("type the correct spelling \u2026", W / 2, iy);
-        if (blink && S.screen === "play") {
-          const cw = ctx.measureText("type the correct spelling \u2026").width;
-          rect(W / 2 - cw / 2 - 8, iy - 10, 2, 12, "#7fe8ff");
-        }
-      } else {
-        const tw = ctx.measureText(S.typed).width;
-        ctx.globalCompositeOperation = "lighter";
-        ctx.globalAlpha = 0.22;
-        ctx.fillStyle = "#7fe8ff";
-        ctx.fillText(S.typed, W / 2, iy);
-        ctx.globalAlpha = 1;
-        ctx.globalCompositeOperation = "source-over";
-        ctx.fillStyle = "#ffffff";
-        ctx.fillText(S.typed, W / 2, iy);
-        if (blink && S.screen === "play") {
-          rect(W / 2 + tw / 2 + 2, iy - 10, 7, 12, "#7fe8ff");
-        }
-      }
-
-      ctx.textAlign = "left";
-      ctx.font = "bold 13px monospace";
-      ctx.fillStyle = "#5a7fa8";
-      ctx.fillText("\u203A", 92, iy);
+      ctx.font = "bold 9px monospace";
+      ctx.fillStyle = "#8a7fc0";
+      ctx.fillText(LEVELS[S.level].name, 14, 28);
 
       ctx.textAlign = "right";
-      ctx.fillStyle = "#3e3560";
-      ctx.font = "bold 10px monospace";
-      ctx.fillText("ENTER \u23CE", W - 92, iy);
+      ctx.font = "bold 11px monospace";
+      ctx.fillStyle = S.streak > 0 ? "#7fe8ff" : "#4a5570";
+      ctx.fillText("STREAK " + S.streak + " / " + GOAL, W - 14, 12);
+
     };
 
     const drawOverlays = () => {
@@ -1546,54 +1737,58 @@ function AsgardGameCanvas({ onWin, playerName }) {
         rect(0, 0, W, UI_Y, "#7fe8ff");
         ctx.globalAlpha = 1;
       }
-      if (S.msg) {
-        const fade = clamp(S.msg.t * 3, 0, 1);
-        ctx.globalAlpha = fade;
-        const hasSub = !!S.msg.sub;
-        const boxH = hasSub ? 48 : 32;
-        const boxY = 24;
-        ctx.font = "bold 16px monospace";
-        const tw = ctx.measureText(S.msg.text).width;
-        let subW = 0;
-        if (hasSub) {
-          ctx.font = "bold 11px monospace";
-          subW = ctx.measureText(S.msg.sub).width;
-        }
-        const boxW = Math.max(tw, subW) + 44;
-        const boxX = (W - boxW) / 2;
-        const bg = ctx.createLinearGradient(0, boxY, 0, boxY + boxH);
-        bg.addColorStop(0, "rgba(10,5,26,0.94)");
-        bg.addColorStop(1, "rgba(4,2,12,0.94)");
-        ctx.fillStyle = bg;
-        ctx.fillRect(boxX, boxY, boxW, boxH);
-        ctx.strokeStyle = S.msg.color;
-        ctx.lineWidth = 1.5;
-        ctx.strokeRect(boxX + 0.5, boxY + 0.5, boxW - 1, boxH - 1);
-        ctx.fillStyle = S.msg.color;
-        ctx.fillRect(boxX - 2, boxY - 2, 5, 2);
-        ctx.fillRect(boxX - 2, boxY - 2, 2, 5);
-        ctx.fillRect(boxX + boxW - 3, boxY - 2, 5, 2);
-        ctx.fillRect(boxX + boxW - 1, boxY - 2, 2, 5);
-        ctx.fillRect(boxX - 2, boxY + boxH, 5, 2);
-        ctx.fillRect(boxX - 2, boxY + boxH - 3, 2, 5);
-        ctx.fillRect(boxX + boxW - 3, boxY + boxH, 5, 2);
-        ctx.fillRect(boxX + boxW - 1, boxY + boxH - 3, 2, 5);
-        ctx.textAlign = "center";
-        ctx.font = "bold 16px monospace";
-        ctx.fillStyle = S.msg.color;
-        ctx.fillText(S.msg.text, W / 2, boxY + 21);
-        if (hasSub) {
-          ctx.font = "bold 11px monospace";
-          ctx.fillStyle = "#ffffff";
-          ctx.fillText(S.msg.sub, W / 2, boxY + 38);
-        }
-        ctx.globalAlpha = 1;
-      }
       const vg = ctx.createRadialGradient(W / 2, 110, 120, W / 2, 110, 420);
       vg.addColorStop(0, "rgba(0,0,0,0)");
       vg.addColorStop(1, "rgba(0,0,0,0.52)");
       ctx.fillStyle = vg;
       ctx.fillRect(0, 0, W, UI_Y);
+    };
+
+    const drawNotification = () => {
+      if (!S.msg) return;
+
+      ctx.save();
+      ctx.globalAlpha = clamp(S.msg.t * 3, 0, 1);
+      const hasSub = !!S.msg.sub;
+      const boxH = hasSub ? 56 : 36;
+      const boxY = 46;
+      ctx.font = "bold 16px monospace";
+      const tw = ctx.measureText(S.msg.text).width;
+      let subW = 0;
+      if (hasSub) {
+        ctx.font = "bold 11px monospace";
+        subW = ctx.measureText(S.msg.sub).width;
+      }
+      const boxW = Math.max(tw, subW) + 44;
+      const boxX = (W - boxW) / 2;
+      const bg = ctx.createLinearGradient(0, boxY, 0, boxY + boxH);
+      bg.addColorStop(0, "rgba(10,5,26,0.94)");
+      bg.addColorStop(1, "rgba(4,2,12,0.94)");
+      ctx.fillStyle = bg;
+      ctx.fillRect(boxX, boxY, boxW, boxH);
+      ctx.strokeStyle = S.msg.color;
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(boxX + 0.5, boxY + 0.5, boxW - 1, boxH - 1);
+      ctx.fillStyle = S.msg.color;
+      ctx.fillRect(boxX - 2, boxY - 2, 5, 2);
+      ctx.fillRect(boxX - 2, boxY - 2, 2, 5);
+      ctx.fillRect(boxX + boxW - 3, boxY - 2, 5, 2);
+      ctx.fillRect(boxX + boxW - 1, boxY - 2, 2, 5);
+      ctx.fillRect(boxX - 2, boxY + boxH, 5, 2);
+      ctx.fillRect(boxX - 2, boxY + boxH - 3, 2, 5);
+      ctx.fillRect(boxX + boxW - 3, boxY + boxH, 5, 2);
+      ctx.fillRect(boxX + boxW - 1, boxY + boxH - 3, 2, 5);
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.font = "bold 16px monospace";
+      ctx.fillStyle = S.msg.color;
+      ctx.fillText(S.msg.text, W / 2, boxY + (hasSub ? 22 : 18));
+      if (hasSub) {
+        ctx.font = "bold 11px monospace";
+        ctx.fillStyle = "#ffffff";
+        ctx.fillText(S.msg.sub, W / 2, boxY + 42);
+      }
+      ctx.restore();
     };
 
     /* ====================== title / win ====================== */
@@ -1699,7 +1894,14 @@ function AsgardGameCanvas({ onWin, playerName }) {
         drawPortraitScene(t);
         return;
       }
-      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.setTransform(
+        dprRef.current * renderScaleRef.current.x,
+        0,
+        0,
+        dprRef.current * renderScaleRef.current.y,
+        0,
+        0,
+      );
       ctx.clearRect(0, 0, W, H);
 
       ctx.save();
@@ -1709,8 +1911,12 @@ function AsgardGameCanvas({ onWin, playerName }) {
           (Math.random() - 0.5) * S.shake * 6
         );
       }
-      drawSky(t);
-      drawBackdrop(t);
+      if (loadedSprites.backgrounds && spriteSheets.backgrounds.complete && spriteSheets.backgrounds.naturalWidth) {
+        drawBackgroundSprite();
+      } else {
+        drawSky(t);
+        drawBackdrop(t);
+      }
       drawBridge(t);
       drawGate(t, S.charge);
       drawHeimdall(S.heimdallX, FEET_Y, t);
@@ -1723,8 +1929,11 @@ function AsgardGameCanvas({ onWin, playerName }) {
       drawP();
       ctx.restore();
 
-      drawUI(t);
+      drawUI();
       drawOverlays();
+      drawProgressPips(t, 8, 18, 24, 10);
+      drawSpellingPrompt(108, 260);
+      drawNotification();
       if (S.screen === "title") drawTitle(t);
       if (S.screen === "win") drawWin(t);
     };
@@ -1759,57 +1968,64 @@ function AsgardGameCanvas({ onWin, playerName }) {
 
   return (
     <div className="soag-game-layout">
-      <header className="soag-game-toolbar">
-        <p>Warrior <strong>{playerName}</strong></p>
-      </header>
-      <canvas
-        ref={canvasRef}
-        width={W}
-        height={H}
-        aria-label="Spellcheckers of Asgard game board"
-        className="soag-game-canvas"
-      />
-      <p className="soag-sr-only" id="soag-current-clue" role="status" aria-live="polite">
-        Spell “{clue}” correctly.
-      </p>
-      <p className="soag-game-hint">Type the correct spelling and press Enter.</p>
-      <form
-        className="soag-answer-form"
-        onSubmit={event => {
-          event.preventDefault();
-          submitRef.current?.();
-        }}
-      >
-        <label className="soag-sr-only" htmlFor="soag-answer">Correct spelling</label>
-        <input
-          ref={answerInputRef}
-          id="soag-answer"
-          type="text"
-          autoComplete="off"
-          autoCapitalize="none"
-          spellCheck={false}
-          maxLength={26}
-          placeholder="Type the correct spelling"
-          aria-describedby="soag-current-clue"
-          value={answerValue}
-          onChange={event => {
-            if (stateRef.current?.screen !== "play") return;
-            const value = event.target.value.slice(0, 26);
-            setAnswerValue(value);
-            stateRef.current.typed = value;
-          }}
-          onKeyDown={event => {
-            event.stopPropagation();
-            if (event.key === "Enter") {
-              event.preventDefault();
-              submitRef.current?.();
-            }
-          }}
-        />
-        <button className="soag-primary-button" type="submit" disabled={!answerValue.trim()}>
-          Submit spelling
-        </button>
-      </form>
+      <section className="soag-game-stage" aria-label="Spellcheckers game and controls">
+        <div className="soag-canvas-frame">
+          <div className="soag-canvas-viewport">
+            <div className="soag-canvas-board">
+              <canvas
+                ref={canvasRef}
+                width={W}
+                height={H}
+                aria-label="Spellcheckers of Asgard game board"
+                className="soag-game-canvas"
+              />
+            </div>
+            <div className="soag-canvas-controls">
+              <p className="soag-game-hint">Type the correct spelling and press Enter.</p>
+              <form
+                className="soag-answer-form"
+                onSubmit={event => {
+                  event.preventDefault();
+                  submitRef.current?.();
+                }}
+              >
+                <label className="soag-sr-only" htmlFor="soag-answer">Correct spelling</label>
+                <input
+                  ref={answerInputRef}
+                  id="soag-answer"
+                  type="text"
+                  autoComplete="off"
+                  autoCapitalize="none"
+                  spellCheck={false}
+                  maxLength={26}
+                  placeholder="Type the correct spelling"
+                  aria-describedby="soag-current-clue"
+                  value={answerValue}
+                  onChange={event => {
+                    if (stateRef.current?.screen !== "play") return;
+                    const value = event.target.value.slice(0, 26);
+                    setAnswerValue(value);
+                    stateRef.current.typed = value;
+                  }}
+                  onKeyDown={event => {
+                    event.stopPropagation();
+                    if (event.key === "Enter") {
+                      event.preventDefault();
+                      submitRef.current?.();
+                    }
+                  }}
+                />
+                <button className="soag-primary-button" type="submit" disabled={!answerValue.trim()}>
+                  Submit spelling
+                </button>
+              </form>
+            </div>
+            <p className="soag-sr-only" id="soag-current-clue" role="status" aria-live="polite">
+              Spell “{clue}” correctly.
+            </p>
+          </div>
+        </div>
+      </section>
     </div>
   );
 }
@@ -1820,12 +2036,19 @@ export default function SpellcheckersOfAsgard({ onComplete }) {
   const [nameInput, setNameInput] = useState("");
   const [nameError, setNameError] = useState("");
   const [result, setResult] = useState(null);
+  const [showNorseTitle, setShowNorseTitle] = useState(false);
 
   useEffect(() => {
     const returnToMenu = () => setScreen("menu");
     window.addEventListener("spellcheckersofasgard:main-menu", returnToMenu);
     return () => window.removeEventListener("spellcheckersofasgard:main-menu", returnToMenu);
   }, []);
+
+  useEffect(() => {
+    if (screen !== "splash") return undefined;
+    const interval = window.setInterval(() => setShowNorseTitle(current => !current), 4200);
+    return () => window.clearInterval(interval);
+  }, [screen]);
 
   const completeGame = React.useCallback((score, accuracy) => {
     setResult({ score, accuracy });
@@ -1869,7 +2092,16 @@ export default function SpellcheckersOfAsgard({ onComplete }) {
           <div className="soag-screen soag-screen--splash">
             <p className="soag-eyebrow">A SPELLING QUEST THROUGH THE NINE REALMS</p>
             <div className="soag-rune-mark" aria-hidden="true">ᚨ</div>
-            <h1>Spellcheckers <span>of Asgard</span></h1>
+            <h1 className="soag-splash-title" aria-label="Spellcheckers of Asgard">
+              <span className={`soag-splash-title-state${showNorseTitle ? "" : " is-visible"}`} aria-hidden="true">
+                <span>Spellcheckers</span>
+                <span className="soag-splash-title-accent">of Asgard</span>
+              </span>
+              <span className={`soag-splash-title-state${showNorseTitle ? " is-visible" : ""}`} aria-hidden="true">
+                <span>{NORSE_SPLASH_TITLE.firstLine}</span>
+                <span className="soag-splash-title-accent">{NORSE_SPLASH_TITLE.secondLine}</span>
+              </span>
+            </h1>
             <p className="soag-lede">Correct the runes, cross the Bifrost, and prove your spelling skills to Heimdall.</p>
             <button className="soag-primary-button" type="button" onClick={() => setScreen("player-info")}>
               Begin your quest

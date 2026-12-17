@@ -429,8 +429,21 @@ test('Hub and games pages advertise the four newest catalog additions dynamicall
   const games = read('app/games/page.tsx');
 
   assert.match(catalog, /GAME_KEYS\.filter\(\(id\) => available\.has\(id\)\)\.slice\(-4\)\.reverse\(\)/);
+  const catalogIds = [...catalog.matchAll(/^  (\w+):\s*\{/gm)].map((match) => match[1]);
+  const newestCatalogIds = catalogIds.slice(-4);
+  assert.ok(newestCatalogIds.includes('santashiddentreasure'));
+  assert.ok(newestCatalogIds.includes('grinchgoldengift'));
   assert.match(hub, /getLatestGameKeys\(visibleGameIds\)/);
   assert.match(games, /getLatestGameKeys\(availableGameIds\)/);
+});
+
+test('Grinch Golden Gift uses its full-screen artwork without an in-game title block', () => {
+  const component = read('games/grinch-golden-gift/GrinchGoldenGift.tsx');
+  const styles = read('games/grinch-golden-gift/grinchGoldenGift.css');
+
+  assert.doesNotMatch(component, /WHOVILLE WINTER GAME|The Grinch’s Golden Gift/);
+  assert.match(styles, /\.ggg-root\s*\{[^}]*background:[^}]*grinch-fireplace-room\.webp/);
+  assert.doesNotMatch(styles, /\.ggg-scene\s*\{[^}]*grinch-fireplace-room/);
 });
 
 test('game menu ellipsis is centered inside its square navbar control', () => {
@@ -490,6 +503,95 @@ test('Farm Game keeps welcome screens stacked and name-entry text readable on sm
   assert.match(farm, /\.farmgamev1-root input \{ background: #fff; color: #2c2b26; \}/);
   assert.match(farm, /\.farmgamev1-root input::placeholder \{ color: #6b6253; opacity: 1; \}/);
   assert.match(farm, /@media \(orientation: landscape\) and \(max-height: 500px\) \{[\s\S]*?\.farmgamev1-root #gameScreen \.farm-card \{ display: flex; flex-direction: row;/);
+});
+
+test('Harare Run uses separately cropped action sprites and Santa Run style animation timing', () => {
+  const catalog = read('games/catalog.data.ts');
+  const components = read('games/catalog.components.tsx');
+  const game = read('games/harare-run/HarareRun.jsx');
+  const gameRoute = read('app/games/[game]/page.tsx');
+  const appShell = read('components/AppShell.tsx');
+  const styles = read('app/globals.css');
+  const manifest = JSON.parse(read('public/assets/games/harare-run/sprite-manifest.json'));
+  const scenerySheets = [
+    'harareObstacles',
+    'harareBuildings',
+    'harareTrees',
+    'harareClouds',
+    'harareBirds',
+  ];
+
+  assert.match(catalog, /hararerun:\s*\{[\s\S]*?name:\s*"Harare Run"[\s\S]*?hasComponent:\s*true/);
+  assert.match(components, /hararerun:\s*lazyGame\('hararerun'/);
+  assert.match(game, /Math\.floor\(animationTime \* 12\) % sprites\.runnerRun\.length/);
+  assert.match(game, /holeFall: Array\.from\(\{ length: 6 \}/);
+  assert.match(game, /Math\.floor\(\(holeFall\.elapsed \/ HOLE_FALL_DURATION\) \* 5\)/);
+  assert.match(game, /drawSpriteGround\(sprites\.holeFall\[5\]/);
+  assert.match(game, /const obstacleChance = 0\.12 \+ difficulty \* 0\.72/);
+  assert.match(game, /const treeSpacing = S \* 1\.55/);
+  assert.match(game, /PH = S \* 0\.15/);
+  assert.match(game, /case 'hole':\s+w = S\*0\.25;\s+h = S\*0\.12; break/);
+  assert.match(game, /const h = S \* 0\.195;/);
+  assert.match(gameRoute, /updatedRecord\.completions === 1[\s\S]*?HARARE_RUN_REWARD_MILESTONES\.includes\(updatedRecord\.completions\)/);
+  assert.match(gameRoute, /const HARARE_RUN_REWARD_MILESTONES = \[5, 10, 25, 50, 100\]/);
+  assert.deepEqual(manifest.sheets.holeFall.actions.fall, [0, 1, 2, 3, 4]);
+  assert.deepEqual(manifest.sheets.holeFall.actions.hole, [5]);
+  assert.match(game, /drawSpriteFit\(sprites\.runnerRun\[frame\]/);
+  assert.match(game, /drawSpriteFit\(sprites\.runnerJump/);
+  assert.match(game, /drawSpriteGround\(sprites\.runnerSlide/);
+  assert.match(game, /drawSpriteFit\(sprites\.runnerFall/);
+  assert.match(game, /drawSpriteGround\(sprites\.policeStop/);
+  assert.match(game, /drawSpriteGround\(sprites\.kombiMove\[frame\]/);
+  assert.match(game, /const onCompleteRef = useRef\(onComplete\)/);
+  assert.match(game, /onCompleteRef\.current\?\.\(/);
+  assert.match(game, /\}, \[\]\);/);
+  assert.match(game, /default:\s+w = S\*0\.088; h = PH \* 1\.12; break; \/\/ police/);
+  assert.match(game, /const kombiHeight = PH \* 1\.35/);
+  assert.match(game, /drawSpriteGround\(sprites\.policeStop, x \+ w \* 0\.5, gy, w, h\)/);
+  assert.match(game, /drawSpriteGround\(sprites\.kombiMove\[frame\], x \+ w \* 0\.5, gy, w, h\)/);
+  assert.match(game, /player\.vy = Math\.max\(player\.vy, 1\.4 \* S\)/);
+  assert.doesNotMatch(game, /player\.vy \*= 0\.55/);
+  assert.match(game, /const CHECKPOINT_INTERVAL_METERS = 100/);
+  assert.match(game, /harareRunBestCheckpoint/);
+  assert.match(game, /CHECKPOINT ' \+ checkpointDistance \+ 'm · BEST ' \+ bestCheckpointDistance \+ 'm'/);
+  assert.match(game, /SWIPE ↑ TO JUMP  ·  SWIPE ↓ TO SLIDE/);
+  assert.match(game, /window\.addEventListener\('pointerup', finishSwipe/);
+  assert.match(game, /navigator\.maxTouchPoints > 0/);
+  assert.match(game, /obstacleProps: Array\.from\(\{ length: 6 \}/);
+  assert.match(game, /const types = difficulty < 0\.25[\s\S]*?\['hole', 'cone', 'crate'\]/);
+  assert.match(game, /drawSpriteGround\(sprites\.obstacleProps\[spriteIndex\]/);
+  assert.match(game, /const frame = reducedMotion \? 2 : Math\.floor\(animationTime \* 9\) % sprites\.birds\.length/);
+  assert.match(game, /const buildingIndex = Math\.floor\(hash\(idx \* 3\.9 \+ 1\.7\) \* sprites\.buildings\.length\)/);
+  assert.match(game, /const titleY = compact \? Math\.max\(190, H \* 0\.25\) : H \* 0\.36/);
+  assert.match(game, /const promptY = Math\.min\([\s\S]*?py \+ phh \+ Math\.max\(20, H \* 0\.05\)/);
+  assert.doesNotMatch(game, /id="btn(?:Jump|Slide)"|className="tbtn"/);
+  assert.match(appShell, /achievement-toast--harare/);
+  assert.match(styles, /\.achievement-toast--harare\.achievement-toast--game\s*\{[^}]*top:\s*max\(64px/);
+  assert.doesNotMatch(game, /drawSheetFrame|frame \* 362/);
+  for (const sheetName of scenerySheets) {
+    const sheet = manifest.sheets[sheetName];
+    assert.equal(
+      sheet.frames.length,
+      sheetName === 'harareTrees' ? 1 : 6,
+      `${sheetName} should declare the source sprite bounds`,
+    );
+    assert.deepEqual(sheet.sourceSize, { width: 2172, height: 724 });
+    assert.ok(
+      fs.existsSync(path.join(root, 'public/assets/games/harare-run', sheet.file)),
+      `Missing Harare Run sheet: ${sheet.file}`,
+    );
+  }
+  assert.deepEqual(manifest.sheets.runnerRunning.actions.run, [0, 1, 2, 3, 4, 5]);
+  assert.equal(manifest.sheets.runnerRunning.minimumFrames.run, 4);
+  assert.deepEqual(manifest.sheets.runnerActions.actions.jump, [2]);
+  assert.deepEqual(manifest.sheets.runnerActions.actions.slide, [4]);
+  assert.deepEqual(manifest.sheets.runnerActions.actions.fall, [5]);
+  for (const sheet of Object.values(manifest.sheets)) {
+    assert.ok(fs.existsSync(path.join(root, 'public/assets/games/harare-run', sheet.file)), `Missing Harare Run sheet: ${sheet.file}`);
+    for (const frame of sheet.frames) {
+      assert.ok(fs.existsSync(path.join(root, 'public/assets/games/harare-run', frame.output)), `Missing cropped sprite: ${frame.output}`);
+    }
+  }
 });
 
 test('Santa Run is registered and reports validated iframe completions', () => {
@@ -1542,8 +1644,6 @@ test('Emoji Category Sort has category rounds and all requested game screens', a
   assert.ok(EMOJI_CATEGORIES.flatMap((category) => category.items).some((item) => item.word === 'Apple' && item.emoji === '🍎'));
   assert.ok(EMOJI_CATEGORIES.flatMap((category) => category.items).some((item) => item.word === 'Train' && item.emoji === '🚆'));
   assert.match(catalog, /emojicategories:\s*\{\s*name: "Emoji Category Sort"[\s\S]*?hasComponent: true/);
-  const catalogKeys = [...catalog.matchAll(/^  ([a-z][\w]*): \{/gm)].map((match) => match[1]);
-  assert.ok(catalogKeys.slice(-4).includes('emojicategories'));
   assert.match(componentCatalog, /emojicategories: lazyGame\('emojicategories', \(\) => import\('@\/games\/emoji-category-sort\/EmojiCategorySort\.jsx'\)\)/);
   assert.match(route, /'emojicategories'/);
   assert.match(component, /setScreen\("setup"\)/);
@@ -1799,9 +1899,15 @@ test('earned avatars unlock from game completions and are available in profile a
   }
 });
 
-test('Spellcheckers of Asgard has a spelling level for each of the nine realms', () => {
+test('Spellcheckers of Asgard has a spelling level for each of the nine realms', async () => {
   const component = read('games/spellcheckers-of-asgard/SpellcheckersOfAsgard.jsx');
+  const styles = read('games/spellcheckers-of-asgard/SpellcheckersOfAsgard.css');
+  const globalStyles = read('app/globals.css');
+  const shell = read('engine/layout/GameShell.tsx');
   const route = read('app/games/[game]/page.tsx');
+  const catalog = read('games/catalog.data.ts');
+  const { fitCanvasToBounds } = await import('../games/spellcheckers-of-asgard/canvasSizing.mjs');
+  const { toNorseRunes } = await import('../games/spellcheckers-of-asgard/runeNames.mjs');
   const levelsMatch = component.match(/const LEVELS = (\[[\s\S]*?\n\]);\n\nconst RUNES/);
 
   assert.ok(levelsMatch, 'realm level data is present');
@@ -1811,6 +1917,24 @@ test('Spellcheckers of Asgard has a spelling level for each of the nine realms',
     'SVARTALFHEIM', 'NIFLHEIM', 'MUSPELHEIM', 'HELHEIM',
   ]);
   assert.ok(levels.every(level => level.words.length >= 10));
+  for (const [width, height, availableWidth, availableHeight] of [
+    [640, 360, 1400, 700],
+    [360, 640, 382, 700],
+    [360, 640, 320, 500],
+    [640, 360, 836, 240],
+  ]) {
+    const fit = fitCanvasToBounds(width, height, availableWidth, availableHeight);
+    assert.ok(fit.width <= availableWidth && fit.height <= availableHeight);
+    assert.ok(Math.abs(fit.width / fit.height - width / height) < 0.0001);
+    assert.ok(
+      Math.abs(fit.width - availableWidth) < 0.0001
+      || Math.abs(fit.height - availableHeight) < 0.0001,
+      'canvas uses the maximum available space while preserving its aspect ratio',
+    );
+  }
+  assert.throws(() => fitCanvasToBounds(640, 360, 0, 240), RangeError);
+  assert.equal(toNorseRunes('HEIMDALL'), 'ᚺᛖᛁᛗᛞᚨᛚᛚ');
+  assert.equal(toNorseRunes('g 7!'), 'ᚷ 7!');
   assert.match(component, /"LEVEL " \+ \(S\.level \+ 1\) \+ " \/ " \+ LEVELS\.length/);
   assert.match(component, /LEVELS\.length \* GOAL/);
   assert.match(component, /<article><strong>\{LEVELS\.length\}<\/strong><span>Norse realms<\/span><\/article>/);
@@ -1818,9 +1942,128 @@ test('Spellcheckers of Asgard has a spelling level for each of the nine realms',
   assert.match(component, /const PORTRAIT_W = 360, PORTRAIT_H = 640/);
   assert.match(component, /const drawPortraitScene = \(t\) =>/);
   assert.match(component, /portraitRef\.current = isPortrait/);
+  assert.match(component, /drawCharacterName\("HEIMDALL"/);
+  assert.match(component, /drawCharacterName\(playerNameRef\.current \|\| "WARRIOR"/);
+  assert.match(component, /runeNames:\s*false/);
+  assert.match(component, /S\.runeNames = !S\.runeNames/);
+  assert.match(component, /drawProgressPips\(t, 8, 18, 24, 10\)/);
+  assert.match(component, /drawProgressPips\(t, 22, 9, 16, 3\)/);
+  assert.match(component, /drawSpellingPrompt\(108, 300\)/);
+  assert.match(component, /drawSpellingPrompt\(108, 260\)/);
+  assert.match(component, /const boxH = hasSub \? 56 : 36/);
+  assert.match(component, /const boxY = 46/);
+  assert.match(component, /ctx\.textBaseline = "middle"/);
+  assert.match(component, /boxY \+ \(hasSub \? 22 : 18\)/);
+  assert.match(component, /boxY \+ 42/);
+  assert.match(component, /ctx\.fillText\("LEVEL " \+ \(S\.level \+ 1\) \+ " \/ " \+ LEVELS\.length, 14, 12\)/);
+  assert.match(component, /ctx\.fillText\("STREAK " \+ S\.streak \+ " \/ " \+ GOAL, W - 14, 12\)/);
+  assert.match(component, /drawProgressPips\(t, 8, 18, 24, 10\);[\s\S]*drawSpellingPrompt\(108, 260\);[\s\S]*drawNotification\(\);/);
+  assert.match(component, /const drawNotification = \(\) =>/);
+  assert.match(component, /asgard-background-sprites\.webp/);
+  assert.match(component, /asgard-gate-effects\.webp/);
+  assert.match(component, /asgard-bridge-effects\.webp/);
+  assert.match(component, /asgard-player-actions\.webp/);
+  assert.match(component, /asgard-heimdall-actions\.webp/);
+  assert.match(component, /const drawSheetFrame = \(key, frames, index, x, y, width, height\) =>/);
+  assert.match(component, /const sourceX = frameX \+ index \* 362/);
+  assert.match(component, /const drawBackgroundSprite = \(\) =>/);
+  assert.match(component, /drawSheetFrame\(\s*"heimdall",\s*heimdallFrames,\s*heimdallFrame/);
+  assert.match(component, /drawSheetFrame\(\s*"players",\s*playerFrames,\s*playerFrame/);
+  assert.match(component, /drawSheetFrame\("gates", gateFrames, portalFrame/);
+  assert.match(component, /drawSheetFrame\("bridge", bridgeFrames, 3/);
+  assert.match(component, /drawSheetFrame\("bridge", bridgeFrames, sparkleFrame/);
+  assert.match(component, /S\.playerAlpha > 0\.55 \? 3 : 4/);
+  assert.match(component, /if \(loadedSprites\.backgrounds && spriteSheets\.backgrounds\.complete && spriteSheets\.backgrounds\.naturalWidth\)/);
+  for (const asset of [
+    'asgard-background-sprites.webp',
+    'asgard-gate-effects.webp',
+    'asgard-bridge-effects.webp',
+    'asgard-player-actions.webp',
+    'asgard-heimdall-actions.webp',
+  ]) {
+    assert.ok(fs.existsSync(path.join(root, 'public/assets/games/spellcheckers-of-asgard', asset)));
+  }
+  assert.match(component, /import \{ isSoundEnabled \} from "@\/lib\/sound\/beep"/);
+  assert.match(component, /if \(!isSoundEnabled\(\)\) return null/);
+  assert.match(component, /Math\.min\(window\.devicePixelRatio \|\| 1, 2\)/);
+  assert.match(component, /canvas\.width !== backingWidth \|\| canvas\.height !== backingHeight/);
+  assert.equal((component.match(/ctx\.setTransform\(\s*dprRef\.current \* renderScaleRef\.current\.x/g) || []).length, 2);
+  assert.match(component, /Math\.round\(size\.width \* dpr\)/);
+  assert.match(component, /Math\.round\(size\.height \* dpr\)/);
+  assert.match(component, /fitCanvasToBounds\(logicalWidth, logicalHeight, maxW, maxH\)/);
+  assert.match(component, /: \{ width: maxW, height: maxH \}/);
+  assert.match(component, /canvas\?\.closest\("\.soag-canvas-viewport"\)/);
+  assert.match(component, /portraitControlsHeight/);
+  assert.match(component, /new ResizeObserver\(scheduleResize\)/);
+  assert.match(component, /observer\?\.observe\(frame\)/);
+  assert.match(component, /window\.visualViewport\?\.addEventListener\("resize", scheduleResize\)/);
+  assert.match(component, /frame\.clientWidth/);
+  assert.match(component, /frame\.clientHeight/);
+  assert.match(component, /className="soag-game-stage"/);
+  assert.match(component, /className="soag-canvas-frame"/);
+  assert.match(component, /className="soag-canvas-frame">[\s\S]*?className="soag-game-canvas"[\s\S]*?className="soag-game-hint"[\s\S]*?className="soag-answer-form"/);
+  assert.match(component, /className="soag-canvas-viewport"[\s\S]*?className="soag-game-hint"[\s\S]*?className="soag-answer-form"/);
+  assert.match(component, /className="soag-canvas-board"[\s\S]*?className="soag-game-canvas"[\s\S]*?className="soag-canvas-controls"[\s\S]*?className="soag-game-hint"/);
+  assert.doesNotMatch(component, /className="soag-game-toolbar"|Warrior <strong>\{playerName\}<\/strong>/);
+  assert.match(read('scripts/qa-gameplay-runner.mjs'), /Canvas is not maximally fitted/);
+  assert.match(read('scripts/qa-gameplay-runner.mjs'), /controlsInsideStage/);
+  assert.match(read('scripts/qa-gameplay-runner.mjs'), /controlsInsideGameArea/);
+  assert.match(read('scripts/qa-gameplay-runner.mjs'), /controlsInHudZone/);
+  assert.match(read('scripts/qa-gameplay-runner.mjs'), /controlsCenteredInHud/);
+  assert.match(read('scripts/qa-gameplay-runner.mjs'), /const expectedWidth = isPortrait \? logicalWidth \* scale : availableWidth/);
+  assert.match(read('scripts/qa-gameplay-runner.mjs'), /const expectedHeight = isPortrait \? logicalHeight \* scale : availableHeight/);
+  assert.match(read('scripts/qa-gameplay-runner.mjs'), /answerControlsVisible/);
+  assert.match(read('scripts/qa-gameplay-runner.mjs'), /answerControlsInsideViewport/);
+  assert.match(read('scripts/qa-gameplay-runner.mjs'), /name: 'desktop-short', width: 1424, height: 768/);
+  assert.match(read('scripts/qa-gameplay-runner.mjs'), /checkSpellcheckersNavbar/);
+  assert.match(read('scripts/qa-gameplay-runner.mjs'), /stageFillsGameArea/);
+  assert.match(read('scripts/qa-gameplay-runner.mjs'), /backingResolutionMatchesDpr/);
+  assert.match(shell, /game-shell-sound-action/);
+  assert.match(shell, /game-shell-main-menu-action/);
+  assert.match(shell, /function SoundIcon/);
+  assert.doesNotMatch(shell, /🔊|🔇/);
+  assert.match(read('scripts/qa-gameplay-runner.mjs'), /iconsPresent/);
+  assert.match(read('scripts/qa-gameplay-runner.mjs'), /labelsHidden/);
+  assert.match(globalStyles, /game-shell--spellcheckersofasgard[\s\S]*game-shell-sound-action[\s\S]*game-shell-main-menu-action/);
+  assert.match(globalStyles, /\.game-shell--spellcheckersofasgard[\s\S]*\.game-shell-action-label\s*\{\s*display:\s*none\s*!important/);
+  assert.match(styles, /\.soag-page--player-info,\s*\.soag-page--menu\s*\{[^}]*asgard-menu-bg\.webp/);
+  assert.match(styles, /\.soag-page--game\s*\{[^}]*height:\s*100%;[^}]*padding:\s*0;[^}]*overflow:\s*hidden/);
+  assert.match(styles, /\.soag-game-stage\s*\{[^}]*width:\s*100%;/);
+  assert.match(styles, /\.soag-game-stage\s*\{[^}]*padding:\s*0;/);
+  assert.match(styles, /\.soag-canvas-frame\s*\{[^}]*padding:\s*0;/);
+  assert.match(styles, /\.soag-game-stage\s*\{[^}]*border:\s*0;[^}]*border-radius:\s*0;[^}]*box-shadow:\s*none/);
+  assert.match(styles, /\.soag-canvas-frame\s*\{[^}]*border:\s*0;[^}]*border-radius:\s*0;/);
+  assert.match(styles, /\.soag-game-canvas\s*\{[^}]*box-shadow:\s*none/);
+  assert.match(styles, /\.soag-canvas-controls\s*\{[^}]*position:\s*absolute;[^}]*bottom:\s*12\.5%;[^}]*transform:\s*translate\(-50%,\s*50%\)/);
+  assert.match(styles, /@media \(max-width: 760px\) and \(orientation: portrait\)[\s\S]*?\.soag-canvas-controls\s*\{[^}]*position:\s*static/);
+  assert.match(styles, /\.soag-answer-form\s*\{[^}]*display:\s*grid;[^}]*grid-template-columns:\s*minmax\(0,\s*1fr\)\s+auto/);
+  assert.match(styles, /\.soag-answer-form input\s*\{[^}]*min-height:\s*62px;[^}]*font-size:\s*1\.05rem/);
+  assert.match(styles, /\.soag-answer-form button\s*\{[^}]*min-width:\s*190px;[^}]*white-space:\s*nowrap/);
+  assert.doesNotMatch(styles, /width:\s*min\(100%,\s*1360px\)/);
+  assert.match(catalog, /spellcheckersofasgard:\s*\{[\s\S]*?cover:\s*"\/assets\/covers\/spellcheckers-of-asgard-cover\.webp"/);
+  assert.ok(fs.existsSync(path.join(root, 'public/assets/.optimized/covers/spellcheckers-of-asgard-cover-card.webp')));
+  assert.ok(fs.existsSync(path.join(root, 'public/assets/games/spellcheckers-of-asgard/asgard-menu-bg.webp')));
   assert.doesNotMatch(component, /Exit to menu/);
   assert.match(component, /spellcheckersofasgard:main-menu/);
   assert.match(route, /gameId === 'spellcheckersofasgard'[\s\S]*spellcheckersofasgard:main-menu/);
+});
+
+test('Spellcheckers splash enlarges its content and smoothly alternates the title into runes', () => {
+  const component = read('games/spellcheckers-of-asgard/SpellcheckersOfAsgard.jsx');
+  const styles = read('games/spellcheckers-of-asgard/SpellcheckersOfAsgard.css');
+
+  assert.match(component, /firstLine: toNorseRunes\("Spellcheckers"\)/);
+  assert.match(component, /secondLine: toNorseRunes\("of Asgard"\)/);
+  assert.match(component, /setInterval\(\(\) => setShowNorseTitle\(current => !current\), 4200\)/);
+  assert.match(component, /clearInterval\(interval\)/);
+  assert.match(component, /aria-label="Spellcheckers of Asgard"/);
+  assert.match(component, /NORSE_SPLASH_TITLE\.firstLine/);
+  assert.match(component, /NORSE_SPLASH_TITLE\.secondLine/);
+  assert.match(styles, /\.soag-screen--splash \.soag-rune-mark\s*\{[^}]*width:\s*92px;[^}]*height:\s*92px/);
+  assert.match(styles, /\.soag-screen--splash \.soag-splash-title\s*\{[^}]*font-size:\s*clamp\(2\.5rem,\s*6\.8vw,\s*5\.25rem\)/);
+  assert.match(styles, /\.soag-screen--splash \.soag-primary-button\s*\{[^}]*min-height:\s*60px/);
+  assert.match(styles, /\.soag-splash-title-state\s*\{[^}]*opacity:\s*0;[^}]*transition:\s*opacity \.7s ease,\s*transform \.7s ease/);
+  assert.match(styles, /@media \(prefers-reduced-motion: reduce\)/);
 });
 
 test('Reading Rescue keeps full background artwork and portrait game content within the screen', () => {

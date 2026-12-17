@@ -18,7 +18,8 @@
     "qa:gameplay": "node scripts/qa-gameplay-runner.mjs",
     "qa:featured": "node scripts/qa-featured-runner.mjs",
     "qa:assets": "node scripts/qa-assets.mjs",
-    "qa:release": "npm run check-games && npm run qa:assets && npm test"
+    "qa:sprites": "node scripts/build-sprite-frames.mjs && node scripts/qa-sprite-sheets.mjs",
+    "qa:release": "npm run check-games && npm run qa:assets && npm run qa:sprites && npm test"
   },
   "dependencies": {
     "@types/nodemailer": "^8.0.1",

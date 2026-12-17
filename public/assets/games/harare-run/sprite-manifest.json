@@ -1,0 +1,164 @@
+{
+  "gameId": "hararerun",
+  "sourceSize": {
+    "width": 2138,
+    "height": 736
+  },
+  "sheets": {
+    "runnerRunning": {
+      "file": "runnerB.webp",
+      "sourceSize": { "width": 2172, "height": 724 },
+      "actions": {
+        "run": [0, 1, 2, 3, 4, 5]
+      },
+      "minimumFrames": {
+        "run": 4
+      },
+      "frames": [
+        { "sourceX": 6, "sourceWidth": 322, "output": "sprites/runner-run-0.webp" },
+        { "sourceX": 417, "sourceWidth": 246, "output": "sprites/runner-run-1.webp" },
+        { "sourceX": 741, "sourceWidth": 328, "output": "sprites/runner-run-2.webp" },
+        { "sourceX": 1085, "sourceWidth": 384, "output": "sprites/runner-run-3.webp" },
+        { "sourceX": 1504, "sourceWidth": 269, "output": "sprites/runner-run-4.webp" },
+        { "sourceX": 1835, "sourceWidth": 321, "output": "sprites/runner-run-5.webp" }
+      ]
+    },
+    "holeFall": {
+      "file": "runner-pasted.webp",
+      "sourceSize": { "width": 2138, "height": 736 },
+      "actions": {
+        "fall": [0, 1, 2, 3, 4],
+        "hole": [5]
+      },
+      "frames": [
+        { "sourceX": 0, "sourceWidth": 356, "output": "sprites/hole-fall-0.webp" },
+        { "sourceX": 356, "sourceWidth": 356, "output": "sprites/hole-fall-1.webp" },
+        { "sourceX": 712, "sourceWidth": 356, "output": "sprites/hole-fall-2.webp" },
+        { "sourceX": 1068, "sourceWidth": 356, "output": "sprites/hole-fall-3.webp" },
+        { "sourceX": 1424, "sourceWidth": 358, "output": "sprites/hole-fall-4.webp" },
+        { "sourceX": 1782, "sourceWidth": 356, "output": "sprites/hole-fall-5.webp" }
+      ]
+    },
+    "runnerActions": {
+      "file": "runnerA.webp",
+      "sourceSize": { "width": 2172, "height": 724 },
+      "actions": {
+        "jump": [2],
+        "slide": [4],
+        "fall": [5]
+      },
+      "frames": [
+        { "sourceX": 16, "sourceWidth": 300, "output": "sprites/runner-action-0.webp" },
+        { "sourceX": 363, "sourceWidth": 313, "output": "sprites/runner-action-1.webp" },
+        { "sourceX": 717, "sourceWidth": 326, "output": "sprites/runner-jump-v2.webp" },
+        { "sourceX": 1055, "sourceWidth": 321, "output": "sprites/runner-action-3.webp" },
+        { "sourceX": 1395, "sourceWidth": 310, "output": "sprites/runner-slide.webp" },
+        { "sourceX": 1737, "sourceWidth": 431, "output": "sprites/runner-fall.webp" }
+      ]
+    },
+    "police": {
+      "file": "police.webp",
+      "sourceSize": { "width": 2172, "height": 724 },
+      "actions": {
+        "stop": [2]
+      },
+      "frames": [
+        { "sourceX": 77, "sourceWidth": 204, "output": "sprites/police-frame-0.webp" },
+        { "sourceX": 389, "sourceWidth": 253, "output": "sprites/police-frame-1.webp" },
+        { "sourceX": 753, "sourceWidth": 253, "output": "sprites/police-stop.webp" },
+        { "sourceX": 1108, "sourceWidth": 251, "output": "sprites/police-frame-3.webp" },
+        { "sourceX": 1444, "sourceWidth": 309, "output": "sprites/police-frame-4.webp" },
+        { "sourceX": 1847, "sourceWidth": 246, "output": "sprites/police-frame-5.webp" }
+      ]
+    },
+    "kombi": {
+      "file": "kombi.webp",
+      "sourceSize": { "width": 2172, "height": 724 },
+      "actions": {
+        "move": [0, 1, 2, 3, 4, 5]
+      },
+      "frames": [
+        { "sourceX": 6, "sourceWidth": 350, "output": "sprites/kombi-move-0.webp" },
+        { "sourceX": 370, "sourceWidth": 348, "output": "sprites/kombi-move-1.webp" },
+        { "sourceX": 732, "sourceWidth": 347, "output": "sprites/kombi-move-2.webp" },
+        { "sourceX": 1093, "sourceWidth": 349, "output": "sprites/kombi-move-3.webp" },
+        { "sourceX": 1456, "sourceWidth": 348, "output": "sprites/kombi-move-4.webp" },
+        { "sourceX": 1817, "sourceWidth": 348, "output": "sprites/kombi-move-5.webp" }
+      ]
+    },
+    "harareObstacles": {
+      "file": "harare-obstacles.webp",
+      "sourceSize": { "width": 2172, "height": 724 },
+      "actions": {
+        "props": [0, 1, 2, 3, 4, 5]
+      },
+      "frames": [
+        { "sourceX": 0, "sourceWidth": 360, "output": "sprites/obstacle-cone.webp" },
+        { "sourceX": 360, "sourceWidth": 310, "output": "sprites/obstacle-bin.webp" },
+        { "sourceX": 670, "sourceWidth": 360, "output": "sprites/obstacle-crate.webp" },
+        { "sourceX": 1030, "sourceWidth": 410, "output": "sprites/obstacle-ring.webp" },
+        { "sourceX": 1440, "sourceWidth": 388, "output": "sprites/obstacle-barrier.webp" },
+        { "sourceX": 1828, "sourceWidth": 344, "output": "sprites/obstacle-tires.webp" }
+      ]
+    },
+    "harareBuildings": {
+      "file": "harare-buildings.webp",
+      "sourceSize": { "width": 2172, "height": 724 },
+      "actions": {
+        "scenery": [0, 1, 2, 3, 4, 5]
+      },
+      "frames": [
+        { "sourceX": 0, "sourceWidth": 362, "output": "sprites/building-0.webp" },
+        { "sourceX": 362, "sourceWidth": 362, "output": "sprites/building-1.webp" },
+        { "sourceX": 724, "sourceWidth": 362, "output": "sprites/building-2.webp" },
+        { "sourceX": 1086, "sourceWidth": 362, "output": "sprites/building-3.webp" },
+        { "sourceX": 1448, "sourceWidth": 362, "output": "sprites/building-4.webp" },
+        { "sourceX": 1810, "sourceWidth": 362, "output": "sprites/building-5.webp" }
+      ]
+    },
+    "harareTrees": {
+      "file": "harare-trees.webp",
+      "sourceSize": { "width": 2172, "height": 724 },
+      "quality": 74,
+      "actions": {
+        "scenery": [0]
+      },
+      "frames": [
+        { "sourceX": 0, "sourceWidth": 2172, "output": "sprites/tree-strip.webp" }
+      ]
+    },
+    "harareClouds": {
+      "file": "harare-clouds.webp",
+      "sourceSize": { "width": 2172, "height": 724 },
+      "actions": {
+        "scenery": [0, 1, 2, 3, 4, 5]
+      },
+      "frames": [
+        { "sourceX": 0, "sourceWidth": 362, "output": "sprites/cloud-0.webp" },
+        { "sourceX": 362, "sourceWidth": 362, "output": "sprites/cloud-1.webp" },
+        { "sourceX": 724, "sourceWidth": 362, "output": "sprites/cloud-2.webp" },
+        { "sourceX": 1086, "sourceWidth": 362, "output": "sprites/cloud-3.webp" },
+        { "sourceX": 1448, "sourceWidth": 362, "output": "sprites/cloud-4.webp" },
+        { "sourceX": 1810, "sourceWidth": 362, "output": "sprites/cloud-5.webp" }
+      ]
+    },
+    "harareBirds": {
+      "file": "harare-birds.webp",
+      "sourceSize": { "width": 2172, "height": 724 },
+      "actions": {
+        "fly": [0, 1, 2, 3, 4, 5]
+      },
+      "minimumFrames": {
+        "fly": 4
+      },
+      "frames": [
+        { "sourceX": 0, "sourceWidth": 362, "output": "sprites/bird-fly-0.webp" },
+        { "sourceX": 362, "sourceWidth": 362, "output": "sprites/bird-fly-1.webp" },
+        { "sourceX": 724, "sourceWidth": 362, "output": "sprites/bird-fly-2.webp" },
+        { "sourceX": 1086, "sourceWidth": 362, "output": "sprites/bird-fly-3.webp" },
+        { "sourceX": 1448, "sourceWidth": 362, "output": "sprites/bird-fly-4.webp" },
+        { "sourceX": 1810, "sourceWidth": 362, "output": "sprites/bird-fly-5.webp" }
+      ]
+    }
+  }
+}

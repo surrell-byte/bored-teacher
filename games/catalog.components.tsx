@@ -65,6 +65,7 @@ export const GAME_COMPONENTS: Partial<Record<string, React.LazyExoticComponent<R
   snowyslopes: lazyGame('snowyslopes', () => import('@/games/snowy-slopes/SnowySlopes.jsx')),
   montysorchestra: lazyGame('montysorchestra', () => import('@/games/montys-orchestra/MontysOrchestra.jsx')),
   santarun: lazyGame('santarun', () => import('@/games/santa-run/SantaRun')),
+  hararerun: lazyGame('hararerun', () => import('@/games/harare-run/HarareRun.jsx')),
   santashiddentreasure: lazyGame('santashiddentreasure', () => import('@/games/santa-hidden-treasure/SantasHiddenTreasure.jsx')),
   grinchgoldengift: lazyGame('grinchgoldengift', () => import('@/games/grinch-golden-gift/GrinchGoldenGift')),
   unicorn: lazyGame('unicorn', () => import('@/games/unicorn-run/UnicornRun.jsx')),

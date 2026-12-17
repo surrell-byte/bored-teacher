@@ -1,12 +1,14 @@
 import { chromium } from '@playwright/test';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { spawn } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 
 const baseUrl = process.env.QA_BASE_URL || 'http://localhost:3000';
 const viewports = [
   { name: 'mobile', width: 390, height: 844 },
   { name: 'tablet', width: 768, height: 1024 },
   { name: 'desktop', width: 1440, height: 900 },
+  { name: 'desktop-short', width: 1424, height: 768 },
   { name: 'short-landscape', width: 844, height: 390 },
   { name: 'compact-landscape', width: 1006, height: 466 },
 ];
@@ -122,6 +124,15 @@ async function fillRequiredFields(page, id) {
 }
 
 async function startGame(page, id) {
+  if (id === 'spellcheckersofasgard') {
+    await clickStartControl(page, page.getByRole('button', { name: 'Begin your quest' }));
+    await page.getByLabel('Your name').fill('QA Hero');
+    await clickStartControl(page, page.getByRole('button', { name: 'Continue' }));
+    await clickStartControl(page, page.getByRole('button', { name: 'Enter the Bifrost' }));
+    await page.locator('canvas.soag-game-canvas').waitFor({ state: 'visible', timeout: 10_000 });
+    return;
+  }
+
   const routeStart = page.locator('.route-game-welcome button.game-shell-primary-action');
   if (await routeStart.count() && await routeStart.first().isEnabled()) {
     await clickStartControl(page, routeStart.first());
@@ -192,7 +203,166 @@ async function startGame(page, id) {
   }
 }
 
+async function checkSpellcheckersCanvasFit(page) {
+  const result = await page.locator('canvas.soag-game-canvas').evaluate((canvas) => {
+    const layout = canvas.closest('.soag-canvas-viewport');
+    if (!layout) return { error: 'Canvas has no layout container' };
+    const stage = canvas.closest('.soag-game-stage');
+    if (!stage) return { error: 'Canvas and game controls have no shared game stage' };
+    const gameArea = canvas.closest('.soag-page--game');
+    if (!gameArea) return { error: 'Canvas has no full-size game area' };
+    const isPortrait = matchMedia('(max-width: 760px) and (orientation: portrait)').matches;
+    const logicalWidth = isPortrait ? 360 : 640;
+    const logicalHeight = isPortrait ? 640 : 360;
+    const expectedDpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    const controls = layout.querySelector('.soag-canvas-controls');
+    const controlsHeight = isPortrait ? controls?.getBoundingClientRect().height ?? 0 : 0;
+    const portraitGap = isPortrait ? Number.parseFloat(getComputedStyle(layout).rowGap) || 0 : 0;
+    const availableWidth = Math.max(1, layout.clientWidth);
+    const availableHeight = Math.max(1, layout.clientHeight - controlsHeight - portraitGap);
+    const scale = Math.min(availableWidth / logicalWidth, availableHeight / logicalHeight);
+    const bounds = canvas.getBoundingClientRect();
+    const expectedWidth = isPortrait ? logicalWidth * scale : availableWidth;
+    const expectedHeight = isPortrait ? logicalHeight * scale : availableHeight;
+    const backingResolutionMatchesDpr = Math.abs(canvas.width - Math.round(bounds.width * expectedDpr)) <= 1
+      && Math.abs(canvas.height - Math.round(bounds.height * expectedDpr)) <= 1;
+    const stageBounds = stage.getBoundingClientRect();
+    const gameAreaBounds = gameArea.getBoundingClientRect();
+    const stageFillsGameArea = Math.abs(stageBounds.top - gameAreaBounds.top) <= 1
+      && Math.abs(stageBounds.left - gameAreaBounds.left) <= 1
+      && Math.abs(stageBounds.bottom - gameAreaBounds.bottom) <= 1
+      && Math.abs(stageBounds.right - gameAreaBounds.right) <= 1;
+    const controlSelectors = ['.soag-game-hint', '.soag-answer-form'];
+    const controlsInsideStage = controlSelectors
+      .every((selector) => {
+        const element = stage.querySelector(selector);
+        if (!element) return false;
+        const controlBounds = element.getBoundingClientRect();
+        return controlBounds.top >= stageBounds.top
+          && controlBounds.left >= stageBounds.left
+          && controlBounds.bottom <= stageBounds.bottom
+          && controlBounds.right <= stageBounds.right;
+      });
+    const controlsInsideGameArea = controlSelectors
+      .every((selector) => {
+        const element = stage.querySelector(selector);
+        if (!element) return false;
+        const controlBounds = element.getBoundingClientRect();
+        return controlBounds.top >= gameAreaBounds.top
+          && controlBounds.left >= gameAreaBounds.left
+          && controlBounds.bottom <= gameAreaBounds.bottom
+          && controlBounds.right <= gameAreaBounds.right;
+      });
+    const hudDividerY = bounds.top + bounds.height * 0.75;
+    const controlsInHudZone = ['.soag-game-hint', '.soag-answer-form'].every((selector) => {
+      const element = stage.querySelector(selector);
+      if (!element) return false;
+      const controlBounds = element.getBoundingClientRect();
+      return isPortrait
+        ? controlBounds.top >= bounds.bottom - 1
+        : controlBounds.top >= hudDividerY - 1 && controlBounds.bottom <= bounds.bottom + 1;
+    });
+    const controlGroupBounds = layout.querySelector('.soag-canvas-controls')?.getBoundingClientRect();
+    const controlsCenteredInHud = isPortrait || Boolean(controlGroupBounds
+      && Math.abs(
+        (controlGroupBounds.top + controlGroupBounds.bottom) / 2
+        - (bounds.top + bounds.height * 0.875),
+      ) <= 2);
+    const answerControls = [...stage.querySelectorAll('.soag-answer-form input, .soag-answer-form button')];
+    const answerControlsVisible = answerControls.length === 2 && answerControls.every((control) => {
+      const controlBounds = control.getBoundingClientRect();
+      const style = getComputedStyle(control);
+      return controlBounds.width > 0
+        && controlBounds.height > 0
+        && style.display !== 'none'
+        && style.visibility !== 'hidden';
+    });
+    const answerControlsInsideViewport = answerControlsVisible && answerControls.every((control) => {
+      const controlBounds = control.getBoundingClientRect();
+      return controlBounds.top >= 0
+        && controlBounds.bottom <= window.innerHeight
+        && controlBounds.left >= 0
+        && controlBounds.right <= window.innerWidth;
+    });
+
+    return {
+      actual: { width: bounds.width, height: bounds.height },
+      expected: { width: expectedWidth, height: expectedHeight },
+      available: { width: availableWidth, height: availableHeight },
+      controlsInsideStage,
+      controlsInsideGameArea,
+      controlsInHudZone,
+      controlsCenteredInHud,
+      stageFillsGameArea,
+      backingResolutionMatchesDpr,
+      answerControlsVisible,
+      answerControlsInsideViewport,
+    };
+  });
+
+  if (result.error) return result.error;
+  if (!result.backingResolutionMatchesDpr) return 'Canvas backing resolution does not match the high-DPI display scale';
+  if (!result.stageFillsGameArea) return 'Game HUD does not fill the available game area';
+  if (!result.controlsInsideStage) return 'Spelling instructions and answer controls are not contained inside the game stage';
+  if (!result.controlsInsideGameArea) return 'Game HUD controls extend beyond the visible game area';
+  if (!result.controlsInHudZone) return 'Spelling controls are not positioned beneath the game HUD divider';
+  if (!result.controlsCenteredInHud) return 'Spelling controls are not centered within the lower game HUD';
+  if (!result.answerControlsVisible) return 'Spelling text field or submit button is not visible';
+  if (!result.answerControlsInsideViewport) return 'Spelling text field or submit button extends beyond the viewport';
+  if (result.actual.width > result.available.width + 1 || result.actual.height > result.available.height + 1) {
+    return `Canvas exceeds its available area (${Math.round(result.actual.width)}×${Math.round(result.actual.height)} in ${Math.round(result.available.width)}×${Math.round(result.available.height)})`;
+  }
+  if (Math.abs(result.actual.width - result.expected.width) > 2 || Math.abs(result.actual.height - result.expected.height) > 2) {
+    return `Canvas is not maximally fitted (${Math.round(result.actual.width)}×${Math.round(result.actual.height)}; expected ${Math.round(result.expected.width)}×${Math.round(result.expected.height)})`;
+  }
+  return null;
+}
+
+async function checkSpellcheckersNavbar(page) {
+  const result = await page.evaluate(() => {
+    const shell = document.querySelector('.game-shell--spellcheckersofasgard');
+    const sound = shell?.querySelector('.game-shell-sound-action');
+    const mainMenu = shell?.querySelector('.game-shell-main-menu-action');
+    const menu = shell?.querySelector('.game-shell-mobile-menu-toggle');
+    const isVisible = (element) => {
+      if (!element) return false;
+      const bounds = element.getBoundingClientRect();
+      return getComputedStyle(element).display !== 'none'
+        && bounds.width > 0
+        && bounds.height > 0;
+    };
+    if (![sound, mainMenu, menu].every(isVisible)) return { visible: false };
+    const iconsPresent = Boolean(sound.querySelector('svg') && mainMenu.querySelector('svg'));
+    const labelsHidden = [sound, mainMenu].every((button) => {
+      const label = button.querySelector('.game-shell-action-label');
+      return label && getComputedStyle(label).display === 'none';
+    });
+    const soundBounds = sound.getBoundingClientRect();
+    const mainMenuBounds = mainMenu.getBoundingClientRect();
+    const menuBounds = menu.getBoundingClientRect();
+    return {
+      visible: true,
+      iconsPresent,
+      labelsHidden,
+      adjacentToMenu: soundBounds.right <= mainMenuBounds.left + 1
+        && mainMenuBounds.right <= menuBounds.left + 1,
+    };
+  });
+
+  if (!result.visible) return 'Sound, main-menu, and three-dot navbar buttons are not all visible';
+  if (!result.iconsPresent || !result.labelsHidden) return 'Sound and main-menu navbar buttons are not icon-only';
+  if (!result.adjacentToMenu) return 'Sound and main-menu buttons are not next to the three-dot menu';
+  return null;
+}
+
 async function makeGameplayInput(page, id) {
+  if (id === 'spellcheckersofasgard') {
+    await page.locator('#soag-answer').fill('qa test');
+    await page.getByRole('button', { name: 'Submit spelling' }).click();
+    return 'answer input + submit button inside game stage';
+  }
+
   if (id === 'santarun') {
     const canvas = page.frameLocator('iframe[title="Santa Run gameplay"]').locator('#game');
     await canvas.click({ position: { x: 40, y: 40 }, force: true });
@@ -293,8 +463,9 @@ async function main() {
 
   let server = null;
   if (!process.env.QA_BASE_URL) {
-    server = spawn('npm', ['run', 'dev', '--', '--hostname', '127.0.0.1', '--port', '3000'], {
-      cwd: new URL('../', import.meta.url),
+    const nextCli = fileURLToPath(new URL('../node_modules/next/dist/bin/next', import.meta.url));
+    server = spawn(process.execPath, [nextCli, 'dev', '--hostname', '127.0.0.1', '--port', '3000'], {
+      cwd: fileURLToPath(new URL('../', import.meta.url)),
       stdio: 'ignore',
       detached: false,
     });
@@ -315,18 +486,18 @@ async function main() {
 
     for (const viewport of activeViewports) {
       const browser = await chromium.launch({ headless: true });
-      const context = await browser.newContext({ viewport: { width: viewport.width, height: viewport.height } });
-      await context.addInitScript(() => {
-        localStorage.setItem('guestUser', 'true');
-        localStorage.removeItem('currentUser');
-      });
-      const page = await context.newPage();
-
       for (const id of playable) {
+        const context = await browser.newContext({
+          viewport: { width: viewport.width, height: viewport.height },
+          deviceScaleFactor: id === 'spellcheckersofasgard' ? 2 : 1,
+        });
+        await context.addInitScript(() => {
+          localStorage.setItem('guestUser', 'true');
+          localStorage.removeItem('currentUser');
+        });
+        const page = await context.newPage();
         const pageErrors = [];
         const consoleErrors = [];
-        page.removeAllListeners('pageerror');
-        page.removeAllListeners('console');
         page.on('pageerror', (error) => pageErrors.push(String(error).slice(0, 300)));
         page.on('console', (message) => {
           if (message.type() === 'error') consoleErrors.push(message.text().slice(0, 300));
@@ -340,7 +511,17 @@ async function main() {
           });
           if (!response || response.status() >= 400) check.issues.push(`HTTP ${response?.status() ?? 'no response'}`);
           await waitForGameReady(page);
+          if (id === 'spellcheckersofasgard') {
+            const navbarIssue = await checkSpellcheckersNavbar(page);
+            if (navbarIssue) check.issues.push(navbarIssue);
+          }
           await startGame(page, id);
+          if (id === 'spellcheckersofasgard') {
+            const canvasIssue = await checkSpellcheckersCanvasFit(page);
+            if (canvasIssue) check.issues.push(canvasIssue);
+            const navbarIssue = await checkSpellcheckersNavbar(page);
+            if (navbarIssue) check.issues.push(navbarIssue);
+          }
           check.gameplayInput = await makeGameplayInput(page, id);
           if (!check.gameplayInput) check.issues.push('No interactive gameplay control found after starting the game');
           await waitForGameReady(page);
@@ -391,12 +572,27 @@ async function main() {
         }
         if (screenshotError) check.issues.push(`Screenshot failed: ${String(screenshotError).slice(0, 300)}`);
 
+        if (id === 'spellcheckersofasgard') {
+          try {
+            const soundButton = page.locator('.game-shell-sound-action');
+            const soundBefore = await soundButton.getAttribute('aria-label');
+            await soundButton.click();
+            const soundAfter = await soundButton.getAttribute('aria-label');
+            if (soundBefore === soundAfter) check.issues.push('Sound button did not toggle its on/off state');
+            await soundButton.click();
+            await page.locator('.game-shell-main-menu-action').click();
+            await page.locator('.soag-page[data-screen="menu"]').waitFor({ state: 'visible', timeout: 5_000 });
+          } catch (error) {
+            check.issues.push(`Navbar controls did not work: ${String(error).slice(0, 300)}`);
+          }
+        }
+
         check.issues.push(...pageErrors, ...consoleErrors);
         if (check.issues.length) findings.push(check);
         checks.push(check);
+        await context.close();
       }
 
-      await context.close();
       await browser.close();
     }
 
