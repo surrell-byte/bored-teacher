@@ -517,6 +517,7 @@ test('Harare Run uses separately cropped action sprites and Santa Run style anim
     'harareObstacles',
     'harareBuildings',
     'harareTrees',
+    'harareTreeSprites',
     'harareClouds',
     'harareBirds',
   ];
@@ -530,7 +531,10 @@ test('Harare Run uses separately cropped action sprites and Santa Run style anim
   assert.match(game, /const obstacleChance = 0\.12 \+ difficulty \* 0\.72/);
   assert.match(game, /const treeSpacing = S \* 1\.55/);
   assert.match(game, /PH = S \* 0\.15/);
-  assert.match(game, /case 'hole':\s+w = S\*0\.25;\s+h = S\*0\.12; break/);
+  assert.match(game, /case 'hole':\s+w = S\*0\.14;\s+h = S\*0\.24; break/);
+  assert.match(game, /case 'cone':\s+w = S\*0\.16;\s+h = S\*0\.16; break/);
+  assert.match(game, /case 'crate':\s+w = S\*0\.16;\s+h = S\*0\.16; break/);
+  assert.match(game, /case 'ring':\s+w = S\*0\.24;\s+h = S\*0\.16; break/);
   assert.match(game, /const h = S \* 0\.195;/);
   assert.match(gameRoute, /updatedRecord\.completions === 1[\s\S]*?HARARE_RUN_REWARD_MILESTONES\.includes\(updatedRecord\.completions\)/);
   assert.match(gameRoute, /const HARARE_RUN_REWARD_MILESTONES = \[5, 10, 25, 50, 100\]/);
@@ -545,8 +549,8 @@ test('Harare Run uses separately cropped action sprites and Santa Run style anim
   assert.match(game, /const onCompleteRef = useRef\(onComplete\)/);
   assert.match(game, /onCompleteRef\.current\?\.\(/);
   assert.match(game, /\}, \[\]\);/);
-  assert.match(game, /default:\s+w = S\*0\.088; h = PH \* 1\.12; break; \/\/ police/);
-  assert.match(game, /const kombiHeight = PH \* 1\.35/);
+  assert.match(game, /default:\s+w = S\*0\.13; h = S\*0\.24; break; \/\/ police/);
+  assert.match(game, /const kombiHeight = PH \* 1\.55/);
   assert.match(game, /drawSpriteGround\(sprites\.policeStop, x \+ w \* 0\.5, gy, w, h\)/);
   assert.match(game, /drawSpriteGround\(sprites\.kombiMove\[frame\], x \+ w \* 0\.5, gy, w, h\)/);
   assert.match(game, /player\.vy = Math\.max\(player\.vy, 1\.4 \* S\)/);

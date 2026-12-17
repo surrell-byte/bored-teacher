@@ -368,14 +368,14 @@ export default function HarareRun({ onComplete }) {
         const t = types[Math.floor(Math.random() * types.length)];
         let w, h;
         switch(t){
-          case 'hole':    w = S*0.25;  h = S*0.12; break;
-          case 'cone':    h = S*0.100; w = h * 0.59; break;
-          case 'bin':     h = S*0.125; w = h * 0.44; break;
-          case 'crate':   h = S*0.110; w = h * 0.58; break;
-          case 'ring':    h = S*0.105; w = h * 0.67; break;
-          case 'barrier': h = S*0.125; w = h * 0.62; break;
-          case 'tires':   h = S*0.100; w = h * 0.61; break;
-          default:        w = S*0.088; h = PH * 1.12; break; // police
+          case 'hole':    w = S*0.14; h = S*0.24; break;
+          case 'cone':    w = S*0.16; h = S*0.16; break;
+          case 'bin':     w = S*0.16; h = S*0.22; break;
+          case 'crate':   w = S*0.16; h = S*0.16; break;
+          case 'ring':    w = S*0.24; h = S*0.16; break;
+          case 'barrier': w = S*0.18; h = S*0.18; break;
+          case 'tires':   w = S*0.20; h = S*0.14; break;
+          default:        w = S*0.13; h = S*0.24; break; // police
         }
         objects.push({
           kind: 'obstacle', type: t,
@@ -490,7 +490,7 @@ export default function HarareRun({ onComplete }) {
       if (kombiTimer <= 0 &&
           !objects.some(o => o.kind === 'obstacle' && o.x - scrollX + o.w > playerX - PW)){
         const vx = S * 0.30;
-        const kombiHeight = PH * 1.35;
+        const kombiHeight = PH * 1.55;
         objects.push({ kind:'obstacle', type:'kombi', vx, overhead:false,
           x: scrollX + W + (speed + vx) * 0.9, y: groundY - kombiHeight,
           w: kombiHeight * (350 / 241), h: kombiHeight });

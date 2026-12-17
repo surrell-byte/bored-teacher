@@ -127,6 +127,21 @@
         { "sourceX": 0, "sourceWidth": 2172, "output": "sprites/tree-strip.webp" }
       ]
     },
+    "harareTreeSprites": {
+      "file": "harare-trees.webp",
+      "sourceSize": { "width": 2172, "height": 724 },
+      "actions": {
+        "scenery": [0, 1, 2, 3, 4, 5]
+      },
+      "frames": [
+        { "sourceX": 11, "sourceWidth": 501, "output": "sprites/tree-0.webp" },
+        { "sourceX": 515, "sourceWidth": 338, "output": "sprites/tree-1.webp" },
+        { "sourceX": 853, "sourceWidth": 279, "output": "sprites/tree-2.webp" },
+        { "sourceX": 1132, "sourceWidth": 275, "output": "sprites/tree-3.webp" },
+        { "sourceX": 1414, "sourceWidth": 330, "output": "sprites/tree-4.webp" },
+        { "sourceX": 1747, "sourceWidth": 415, "output": "sprites/tree-5.webp" }
+      ]
+    },
     "harareClouds": {
       "file": "harare-clouds.webp",
       "sourceSize": { "width": 2172, "height": 724 },

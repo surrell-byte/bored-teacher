@@ -38,6 +38,251 @@ const QUESTIONS = [
   { prompt: 'What do elves help Santa make in many stories?', answers: ['Toys', 'Cars', 'Sandwiches'], correct: 0 },
 ];
 
+const QUESTION_TRANSLATIONS = {
+  th: [
+    { prompt: 'วันคริสต์มาสตรงกับเดือนใด?', answers: ['ธันวาคม', 'มิถุนายน', 'กันยายน'] },
+    { prompt: 'ผู้คนจำนวนมากตกแต่งอะไรในวันคริสต์มาส?', answers: ['ต้นคริสต์มาส', 'รถโรงเรียน', 'ตู้จดหมาย'] },
+    { prompt: 'ซานต้าสวมอะไรบนศีรษะ?', answers: ['หมวกสีแดง', 'หมวกนิรภัยสีเหลือง', 'มงกุฎสีน้ำเงิน'] },
+    { prompt: 'สัตว์ชนิดใดลากเลื่อนของซานต้า?', answers: ['กวางเรนเดียร์', 'เสือ', 'เพนกวิน'] },
+    { prompt: 'ผู้คนมักแขวนอะไรไว้ข้างเตาผิง?', answers: ['ถุงเท้า', 'ถุงมือ', 'กระเป๋าเป้'] },
+    { prompt: 'จมูกของรูดอล์ฟมีสีอะไร?', answers: ['สีแดง', 'สีเขียว', 'สีม่วง'] },
+    { prompt: 'ผู้คนใส่อะไรบนต้นคริสต์มาสเพื่อให้ส่องแสง?', answers: ['ไฟประดับ', 'รองเท้า', 'ช้อน'] },
+    { prompt: 'คำอื่นที่ใช้เรียกของขวัญคริสต์มาสคืออะไร?', answers: ['ของขวัญ', 'ผ้าห่ม', 'จดหมาย'] },
+    { prompt: 'ผู้คนร้องเพลงอะไรด้วยกันในวันคริสต์มาส?', answers: ['เพลงแครอล', 'เพลงกล่อมเด็ก', 'เพลงชาติ'] },
+    { prompt: 'ขนมชนิดใดมีรูปร่างเหมือนตะขอและมักเป็นสีแดงสลับขาว?', answers: ['ลูกอมไม้เท้า', 'คุกกี้', 'คัพเค้ก'] },
+    { prompt: 'ซานต้าขี่อะไรเดินทางไปบนท้องฟ้า?', answers: ['รถเลื่อน', 'จักรยาน', 'เรือ'] },
+    { prompt: 'ในเรื่องราวคริสต์มาสหลายเรื่อง ซานต้าอาศัยอยู่ที่ไหน?', answers: ['ขั้วโลกเหนือ', 'ขั้วโลกใต้', 'ทะเลทราย'] },
+    { prompt: 'ระฆังทำอะไร?', answers: ['ส่งเสียงดัง', 'ละลาย', 'กระซิบ'] },
+    { prompt: 'วันคริสต์มาสอีฟคือวันใด?', answers: ['วันก่อนวันคริสต์มาส', 'วันหลังวันคริสต์มาส', 'หนึ่งสัปดาห์หลังวันคริสต์มาส'] },
+    { prompt: 'ผู้คนใช้อะไรห่อของขวัญ?', answers: ['กระดาษห่อของขวัญ', 'ผ้าขนหนู', 'แผนที่'] },
+    { prompt: 'สิ่งใดมักวางไว้บนยอดต้นคริสต์มาส?', answers: ['ดาว', 'รองเท้า', 'หนังสือ'] },
+    { prompt: 'มนุษย์หิมะมักทำจากอะไร?', answers: ['หิมะ', 'ทราย', 'ใบไม้'] },
+    { prompt: 'คุณส่งสิ่งใดเพื่ออวยพรให้ใครสักคนสุขสันต์วันคริสต์มาสได้?', answers: ['การ์ดอวยพร', 'รายการซื้อของ', 'การบ้าน'] },
+    { prompt: 'เครื่องดื่มอุ่นชนิดใดที่ผู้คนนิยมดื่มในฤดูหนาว?', answers: ['ช็อกโกแลตร้อน', 'น้ำมะนาว', 'ชาเย็น'] },
+    { prompt: 'บ้านขนมปังขิงมักทำจากอะไร?', answers: ['ขนมปังขิง', 'ชีส', 'ข้าว'] },
+    { prompt: 'ผู้คนใช้คำทักทายใดในวันคริสต์มาส?', answers: ['สุขสันต์วันคริสต์มาส!', 'อรุณสวัสดิ์เท่านั้น!', 'สุขสันต์วันฮาโลวีน!'] },
+    { prompt: 'ซานต้าใส่ของขวัญไว้ในอะไร?', answers: ['ถุง', 'กระเป๋าเดินทาง', 'ตะกร้าดอกไม้'] },
+    { prompt: 'ก่อนเปิดของขวัญ ผู้คนมักวางของขวัญไว้ที่ไหน?', answers: ['ใต้ต้นคริสต์มาส', 'บนหลังคา', 'ในอ่างอาบน้ำ'] },
+    { prompt: 'เด็ก ๆ หลายคนเปิดอะไรในเช้าวันคริสต์มาส?', answers: ['ของขวัญ', 'หน้าต่างห้องเรียน', 'ร่ม'] },
+    { prompt: 'พวงหรีดคริสต์มาสมีรูปร่างอย่างไร?', answers: ['วงกลม', 'สี่เหลี่ยมจัตุรัส', 'สามเหลี่ยม'] },
+    { prompt: 'เมื่อมีหิมะมากพอ คุณสร้างอะไรข้างนอกได้?', answers: ['มนุษย์หิมะ', 'ปราสาททราย', 'บ้านต้นไม้'] },
+    { prompt: 'ลูกฮอลลีมักมีสีอะไรในภาพวาด?', answers: ['สีแดง', 'สีน้ำเงิน', 'สีขาว'] },
+    { prompt: 'ในเรื่องราวหลายเรื่อง เอลฟ์ช่วยซานต้าทำอะไร?', answers: ['ของเล่น', 'รถยนต์', 'แซนด์วิช'] },
+  ],
+  zh: [
+    { prompt: '圣诞节是在哪个月庆祝的？', answers: ['十二月', '六月', '九月'] },
+    { prompt: '许多人会在圣诞节装饰什么？', answers: ['圣诞树', '校车', '邮箱'] },
+    { prompt: '圣诞老人头上戴着什么？', answers: ['红色帽子', '黄色头盔', '蓝色皇冠'] },
+    { prompt: '什么动物拉着圣诞老人的雪橇？', answers: ['驯鹿', '老虎', '企鹅'] },
+    { prompt: '人们有时会在壁炉旁挂什么？', answers: ['长袜', '手套', '背包'] },
+    { prompt: '鲁道夫的鼻子是什么颜色？', answers: ['红色', '绿色', '紫色'] },
+    { prompt: '人们在圣诞树上挂什么让它发光？', answers: ['彩灯', '鞋子', '勺子'] },
+    { prompt: '圣诞礼物还可以怎么称呼？', answers: ['礼物', '毯子', '信件'] },
+    { prompt: '人们在圣诞节会一起唱什么歌？', answers: ['圣诞颂歌', '摇篮曲', '国歌'] },
+    { prompt: '哪种糖果像钩子，通常是红白相间的？', answers: ['拐杖糖', '饼干', '纸杯蛋糕'] },
+    { prompt: '圣诞老人乘坐什么在天空中旅行？', answers: ['雪橇', '自行车', '船'] },
+    { prompt: '许多圣诞故事里，圣诞老人住在哪里？', answers: ['北极', '南极', '沙漠'] },
+    { prompt: '铃铛会做什么？', answers: ['发出铃声', '融化', '低语'] },
+    { prompt: '平安夜是哪一天？', answers: ['圣诞节前一天', '圣诞节后一天', '圣诞节后一周'] },
+    { prompt: '人们用什么来包装礼物？', answers: ['包装纸', '毛巾', '地图'] },
+    { prompt: '圣诞树顶上通常会放什么？', answers: ['星星', '鞋子', '书'] },
+    { prompt: '雪人通常是用什么做的？', answers: ['雪', '沙子', '树叶'] },
+    { prompt: '你可以寄什么来祝别人圣诞快乐？', answers: ['贺卡', '购物清单', '作业纸'] },
+    { prompt: '人们冬天常喝哪种热饮？', answers: ['热巧克力', '柠檬水', '冰茶'] },
+    { prompt: '姜饼屋通常是用什么做的？', answers: ['姜饼', '奶酪', '米饭'] },
+    { prompt: '人们在圣诞节会说哪句问候语？', answers: ['圣诞快乐！', '只说早上好！', '万圣节快乐！'] },
+    { prompt: '圣诞老人用什么装礼物？', answers: ['大袋子', '手提箱', '花篮'] },
+    { prompt: '礼物打开前通常放在哪里？', answers: ['圣诞树下', '屋顶上', '浴缸里'] },
+    { prompt: '许多孩子在圣诞节早上会打开什么？', answers: ['礼物', '教室窗户', '雨伞'] },
+    { prompt: '圣诞花环通常是什么形状？', answers: ['圆形', '正方形', '三角形'] },
+    { prompt: '雪足够多时，你可以在户外堆什么？', answers: ['雪人', '沙堡', '树屋'] },
+    { prompt: '冬青果通常被画成什么颜色？', answers: ['红色', '蓝色', '白色'] },
+    { prompt: '许多故事里，精灵帮助圣诞老人制作什么？', answers: ['玩具', '汽车', '三明治'] },
+  ],
+};
+
+const COPY = {
+  en: {
+    language: 'Language',
+    title: 'Santa’s Hidden Treasure',
+    welcomeEyebrow: 'A festive team treasure hunt',
+    welcomeCopy: 'Choose a mode, then help your team find all seven candy canes hiding under Santa hats.',
+    chooseMode: 'Choose game mode',
+    eslMode: 'ESL mode',
+    eslDescription: 'Answer a Christmas question before each hat pick.',
+    regularMode: 'Regular mode',
+    regularDescription: 'Take turns picking hats without questions.',
+    team: (number) => `Team ${number}`,
+    start: 'Start the hunt',
+    newGame: 'New game',
+    scores: 'Team scores',
+    canes: 'canes',
+    turn: (team) => `${team}’s turn`,
+    wins: (team) => `${team} wins!`,
+    foundCanes: (found, total) => `${found} / ${total} candy canes found`,
+    hatsChecked: (checked, total) => `${checked} of ${total} hats checked`,
+    pickAfterAnswer: 'Santa hats. Choose one after answering correctly.',
+    pickTurn: 'Santa hats. Choose one on your team’s turn.',
+    revealed: (number, cane) => `Hat ${number} revealed${cane ? ', candy cane found' : ', empty'}`,
+    chooseHat: (number) => `Choose Santa hat ${number}`,
+    correctPick: 'Correct! Choose one of the Santa hats.',
+    nextTurn: (team) => `${team}, answer the question to earn a hat pick.`,
+    chooseTurn: (team) => `${team}, choose a covered Santa hat.`,
+    correct: 'Correct!',
+    wrong: (answer) => `The answer was “${answer}”. Next team is up.`,
+    foundCane: (team) => `${team} found a candy cane!`,
+    noCane: 'No candy cane under this hat.',
+    foundSeventh: (team) => `${team} found the seventh candy cane!`,
+    passing: 'Passing the turn…',
+    questionTab: 'QUESTIONS',
+    rulesTab: 'RULES',
+    questionPanel: 'Question panel',
+    rulesPanel: 'Game rules',
+    close: 'Close panel',
+    yourTurn: (team) => `${team} · YOUR TURN`,
+    answerForPick: 'Answer to earn a hat pick',
+    answerHint: 'One question, then one hat.',
+    pickHint: 'Correct! Tap any covered hat.',
+    passingHint: 'Passing the turn…',
+    howToPlay: 'HOW TO PLAY',
+    goal: 'Find all seven candy canes',
+    eslRule: 'Answer a Christmas question to earn one hat pick.',
+    regularRule: 'Teams take turns picking one covered Santa hat.',
+    findRule: 'Find a candy cane to add it to your score. Empty hats leave the board.',
+    winRule: 'The first team to find 7 candy canes wins.',
+    keepPlaying: 'Empty hats are removed from play. Keep taking turns until all seven are found.',
+    allFound: 'All seven found!',
+    winnerTitle: (team) => `${team} wins the treasure hunt!`,
+    winnerCopy: (count) => `Your team found all ${count} hidden candy canes.`,
+    playAgain: 'Play again',
+    teamName: (number) => `Team ${number} name`,
+  },
+  th: {
+    language: 'ภาษา',
+    title: 'ขุมทรัพย์ที่ซ่อนอยู่ของซานต้า',
+    welcomeEyebrow: 'เกมตามล่าขุมทรัพย์แสนสนุกเป็นทีม',
+    welcomeCopy: 'เลือกโหมด แล้วช่วยทีมค้นหาลูกอมไม้เท้าทั้ง 7 ชิ้นที่ซ่อนอยู่ใต้หมวกซานต้า',
+    chooseMode: 'เลือกโหมดเกม',
+    eslMode: 'โหมดภาษาอังกฤษ',
+    eslDescription: 'ตอบคำถามคริสต์มาสก่อนเลือกหมวกแต่ละครั้ง',
+    regularMode: 'โหมดปกติ',
+    regularDescription: 'ผลัดกันเลือกหมวกโดยไม่มีคำถาม',
+    team: (number) => `ทีม ${number}`,
+    start: 'เริ่มตามล่า',
+    newGame: 'เกมใหม่',
+    scores: 'คะแนนทีม',
+    canes: 'ชิ้น',
+    turn: (team) => `ตาของ${team}`,
+    wins: (team) => `${team} ชนะ!`,
+    foundCanes: (found, total) => `พบลูกอมไม้เท้า ${found} / ${total} ชิ้น`,
+    hatsChecked: (checked, total) => `ตรวจดูหมวกแล้ว ${checked} จาก ${total} ใบ`,
+    pickAfterAnswer: 'หมวกซานต้า เลือกหนึ่งใบหลังตอบถูก',
+    pickTurn: 'หมวกซานต้า เลือกหนึ่งใบเมื่อถึงตาของทีมคุณ',
+    revealed: (number, cane) => `เปิดหมวกใบที่ ${number}${cane ? ' พบลูกอมไม้เท้า' : ' ไม่มีลูกอมไม้เท้า'}`,
+    chooseHat: (number) => `เลือกหมวกซานต้าใบที่ ${number}`,
+    correctPick: 'ตอบถูก! เลือกหมวกซานต้าหนึ่งใบ',
+    nextTurn: (team) => `${team} ตอบคำถามเพื่อรับสิทธิ์เลือกหมวก`,
+    chooseTurn: (team) => `${team} เลือกหมวกซานต้าที่ยังไม่เปิด`,
+    correct: 'ถูกต้อง!',
+    wrong: (answer) => `คำตอบคือ “${answer}” ถึงตาของทีมถัดไป`,
+    foundCane: (team) => `${team} พบลูกอมไม้เท้า!`,
+    noCane: 'ไม่มีลูกอมไม้เท้าใต้หมวกใบนี้',
+    foundSeventh: (team) => `${team} พบลูกอมไม้เท้าชิ้นที่เจ็ด!`,
+    passing: 'กำลังเปลี่ยนตา…',
+    questionTab: 'คำถาม',
+    rulesTab: 'กติกา',
+    questionPanel: 'แผงคำถาม',
+    rulesPanel: 'กติกาเกม',
+    close: 'ปิดแผง',
+    yourTurn: (team) => `${team} · ตาของคุณ`,
+    answerForPick: 'ตอบคำถามเพื่อเลือกหมวก',
+    answerHint: 'หนึ่งคำถาม แล้วเลือกหนึ่งหมวก',
+    pickHint: 'ตอบถูกแล้ว! แตะหมวกใบใดก็ได้ที่ยังไม่เปิด',
+    passingHint: 'กำลังเปลี่ยนตา…',
+    howToPlay: 'วิธีเล่น',
+    goal: 'ตามหาลูกอมไม้เท้าทั้ง 7 ชิ้น',
+    eslRule: 'ตอบคำถามคริสต์มาสเพื่อรับสิทธิ์เลือกหมวกหนึ่งใบ',
+    regularRule: 'ทีมผลัดกันเลือกหมวกซานต้าที่ยังไม่เปิดทีมละหนึ่งใบ',
+    findRule: 'พบลูกอมไม้เท้าเพื่อเพิ่มคะแนน หมวกที่ว่างจะถูกนำออกจากกระดาน',
+    winRule: 'ทีมแรกที่พบลูกอมไม้เท้าครบ 7 ชิ้นเป็นผู้ชนะ',
+    keepPlaying: 'หมวกที่ว่างจะถูกนำออกจากเกม ผลัดกันเล่นต่อจนกว่าจะพบครบทั้ง 7 ชิ้น',
+    allFound: 'พบครบทั้งเจ็ดชิ้นแล้ว!',
+    winnerTitle: (team) => `${team} ชนะการตามล่าขุมทรัพย์!`,
+    winnerCopy: (count) => 'ทีมของคุณพบลูกอมไม้เท้าที่ซ่อนอยู่ครบทั้ง ' + count + ' ชิ้น',
+    playAgain: 'เล่นอีกครั้ง',
+    teamName: (number) => `ชื่อทีม ${number}`,
+  },
+  zh: {
+    language: '语言',
+    title: '圣诞老人的隐藏宝藏',
+    welcomeEyebrow: '欢乐的团队寻宝游戏',
+    welcomeCopy: '选择游戏模式，帮助团队找到藏在圣诞帽下的七根拐杖糖。',
+    chooseMode: '选择游戏模式',
+    eslMode: '英语学习模式',
+    eslDescription: '每次选择帽子前先回答一道圣诞问题。',
+    regularMode: '普通模式',
+    regularDescription: '轮流选择帽子，无需回答问题。',
+    team: (number) => `第 ${number} 队`,
+    start: '开始寻宝',
+    newGame: '新游戏',
+    scores: '队伍得分',
+    canes: '根',
+    turn: (team) => `${team}回合`,
+    wins: (team) => `${team}获胜！`,
+    foundCanes: (found, total) => `已找到 ${found} / ${total} 根拐杖糖`,
+    hatsChecked: (checked, total) => `已检查 ${checked} / ${total} 顶帽子`,
+    pickAfterAnswer: '圣诞帽。答对后选择一顶。',
+    pickTurn: '圣诞帽。轮到你们队时选择一顶。',
+    revealed: (number, cane) => `已揭开第 ${number} 顶帽子${cane ? '，找到拐杖糖' : '，里面是空的'}`,
+    chooseHat: (number) => `选择第 ${number} 顶圣诞帽`,
+    correctPick: '答对了！选择一顶圣诞帽。',
+    nextTurn: (team) => `${team}，回答问题即可选择一顶帽子。`,
+    chooseTurn: (team) => `${team}，选择一顶未揭开的圣诞帽。`,
+    correct: '答对了！',
+    wrong: (answer) => `正确答案是“${answer}”。轮到下一队。`,
+    foundCane: (team) => `${team}找到了一根拐杖糖！`,
+    noCane: '这顶帽子下面没有拐杖糖。',
+    foundSeventh: (team) => `${team}找到了第七根拐杖糖！`,
+    passing: '正在轮换回合…',
+    questionTab: '问题',
+    rulesTab: '规则',
+    questionPanel: '问题面板',
+    rulesPanel: '游戏规则',
+    close: '关闭面板',
+    yourTurn: (team) => `${team} · 你的回合`,
+    answerForPick: '回答问题以选择帽子',
+    answerHint: '回答一个问题，然后选一顶帽子。',
+    pickHint: '答对了！点击任意一顶未揭开的帽子。',
+    passingHint: '正在轮换回合…',
+    howToPlay: '玩法说明',
+    goal: '找到全部七根拐杖糖',
+    eslRule: '回答一道圣诞问题即可获得一次选帽机会。',
+    regularRule: '各队轮流选择一顶未揭开的圣诞帽。',
+    findRule: '找到拐杖糖即可加分。空帽子会从棋盘上移除。',
+    winRule: '最先找到七根拐杖糖的队伍获胜。',
+    keepPlaying: '空帽子会退出游戏。继续轮流选择，直到找齐七根拐杖糖。',
+    allFound: '七根都找到了！',
+    winnerTitle: (team) => `${team}赢得了寻宝游戏！`,
+    winnerCopy: (count) => `你的队伍找到了全部 ${count} 根隐藏的拐杖糖。`,
+    playAgain: '再玩一次',
+    teamName: (number) => `第 ${number} 队名称`,
+  },
+};
+
+function LanguagePicker({ language, onChange, copy }) {
+  return (
+    <label className="sht-language-picker">
+      <span aria-hidden="true">🌐</span>
+      <span>{copy.language}</span>
+      <select aria-label={copy.language} value={language} onChange={(event) => onChange(event.target.value)}>
+        <option value="en">English</option>
+        <option value="th">ภาษาไทย</option>
+        <option value="zh">简体中文</option>
+      </select>
+    </label>
+  );
+}
+
 function shuffle(items) {
   const result = [...items];
   for (let index = result.length - 1; index > 0; index -= 1) {
@@ -48,11 +293,22 @@ function shuffle(items) {
 }
 
 function createQuestionDeck() {
-  return shuffle(QUESTIONS).map((question) => {
-    const answers = shuffle(question.answers.map((answer, index) => ({ answer, correct: index === question.correct })));
+  return shuffle(QUESTIONS.map((question, index) => ({
+    ...question,
+    translations: {
+      th: QUESTION_TRANSLATIONS.th[index],
+      zh: QUESTION_TRANSLATIONS.zh[index],
+    },
+  }))).map((question) => {
+    const answers = shuffle(question.answers.map((answer, index) => ({
+      answer,
+      th: question.translations.th.answers[index],
+      zh: question.translations.zh.answers[index],
+      correct: index === question.correct,
+    })));
     return {
       ...question,
-      answers: answers.map(({ answer }) => answer),
+      answers: answers.map(({ answer, th, zh }) => ({ en: answer, th, zh })),
       correct: answers.findIndex(({ correct }) => correct),
     };
   });
@@ -91,6 +347,7 @@ function CandyCaneIcon({ className = '', hatId = 0 }) {
 
 export default function SantasHiddenTreasure({ onComplete }) {
   const [screen, setScreen] = useState('welcome');
+  const [language, setLanguage] = useState('en');
   const [playMode, setPlayMode] = useState('esl');
   const [teamNames, setTeamNames] = useState(TEAM_DEFAULTS);
   const [teams, setTeams] = useState(TEAM_DEFAULTS.map((name) => ({ name, score: 0 })));
@@ -109,8 +366,19 @@ export default function SantasHiddenTreasure({ onComplete }) {
   const completionSentRef = useRef(false);
 
   const currentQuestion = questionDeck[questionIndex];
+  const copy = COPY[language];
   const foundCanes = teams.reduce((total, team) => total + team.score, 0);
   const revealedCount = board.filter((hat) => hat.revealed).length;
+
+  function getTeamName(team, index) {
+    if (!team) return '';
+    const defaultNames = Object.values(COPY).map((locale) => locale.team(index + 1));
+    return defaultNames.includes(team.name) ? copy.team(index + 1) : team.name;
+  }
+
+  function getAnswerText(answer) {
+    return answer?.[language] ?? answer?.en ?? '';
+  }
 
   useEffect(() => () => window.clearTimeout(timerRef.current), []);
 
@@ -123,7 +391,11 @@ export default function SantasHiddenTreasure({ onComplete }) {
 
   function startGame() {
     window.clearTimeout(timerRef.current);
-    const names = teamNames.map((name, index) => name.trim() || `Team ${index + 1}`);
+    const names = teamNames.map((name, index) => {
+      const trimmed = name.trim();
+      const knownDefault = Object.values(COPY).some((locale) => locale.team(index + 1) === trimmed);
+      return !trimmed || knownDefault ? copy.team(index + 1) : trimmed;
+    });
     const deck = createQuestionDeck();
     setTeamNames(names);
     setTeams(names.map((name) => ({ name, score: 0 })));
@@ -132,7 +404,7 @@ export default function SantasHiddenTreasure({ onComplete }) {
     setQuestionDeck(deck);
     setQuestionIndex(0);
     setPhase(playMode === 'esl' ? 'question' : 'pick');
-    setFeedback(playMode === 'esl' ? 'Answer correctly to choose a Santa hat.' : 'Choose any covered Santa hat.');
+    setFeedback(playMode === 'esl' ? copy.answerHint : copy.pickTurn(copy.team(1)));
     setSelectedAnswer(null);
     setWinner(null);
     setCorrectAnswers(0);
@@ -154,9 +426,8 @@ export default function SantasHiddenTreasure({ onComplete }) {
     }
     setSelectedAnswer(null);
     setPhase(playMode === 'esl' ? 'question' : 'pick');
-    setFeedback(playMode === 'esl'
-      ? `${teams[nextTeam].name}, answer the question to earn a hat pick.`
-      : `${teams[nextTeam].name}, choose a covered Santa hat.`);
+    const nextTeamName = getTeamName(teams[nextTeam], nextTeam);
+    setFeedback(playMode === 'esl' ? copy.nextTurn(nextTeamName) : copy.chooseTurn(nextTeamName));
     setActivePanel(playMode === 'esl' ? 'questions' : null);
   }
 
@@ -168,13 +439,13 @@ export default function SantasHiddenTreasure({ onComplete }) {
     if (isCorrect) {
       setCorrectAnswers((count) => count + 1);
       setPhase('pick');
-      setFeedback('Correct! Choose one of the Santa hats.');
+      setFeedback(copy.correctPick);
       setActivePanel(null);
       return;
     }
 
     setPhase('waiting');
-    setFeedback(`The answer was “${currentQuestion.answers[currentQuestion.correct]}”. Next team is up.`);
+    setFeedback(copy.wrong(getAnswerText(currentQuestion.answers[currentQuestion.correct])));
     timerRef.current = window.setTimeout(advanceTurn, 1500);
   }
 
@@ -191,12 +462,12 @@ export default function SantasHiddenTreasure({ onComplete }) {
     if (hasCane && nextScore === CANE_COUNT) {
       setWinner(activeTeam);
       setPhase('won');
-      setFeedback(`${teams[activeTeam].name} found the seventh candy cane!`);
+      setFeedback(copy.foundSeventh(getTeamName(teams[activeTeam], activeTeam)));
       return;
     }
 
     setPhase('waiting');
-    setFeedback(hasCane ? `${teams[activeTeam].name} found a candy cane!` : 'No candy cane under this hat.');
+    setFeedback(hasCane ? copy.foundCane(getTeamName(teams[activeTeam], activeTeam)) : copy.noCane);
     timerRef.current = window.setTimeout(advanceTurn, 1450);
   }
 
@@ -222,50 +493,53 @@ export default function SantasHiddenTreasure({ onComplete }) {
 
       {screen === 'welcome' ? (
         <section className="sht-welcome sht-glass-panel" aria-labelledby="sht-title">
-          <div className="sht-eyebrow">A festive team treasure hunt</div>
-          <h1 id="sht-title">Santa’s Hidden Treasure</h1>
+          <LanguagePicker language={language} onChange={setLanguage} copy={copy} />
+          <div className="sht-eyebrow">{copy.welcomeEyebrow}</div>
+          <h1 id="sht-title">{copy.title}</h1>
           <p className="sht-welcome-copy">
-            Choose a mode, then help your team find all seven candy canes hiding under Santa hats.
+            {copy.welcomeCopy}
           </p>
           <div className="sht-welcome-hats" aria-hidden="true">
             <img src="/assets/games/santa-hidden-treasure/santa-hat-1.webp" alt="" />
             <img src="/assets/games/santa-hidden-treasure/candy-cane-1.webp" alt="" />
             <img src="/assets/games/santa-hidden-treasure/santa-hat-3.webp" alt="" />
           </div>
-          <div className="sht-mode-picker" role="group" aria-label="Choose game mode">
+          <div className="sht-mode-picker" role="group" aria-label={copy.chooseMode}>
             <button type="button" className={`sht-mode-card${playMode === 'esl' ? ' is-selected' : ''}`} aria-pressed={playMode === 'esl'} onClick={() => setPlayMode('esl')}>
-              <strong>ESL mode</strong><span>Answer a Christmas question before each hat pick.</span>
+              <strong>{copy.eslMode}</strong><span>{copy.eslDescription}</span>
             </button>
             <button type="button" className={`sht-mode-card${playMode === 'regular' ? ' is-selected' : ''}`} aria-pressed={playMode === 'regular'} onClick={() => setPlayMode('regular')}>
-              <strong>Regular mode</strong><span>Take turns picking hats without questions.</span>
+              <strong>{copy.regularMode}</strong><span>{copy.regularDescription}</span>
             </button>
           </div>
           <div className="sht-team-setup">
             {teamNames.map((name, index) => (
               <label className="sht-name-field" key={index} style={{ '--team-color': TEAM_COLORS[index] }}>
-                <span>Team {index + 1}</span>
+                <span>{copy.team(index + 1)}</span>
                 <input
-                  value={name}
+                  value={Object.values(COPY).some((locale) => locale.team(index + 1) === name) ? copy.team(index + 1) : name}
                   maxLength={18}
-                  aria-label={`Team ${index + 1} name`}
+                  aria-label={copy.teamName(index + 1)}
                   onChange={(event) => editName(index, event.target.value)}
                 />
               </label>
             ))}
           </div>
-          <button className="sht-start-button" type="button" onClick={startGame}>Start the hunt <span aria-hidden="true">→</span></button>
+          <button className="sht-start-button" type="button" onClick={startGame}>{copy.start} <span aria-hidden="true">→</span></button>
         </section>
       ) : (
         <div className="sht-game-layout">
           <header className="sht-header">
-            <div>
-              <div className="sht-eyebrow">{playMode === 'esl' ? 'ESL mode · answer · discover' : 'Regular mode · pick · discover'}</div>
-              <h1>Santa’s Hidden Treasure</h1>
+            <div className="sht-header-title">
+              <h1>{copy.title}</h1>
             </div>
-            <button className="sht-reset-button" type="button" onClick={returnToWelcome}>New game</button>
+            <div className="sht-header-actions">
+              <LanguagePicker language={language} onChange={setLanguage} copy={copy} />
+              <button className="sht-reset-button" type="button" onClick={returnToWelcome}>{copy.newGame}</button>
+            </div>
           </header>
 
-          <section className="sht-scoreboard" aria-label="Team scores">
+          <section className="sht-scoreboard" aria-label={copy.scores}>
             {teams.map((team, index) => (
               <article
                 className={`sht-team-card${activeTeam === index && winner === null ? ' is-active' : ''}`}
@@ -273,28 +547,28 @@ export default function SantasHiddenTreasure({ onComplete }) {
                 style={{ '--team-color': TEAM_COLORS[index] }}
                 aria-current={activeTeam === index && winner === null ? 'step' : undefined}
               >
-                <div className="sht-team-title">TEAM {index + 1}</div>
-                <div className="sht-team-name">{team.name}</div>
+                <div className="sht-team-title">{copy.team(index + 1)}</div>
+                <div className="sht-team-name">{getTeamName(team, index)}</div>
                 <div className="sht-team-score"><CandyCaneIcon className="sht-score-cane" /> {team.score}</div>
-                <div className="sht-team-goal">of {CANE_COUNT} canes</div>
+                <div className="sht-team-goal">{copy.canes}</div>
               </article>
             ))}
           </section>
 
           <section className="sht-hunt-status" aria-live="polite">
             <div className="sht-current-turn">
-              {winner === null ? <><span className="sht-turn-dot" style={{ '--team-color': TEAM_COLORS[activeTeam] }} />{teams[activeTeam]?.name}’s turn</> : `${teams[winner]?.name} wins!`}
+              {winner === null ? <><span className="sht-turn-dot" style={{ '--team-color': TEAM_COLORS[activeTeam] }} />{copy.turn(getTeamName(teams[activeTeam], activeTeam))}</> : copy.wins(getTeamName(teams[winner], winner))}
             </div>
             <div className="sht-cane-progress">
-              <span>{foundCanes} / {CANE_COUNT} candy canes found</span>
+              <span>{copy.foundCanes(foundCanes, CANE_COUNT)}</span>
               <div className="sht-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax={CANE_COUNT} aria-valuenow={foundCanes}>
                 <span style={{ width: `${(foundCanes / CANE_COUNT) * 100}%` }} />
               </div>
-              <small>{revealedCount} of {HAT_COUNT} hats checked</small>
+              <small>{copy.hatsChecked(revealedCount, HAT_COUNT)}</small>
             </div>
           </section>
 
-          <section className="sht-hat-field" aria-label={playMode === 'esl' ? 'Santa hats. Choose one after answering correctly.' : 'Santa hats. Choose one on your team’s turn.'}>
+          <section className="sht-hat-field" aria-label={playMode === 'esl' ? copy.pickAfterAnswer : copy.pickTurn(copy.team(1))}>
             {board.map((hat, index) => (
               <button
                 className={`sht-hat-button${hat.revealed ? ' is-revealed' : ''}${phase === 'pick' && !hat.revealed ? ' can-pick' : ''}`}
@@ -303,28 +577,29 @@ export default function SantasHiddenTreasure({ onComplete }) {
                 style={{ '--hat-index': index, '--hat-tilt': `${((index % 5) - 2) * 2}deg` }}
                 onClick={() => revealHat(hat)}
                 disabled={hat.revealed || phase !== 'pick' || winner !== null}
-                aria-label={hat.revealed ? `Hat ${index + 1} revealed${hat.hasCane ? ', candy cane found' : ', empty'}` : `Choose Santa hat ${index + 1}`}
+                aria-label={hat.revealed ? copy.revealed(index + 1, hat.hasCane) : copy.chooseHat(index + 1)}
               >
                 <SantaHat revealed={hat.revealed} hasCane={hat.hasCane} hatId={hat.id} />
+                <span className="sht-hat-number" aria-hidden="true">{index + 1}</span>
               </button>
             ))}
           </section>
 
           <p className="sht-feedback" aria-live="polite">{feedback}</p>
 
-          <div className="sht-tab-buttons" aria-label="Game information">
-            {playMode === 'esl' && <button type="button" className={activePanel === 'questions' ? 'is-selected' : ''} onClick={() => setActivePanel(activePanel === 'questions' ? null : 'questions')}>QUESTIONS</button>}
-            <button type="button" className={activePanel === 'rules' ? 'is-selected' : ''} onClick={() => setActivePanel(activePanel === 'rules' ? null : 'rules')}>RULES</button>
+          <div className="sht-tab-buttons" aria-label={copy.howToPlay}>
+            {playMode === 'esl' && <button type="button" className={activePanel === 'questions' ? 'is-selected' : ''} onClick={() => setActivePanel(activePanel === 'questions' ? null : 'questions')}>{copy.questionTab}</button>}
+            <button type="button" className={activePanel === 'rules' ? 'is-selected' : ''} onClick={() => setActivePanel(activePanel === 'rules' ? null : 'rules')}>{copy.rulesTab}</button>
           </div>
 
           {activePanel && (
-            <aside className="sht-side-panel sht-glass-panel" aria-label={activePanel === 'questions' ? 'Question panel' : 'Game rules'}>
-              <button className="sht-panel-close" type="button" aria-label="Close panel" onClick={() => setActivePanel(null)}>×</button>
+            <aside className="sht-side-panel sht-glass-panel" aria-label={activePanel === 'questions' ? copy.questionPanel : copy.rulesPanel}>
+              <button className="sht-panel-close" type="button" aria-label={copy.close} onClick={() => setActivePanel(null)}>×</button>
               {activePanel === 'questions' ? (
                 <>
-                  <div className="sht-panel-kicker">{teams[activeTeam]?.name} · YOUR TURN</div>
-                  <h2>Answer to earn a hat pick</h2>
-                  {currentQuestion && <p className="sht-question-text">{currentQuestion.prompt}</p>}
+                  <div className="sht-panel-kicker">{copy.yourTurn(getTeamName(teams[activeTeam], activeTeam))}</div>
+                  <h2>{copy.answerForPick}</h2>
+                  {currentQuestion && <p className="sht-question-text">{currentQuestion.translations[language]?.prompt ?? currentQuestion.prompt}</p>}
                   <div className="sht-answer-list">
                     {currentQuestion?.answers.map((answer, index) => (
                       <button
@@ -334,22 +609,22 @@ export default function SantasHiddenTreasure({ onComplete }) {
                         onClick={() => chooseAnswer(index)}
                         disabled={phase !== 'question'}
                       >
-                        <span>{String.fromCharCode(65 + index)}</span>{answer}
+                        <span>{String.fromCharCode(65 + index)}</span>{getAnswerText(answer)}
                       </button>
                     ))}
                   </div>
-                  <p className="sht-panel-hint">{phase === 'pick' ? 'Correct! Tap any covered hat.' : phase === 'waiting' ? 'Passing the turn…' : 'One question, then one hat.'}</p>
+                  <p className="sht-panel-hint">{phase === 'pick' ? copy.pickHint : phase === 'waiting' ? copy.passingHint : copy.answerHint}</p>
                 </>
               ) : (
                 <>
-                  <div className="sht-panel-kicker">HOW TO PLAY</div>
-                  <h2>Find all seven candy canes</h2>
+                  <div className="sht-panel-kicker">{copy.howToPlay}</div>
+                  <h2>{copy.goal}</h2>
                   <ol className="sht-rules-list">
-                    {playMode === 'esl' ? <li>Answer a Christmas question to earn one hat pick.</li> : <li>Teams take turns picking one covered Santa hat.</li>}
-                    <li>Find a candy cane to add it to your score. Empty hats leave the board.</li>
-                    <li>The first team to find 7 candy canes wins.</li>
+                    {playMode === 'esl' ? <li>{copy.eslRule}</li> : <li>{copy.regularRule}</li>}
+                    <li>{copy.findRule}</li>
+                    <li>{copy.winRule}</li>
                   </ol>
-                  <p className="sht-panel-hint">Empty hats are removed from play. Keep taking turns until all seven are found.</p>
+                  <p className="sht-panel-hint">{copy.keepPlaying}</p>
                 </>
               )}
             </aside>
@@ -363,10 +638,10 @@ export default function SantasHiddenTreasure({ onComplete }) {
                   <img src="/assets/games/santa-hidden-treasure/winter-sparkles.webp" alt="" />
                   <img src="/assets/games/santa-hidden-treasure/candy-cane-2.webp" alt="" />
                 </div>
-                <div className="sht-eyebrow">All seven found!</div>
-                <h2 id="sht-winner-title">{teams[winner]?.name} wins the treasure hunt!</h2>
-                <p>Your team found all {CANE_COUNT} hidden candy canes.</p>
-                <button className="sht-start-button" type="button" onClick={startGame}>Play again <span aria-hidden="true">↻</span></button>
+                <div className="sht-eyebrow">{copy.allFound}</div>
+                <h2 id="sht-winner-title">{copy.winnerTitle(getTeamName(teams[winner], winner))}</h2>
+                <p>{copy.winnerCopy(CANE_COUNT)}</p>
+                <button className="sht-start-button" type="button" onClick={startGame}>{copy.playAgain} <span aria-hidden="true">↻</span></button>
               </section>
             </div>
           )}
