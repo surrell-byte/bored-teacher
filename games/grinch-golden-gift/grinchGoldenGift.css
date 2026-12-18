@@ -1,12 +1,6 @@
-.ggg-root { position: relative; isolation: isolate; display: flex; flex-direction: column; width: 100%; min-height: 100%; overflow: auto; padding: clamp(16px, 2.4vw, 32px); color: #fff9ec; font-family: var(--font-body, system-ui, sans-serif); background: #10232b url('/assets/games/grinch-golden-gift/grinch-fireplace-room.webp') center / cover no-repeat; }
+.ggg-root { position: relative; isolation: isolate; display: flex; flex-direction: column; width: 100%; height: 100%; min-height: 100%; overflow: auto; padding: clamp(16px, 2.4vw, 32px); color: #fff9ec; font-family: var(--font-body, system-ui, sans-serif); background: #10232b url('/assets/games/grinch-golden-gift/grinch-fireplace-room.webp?v=2') center / cover no-repeat; }
 .ggg-root *, .ggg-root *::before, .ggg-root *::after { box-sizing: border-box; }
 .ggg-root button, .ggg-root input { font: inherit; }
-.ggg-snow { position: absolute; z-index: -1; inset: 0; display: flex; align-items: flex-start; justify-content: space-around; overflow: hidden; opacity: .72; pointer-events: none; }
-.ggg-snow img { width: clamp(55px, 8vw, 118px); height: clamp(70px, 11vw, 150px); object-fit: contain; }
-.ggg-snow img:nth-child(2) { align-self: flex-end; margin-bottom: 3%; width: clamp(100px, 16vw, 220px); }
-.ggg-snow img:nth-child(4) { width: clamp(45px, 7vw, 95px); }
-.ggg-header { text-align: center; }
-.ggg-subtitle { margin: 0 0 14px; color: #fff4dc; font-size: clamp(.78rem, 1.3vw, .98rem); font-weight: 800; text-shadow: 0 2px 4px #1b100b; }
 .ggg-scoreboard { position: relative; z-index: 2; display: grid; grid-template-columns: 1fr 1fr; gap: clamp(10px, 2vw, 24px); width: min(950px, 100%); margin: 0 auto 13px; }
 .ggg-player-card { position: relative; display: flex; min-width: 0; align-items: center; gap: 12px; padding: 9px 15px; border: 3px solid #fff8e8; border-radius: 17px; box-shadow: 0 5px 0 #29170f, 0 9px 17px #140c0880; transition: transform .2s, box-shadow .2s; }
 .ggg-player-card.mint { background: linear-gradient(110deg, #08794e, #18a76d); }
@@ -21,14 +15,12 @@
 .ggg-score img { width: 30px; height: 42px; object-fit: contain; }
 .ggg-score small { align-self: flex-end; padding-bottom: 4px; font-weight: 800; opacity: .82; }
 .ggg-turn-tag { position: absolute; right: 11px; bottom: -10px; padding: 3px 8px; border: 2px solid white; border-radius: 20px; color: #3b2612; background: #ffd46f; font-size: .53rem; font-weight: 950; letter-spacing: .08em; }
-.ggg-scene { position: relative; isolation: isolate; flex: 1; min-height: 520px; overflow: hidden; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+.ggg-scene { --ggg-stocking-size: clamp(72px, 6.2vw, 88px); --ggg-grid-gap: 8px; --ggg-grid-columns: 5; position: relative; isolation: isolate; display: grid; grid-template-columns: repeat(var(--ggg-grid-columns), var(--ggg-stocking-size)); gap: var(--ggg-grid-gap); justify-content: center; align-content: start; flex: 1; min-height: 520px; overflow: visible; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
 .ggg-cave-glow { display: none; }
 .ggg-fireplace { position: absolute; top: 12%; left: 50%; display: flex; width: clamp(125px, 19vw, 230px); height: 29%; flex-direction: column; align-items: flex-end; justify-content: flex-end; transform: translateX(-50%); pointer-events: none; }
 .ggg-fireplace small { display: none; }
-.ggg-board-meta { position: absolute; z-index: 1; top: 21%; left: 50%; display: flex; width: min(900px, 92%); align-items: center; justify-content: space-between; transform: translateX(-50%); color: #fff0ce; font-size: clamp(.55rem, 1vw, .74rem); font-weight: 950; letter-spacing: .12em; text-shadow: 0 2px 3px #24150e; }
-.ggg-board-meta img { width: clamp(24px, 4vw, 48px); height: 30px; object-fit: contain; }
-.ggg-stockings { position: absolute; z-index: 2; inset: 28% 4% 1%; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(5, minmax(0, 1fr)); align-items: center; justify-items: center; gap: 3px; }
-.ggg-stocking { display: flex; width: min(100%, 70px); min-width: 34px; height: auto; aspect-ratio: 1; align-self: center; flex-direction: column; align-items: center; justify-content: center; gap: 0; padding: 6px; border: 2px solid #fff7e7; border-radius: 17px; color: #fff8e7; background: linear-gradient(145deg, #d64442 0 44%, #ad2736 45% 100%); box-shadow: inset -5px -5px 0 #701c2c66, 0 4px 0 #381a16, 0 5px 8px #130c0b66; cursor: pointer; transition: transform .16s, filter .16s, box-shadow .16s; }
+.ggg-stockings { position: relative; z-index: 2; display: grid; grid-column: 1 / -1; grid-template-columns: repeat(var(--ggg-grid-columns), var(--ggg-stocking-size)); grid-auto-rows: var(--ggg-stocking-size); gap: var(--ggg-grid-gap); justify-self: center; width: max-content; }
+.ggg-stocking { display: flex; width: 100%; height: 100%; aspect-ratio: 1; flex-direction: column; align-items: center; justify-content: center; gap: 0; padding: 6px; border: 2px solid #fff7e7; border-radius: 20px; color: #fff8e7; background: linear-gradient(145deg, #d64442 0 44%, #ad2736 45% 100%); box-shadow: inset -5px -5px 0 #701c2c66, 0 4px 0 #381a16, 0 5px 8px #130c0b66; cursor: pointer; transition: transform .16s, filter .16s, box-shadow .16s; }
 .ggg-stocking:nth-child(even) { background: linear-gradient(145deg, #179567 0 44%, #08744f 45% 100%); }
 .ggg-stocking:nth-child(3n) { background: linear-gradient(145deg, #d59a2d 0 44%, #a66b18 45% 100%); }
 .ggg-stocking:not(:disabled):hover { z-index: 3; transform: translateY(-6px) scale(1.07); filter: brightness(1.14); box-shadow: inset -5px -5px 0 #701c2c66, 0 6px 0 #381a16, 0 0 13px #ffe38c; }
@@ -45,17 +37,28 @@
 .ggg-stocking.revealed.empty { color: #c3bcb0; }
 .ggg-stocking.revealed.grinch { border-color: #ffb163; background: #7e3426; }
 .ggg-scene-floor { display: none; }
-.ggg-footer { display: grid; width: min(950px, 100%); grid-template-columns: 1fr auto; gap: 8px 16px; align-items: center; margin: 13px auto 0; }
-.ggg-feedback { min-height: 42px; display: flex; align-items: center; gap: 9px; padding: 8px 13px; border: 2px solid #ffffffdb; border-radius: 12px; color: #fff7e5; background: #153440d9; font-size: clamp(.76rem, 1.2vw, .93rem); font-weight: 750; }
-.ggg-feedback > img { width: 28px; height: 28px; flex: 0 0 28px; object-fit: contain; }
-.ggg-rules { display: flex; flex-wrap: wrap; grid-column: 1; gap: 5px 13px; color: #f8dfba; font-size: clamp(.62rem, 1vw, .75rem); font-weight: 750; }
-.ggg-rules span { display: flex; align-items: center; gap: 5px; }
-.ggg-rules img { width: 20px; height: 24px; object-fit: contain; }
-.ggg-reset { grid-column: 2; grid-row: 1 / 3; padding: 11px 17px; border: 3px solid white; border-radius: 10px; color: white; background: #075f40; box-shadow: 0 4px 0 #16331f; font-weight: 900; cursor: pointer; }
+.ggg-footer { display: grid; grid-column: 1 / -1; grid-template-columns: 1fr; gap: 8px; width: 100%; margin-top: 12px; }
+.ggg-feedback { display: flex; grid-column: 1 / -1; width: 100%; min-height: 42px; align-items: center; justify-self: center; padding: 8px 13px; border: 2px solid #ffffffdb; border-radius: 12px; color: #fff7e5; background: #153440d9; font-size: clamp(.76rem, 1.2vw, .93rem); font-weight: 750; transition: opacity .2s ease, visibility .2s; }
+.ggg-feedback:empty { visibility: hidden; opacity: 0; }
+.ggg-footer-actions { display: flex; width: 100%; justify-content: center; gap: 8px; }
+.ggg-help, .ggg-reset { padding: 11px 17px; border: 3px solid white; border-radius: 10px; color: white; box-shadow: 0 4px 0 #16331f; font-weight: 900; cursor: pointer; }
+.ggg-help { background: #33434a; }
+.ggg-reset { background: #075f40; }
+.ggg-help:hover { background: #465a63; transform: translateY(-1px); }
 .ggg-reset:hover { background: #08784c; transform: translateY(-1px); }
-.ggg-reset:focus-visible { outline: 3px solid #ffdc76; outline-offset: 3px; }
+.ggg-how-to-play-card { width: min(680px, 100%); }
+.ggg-how-to-play-card > p { margin: 0 0 16px; color: #435d4b; font-weight: 650; line-height: 1.5; }
+.ggg-how-to-play-rules { display: grid; gap: 10px; margin: 0 0 18px; text-align: left; }
+.ggg-how-to-play-rules span { display: flex; min-height: 52px; align-items: center; gap: 12px; padding: 8px 12px; border: 2px solid #d5e0d1; border-radius: 12px; color: #274938; background: #fff; font-weight: 800; }
+.ggg-how-to-play-rules img { width: 32px; height: 36px; flex: 0 0 32px; object-fit: contain; }
+.ggg-help:focus-visible, .ggg-reset:focus-visible { outline: 3px solid #ffdc76; outline-offset: 3px; }
 .ggg-modal-backdrop { position: absolute; z-index: 10; inset: 0; display: grid; place-items: center; padding: clamp(14px, 4vw, 36px); background: rgba(8, 15, 20, .76); }
 .ggg-modal-card { width: min(620px, 100%); max-height: 100%; overflow-y: auto; padding: clamp(22px, 4vw, 38px); border: 3px solid #fff4d8; border-radius: 24px; color: #24352e; background: linear-gradient(145deg, #fffaf0, #f8e9c7); box-shadow: 0 18px 50px #100906a8, inset 0 1px 0 #fff; text-align: center; }
+.ggg-victory-card { width: min(560px, 100%); border-color: #ffda7a; background: radial-gradient(circle at 50% 0, #fff3bc, transparent 58%), linear-gradient(145deg, #fffaf0, #f5e1ad); }
+.ggg-victory-kicker { color: #9c2735; font-size: .78rem; font-weight: 950; letter-spacing: .16em; }
+.ggg-victory-icon { display: grid; width: clamp(76px, 14vw, 104px); aspect-ratio: 1; place-items: center; margin: 12px auto; border: 3px solid #e7b54d; border-radius: 50%; background: #fff6d8; box-shadow: 0 6px 0 #d9ab4e, 0 10px 24px #6b48182b; font-size: clamp(2.6rem, 6vw, 3.8rem); }
+.ggg-victory-card h1 { margin: 12px 0; color: #71341f; font-size: clamp(2rem, 5vw, 3rem); }
+.ggg-victory-card p { margin: 0 0 22px; color: #435d4b; font-size: clamp(1rem, 2.4vw, 1.2rem); font-weight: 750; line-height: 1.5; }
 .ggg-modal-kicker { color: #9c2735; font-size: .72rem; font-weight: 950; letter-spacing: .15em; text-transform: uppercase; }
 .ggg-modal-card h1, .ggg-modal-card h2 { margin: 10px 0 20px; color: #183c2e; font-size: clamp(1.45rem, 3vw, 2rem); line-height: 1.2; }
 .ggg-mode-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
@@ -68,7 +71,7 @@
 .ggg-name-fields input { width: 100%; min-width: 0; padding: 12px; border: 2px solid #d3ddcf; border-radius: 11px; color: #193c2d; background: #fff; }
 .ggg-name-fields input:focus-visible { outline: 3px solid #e6b958; outline-offset: 2px; }
 .ggg-modal-actions { display: flex; justify-content: center; gap: 12px; margin-top: 20px; }
-.ggg-modal-actions button, .ggg-question-feedback button { min-height: 46px; padding: 10px 20px; border: 0; border-radius: 12px; font-weight: 900; cursor: pointer; }
+.ggg-modal-actions button, .ggg-question-feedback button, .ggg-modal-start { display: inline-flex; min-height: 46px; align-items: center; justify-content: center; padding: 10px 20px; border: 0; border-radius: 12px; font-weight: 900; cursor: pointer; }
 .ggg-modal-back { color: #355444; background: #e5eee3; }
 .ggg-modal-start { color: #fff; background: linear-gradient(110deg, #078452, #18a66c); box-shadow: 0 4px 0 #07573b; }
 .ggg-question-modal { width: min(680px, 100%); }
@@ -83,15 +86,19 @@
 .ggg-question-feedback button { margin-top: 10px; }
 .ggg-root button:focus-visible { outline: 3px solid #ffdc76; outline-offset: 3px; }
 @media (max-width: 700px) {
-  .ggg-root { min-height: 620px; padding: 12px; }
+  .ggg-root { padding: 12px; }
   .ggg-player-card { gap: 7px; padding: 7px 9px; border-width: 2px; }
   .ggg-score { gap: 2px; padding-left: 2px; }
   .ggg-score span { font-size: 1rem; }
-  .ggg-stockings { inset: 28% 2% 1%; gap: 3px; }
-  .ggg-stocking { width: min(100%, 70px); min-width: 0; }
-  .ggg-board-meta { top: 21%; }
-  .ggg-scene { min-height: 520px; }
-  .ggg-footer { grid-template-columns: 1fr auto; }
+  .ggg-scene { --ggg-stocking-size: min(80px, 20vw); --ggg-grid-gap: 6px; min-height: 520px; }
+}
+@media (max-width: 700px) and (orientation: portrait) {
+  .ggg-root { background-image: url('/assets/games/grinch-golden-gift/grinch-fireplace-room-portrait.webp?v=2'); }
+  .ggg-scoreboard { margin-top: auto; }
+  .ggg-scene { --ggg-grid-columns: 4; flex: 0 0 auto; min-height: 0; margin-bottom: auto; }
+}
+@media (max-width: 700px) and (orientation: landscape) {
+  .ggg-root { background-image: url('/assets/games/grinch-golden-gift/grinch-fireplace-room.webp?v=2'); }
 }
 @media (max-width: 430px) {
   .ggg-player-card { gap: 5px; padding: 7px; }
@@ -99,12 +106,42 @@
   .ggg-score strong { font-size: 1.75rem; }
   .ggg-score small { font-size: .6rem; }
   .ggg-turn-tag { right: 5px; bottom: -9px; font-size: .44rem; }
-  .ggg-rules { gap: 4px 8px; }
-  .ggg-reset { padding: 9px 11px; font-size: .8rem; }
+  .ggg-help, .ggg-reset { padding: 9px 11px; font-size: .8rem; }
 }
 @media (max-width: 480px) {
   .ggg-modal-backdrop { padding: 12px; }
   .ggg-mode-choices, .ggg-name-fields { grid-template-columns: 1fr; }
   .ggg-mode-choice { min-height: 96px; }
   .ggg-stocking { padding: 2px; }
+}
+@media (min-width: 701px) and (max-width: 1024px) {
+  .ggg-scene { --ggg-stocking-size: 88px; --ggg-grid-gap: 10px; }
+  .ggg-player-card { gap: 14px; padding: 12px 18px; }
+  .ggg-player-info label { font-size: .68rem; }
+  .ggg-player-info input { font-size: clamp(1rem, 2vw, 1.25rem); }
+  .ggg-score strong { font-size: clamp(2.4rem, 4.4vw, 3.5rem); }
+  .ggg-score img { width: 36px; height: 50px; }
+  .ggg-turn-tag { padding: 4px 10px; font-size: .6rem; }
+  .ggg-feedback { min-height: 52px; padding: 12px 16px; font-size: clamp(.98rem, 1.55vw, 1.1rem); }
+  .ggg-help, .ggg-reset { min-height: 54px; padding: 14px 22px; font-size: 1rem; }
+}
+@media (min-width: 1025px) {
+  .ggg-root { padding: 8px clamp(18px, 2.4vw, 32px) 4px; }
+  .ggg-scoreboard { width: min(1100px, 100%); margin-bottom: 4px; }
+  .ggg-player-card { min-height: 90px; gap: 18px; padding: 12px 20px; }
+  .ggg-player-info { gap: 5px; }
+  .ggg-player-info label { font-size: .7rem; }
+  .ggg-player-info input { font-size: clamp(1.2rem, 2vw, 1.45rem); }
+  .ggg-score strong { font-size: clamp(3rem, 5vw, 4rem); }
+  .ggg-score img { width: 38px; height: 54px; }
+  .ggg-turn-tag { padding: 5px 12px; font-size: .64rem; }
+  .ggg-scene { --ggg-stocking-size: clamp(116px, 8.5vw, 126px); --ggg-grid-gap: 6px; row-gap: 4px; }
+  .ggg-stocking { padding: 8px; border-width: 3px; border-radius: 22px; }
+  .ggg-stocking small { font-size: clamp(.56rem, .9vw, .72rem); }
+  .ggg-stocking.revealed { font-size: clamp(1.4rem, 3vw, 2.25rem); }
+  .ggg-stocking.revealed small { font-size: clamp(.5rem, .75vw, .65rem); }
+  .ggg-footer { gap: 8px; margin-top: 2px; }
+  .ggg-feedback { min-height: 48px; padding: 8px 16px; font-size: clamp(1rem, 1.35vw, 1.15rem); }
+  .ggg-footer-actions { gap: 12px; }
+  .ggg-help, .ggg-reset { min-height: 56px; padding: 12px 24px; font-size: 1.15rem; }
 }

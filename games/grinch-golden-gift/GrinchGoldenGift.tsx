@@ -1,14 +1,17 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import './grinchGoldenGift.css';
 
 type Prize = 'cane' | 'empty' | 'grinch';
 type Stocking = { id: number; prize: Prize; opened: boolean };
 type Player = { name: string; canes: number; color: string };
 type GameMode = 'regular' | 'esl';
-type SetupStep = 'mode' | 'players' | null;
+type SetupStep = 'mode' | 'how-to-play' | 'players' | null;
 type ESLQuestion = { question: string; options: string[]; answer: number };
+
+const TARGET_CANES = 4;
+const ESL_RESULT_PAUSE_MS = 2500;
 
 const ESL_QUESTIONS: ESLQuestion[] = [
   { question: 'What do people decorate at Christmas?', options: ['A Christmas tree', 'A beach ball', 'A bicycle'], answer: 0 },
@@ -44,20 +47,40 @@ export default function GrinchGoldenGift({ onComplete }: { onComplete?: (score: 
   ]);
   const [board, setBoard] = useState<Stocking[]>(makeBoard);
   const [turn, setTurn] = useState(0);
-  const [message, setMessage] = useState('Pick a stocking. There are 2 Grinch traps hiding!');
+  const [message, setMessage] = useState('');
   const [winner, setWinner] = useState<number | null>(null);
   const [picks, setPicks] = useState(0);
+  const [seenInstructions, setSeenInstructions] = useState<GameMode[]>([]);
+  const [howToPlayOpen, setHowToPlayOpen] = useState(false);
   const [questionIndex, setQuestionIndex] = useState(0);
   const [questionOpen, setQuestionOpen] = useState(false);
   const [questionUnlocked, setQuestionUnlocked] = useState(false);
+  const [nextQuestionPending, setNextQuestionPending] = useState(false);
   const [questionFeedback, setQuestionFeedback] = useState<'correct' | 'wrong' | null>(null);
 
-  const unopened = useMemo(() => board.filter((stocking) => !stocking.opened).length, [board]);
   const question = ESL_QUESTIONS[questionIndex % ESL_QUESTIONS.length];
+
+  useEffect(() => {
+    if (!nextQuestionPending) return;
+    const timer = window.setTimeout(() => {
+      setQuestionOpen(true);
+      setNextQuestionPending(false);
+    }, ESL_RESULT_PAUSE_MS);
+    return () => window.clearTimeout(timer);
+  }, [nextQuestionPending]);
 
   function chooseMode(mode: GameMode) {
     setGameMode(mode);
-    setSetupStep('players');
+    setSetupStep(seenInstructions.includes(mode) ? 'players' : 'how-to-play');
+  }
+
+  function continueFromHowToPlay() {
+    setSeenInstructions((current) => current.includes(gameMode) ? current : [...current, gameMode]);
+    if (setupStep === 'how-to-play') {
+      setSetupStep('players');
+    } else {
+      setHowToPlayOpen(false);
+    }
   }
 
   function startGame() {
@@ -74,10 +97,9 @@ export default function GrinchGoldenGift({ onComplete }: { onComplete?: (score: 
     setQuestionIndex(0);
     setQuestionUnlocked(gameMode === 'regular');
     setQuestionOpen(gameMode === 'esl');
+    setNextQuestionPending(false);
     setQuestionFeedback(null);
-    setMessage(gameMode === 'esl'
-      ? 'Answer a Christmas question to earn your stocking pick!'
-      : 'Pick a stocking. There are 2 Grinch traps hiding!');
+    setMessage('');
     setSetupStep(null);
   }
 
@@ -120,9 +142,9 @@ export default function GrinchGoldenGift({ onComplete }: { onComplete?: (score: 
     setPlayers(nextPlayers);
     setPicks((count) => count + 1);
 
-    if (current.canes >= 6) {
+    if (current.canes >= TARGET_CANES) {
       setWinner(turn);
-      setMessage(`${current.name} found all 6 candy canes and wins the Golden Gift!`);
+      setMessage(`${current.name} found all ${TARGET_CANES} candy canes and wins the Golden Gift!`);
       onComplete?.(current.canes, Math.round((nextPlayers.reduce((sum, player) => sum + player.canes, 0) / (picks + 1)) * 100));
       return;
     }
@@ -131,11 +153,11 @@ export default function GrinchGoldenGift({ onComplete }: { onComplete?: (score: 
       setQuestionIndex((index) => (index + 1) % ESL_QUESTIONS.length);
       setQuestionUnlocked(false);
       setQuestionFeedback(null);
-      setQuestionOpen(true);
+      setNextQuestionPending(true);
     }
 
     if (!nextBoard.some((stocking) => !stocking.opened)) {
-      // A fresh stocking round keeps play moving if both players are still below six.
+      // A fresh stocking round keeps play moving if both players are still below the target.
       setBoard(makeBoard());
       nextMessage += ' New stockings have been hung!';
     }
@@ -152,10 +174,9 @@ export default function GrinchGoldenGift({ onComplete }: { onComplete?: (score: 
     setQuestionIndex(0);
     setQuestionUnlocked(gameMode === 'regular');
     setQuestionOpen(gameMode === 'esl');
+    setNextQuestionPending(false);
     setQuestionFeedback(null);
-    setMessage(gameMode === 'esl'
-      ? 'Answer a Christmas question to earn your stocking pick!'
-      : 'Pick a stocking. There are 2 Grinch traps hiding!');
+    setMessage('');
   }
 
   function renamePlayer(index: number, name: string) {
@@ -164,23 +185,32 @@ export default function GrinchGoldenGift({ onComplete }: { onComplete?: (score: 
       : player));
   }
 
+  function renderHowToPlay() {
+    return (
+      <section className="ggg-modal-card ggg-how-to-play-card" role="dialog" aria-modal="true" aria-labelledby="ggg-how-to-play-title">
+        <div className="ggg-modal-kicker">{gameMode === 'esl' ? 'ESL MODE' : 'REGULAR MODE'}</div>
+        <h1 id="ggg-how-to-play-title">How to play</h1>
+        <p>Take turns choosing a stocking. Collect {TARGET_CANES} candy canes to win the Golden Gift.</p>
+        <div className="ggg-how-to-play-rules">
+          <span><img src="/assets/games/grinch-golden-gift/candy-cane.webp" alt="" />Candy cane: +1</span>
+          <span><img src="/assets/games/grinch-golden-gift/grinch-stock-smoke.webp" alt="" />Grinch trap: −2 (your score cannot go below 0)</span>
+          <span><img src="/assets/games/grinch-golden-gift/grinch-stock-top.webp" alt="" />Empty stocking: no change</span>
+        </div>
+        {gameMode === 'esl' && <p>In ESL mode, answer a Christmas question correctly before each stocking pick. If you miss, try another answer.</p>}
+        <button type="button" className="ggg-modal-start" onClick={continueFromHowToPlay}>
+          {setupStep === 'how-to-play' ? 'Continue to players' : 'Back to game'}
+        </button>
+      </section>
+    );
+  }
+
   return (
     <main className="ggg-root">
-      <div className="ggg-snow" aria-hidden="true">
-        <img src="/assets/games/grinch-golden-gift/snowy-pine-small.webp" alt="" />
-        <img src="/assets/games/grinch-golden-gift/snow-drift.webp" alt="" />
-        <img src="/assets/games/grinch-golden-gift/snowy-pine-medium.webp" alt="" />
-        <img src="/assets/games/grinch-golden-gift/gold-sparkles.webp" alt="" />
-      </div>
-      <header className="ggg-header">
-        <p className="ggg-subtitle">Find six candy canes before the Grinch catches you!</p>
-      </header>
-
       <section className="ggg-scoreboard" aria-label="Player scores">
         {players.map((player, index) => (
           <div className={`ggg-player-card ${player.color} ${turn === index && winner === null ? 'active' : ''}`} key={player.color}>
             <div className="ggg-player-info"><label htmlFor={`ggg-name-${index}`}>PLAYER {index + 1}</label><input id={`ggg-name-${index}`} value={player.name} onChange={(event) => renamePlayer(index, event.target.value)} disabled={winner !== null} maxLength={16} /></div>
-            <div className="ggg-score"><strong>{player.canes}</strong><img src="/assets/games/grinch-golden-gift/candy-cane.webp" alt="" /><small>/ 6</small></div>
+            <div className="ggg-score"><strong>{player.canes}</strong><img src="/assets/games/grinch-golden-gift/candy-cane.webp" alt="" /><small>/ {TARGET_CANES}</small></div>
             {turn === index && winner === null && <span className="ggg-turn-tag">YOUR TURN</span>}
           </div>
         ))}
@@ -189,7 +219,7 @@ export default function GrinchGoldenGift({ onComplete }: { onComplete?: (score: 
       <section className="ggg-scene" aria-label="Stocking game board">
         <div className="ggg-cave-glow" aria-hidden="true" />
         <div className="ggg-fireplace" aria-hidden="true"><small>GRINCH’S LAIR</small></div>
-        <div className="ggg-board-meta"><img src="/assets/games/grinch-golden-gift/snowy-holly.webp" alt="" /><span>STOCKING WALL · {gameMode === 'esl' ? 'ESL MODE' : 'REGULAR MODE'}</span><span>{unopened} stockings left</span></div>
+        <div className="ggg-feedback" role="status">{message}</div>
         <div className="ggg-stockings">
           {board.map((stocking, index) => (
             <button
@@ -221,61 +251,65 @@ export default function GrinchGoldenGift({ onComplete }: { onComplete?: (score: 
             </button>
           ))}
         </div>
+        <footer className="ggg-footer">
+          <div className="ggg-footer-actions">
+            <button type="button" className="ggg-help" onClick={() => setHowToPlayOpen(true)}>How to play</button>
+            <button type="button" className="ggg-reset" onClick={resetGame}>{winner === null ? '↻  New game' : '↻  Play again'}</button>
+          </div>
+        </footer>
         <div className="ggg-scene-floor" aria-hidden="true" />
       </section>
 
-      <footer className="ggg-footer">
-        <div className="ggg-feedback" role="status"><img src="/assets/games/grinch-golden-gift/gold-sparkles.webp" alt="" aria-hidden="true" />{message}</div>
-        <div className="ggg-rules">
-          <span><img src="/assets/games/grinch-golden-gift/candy-cane.webp" alt="" /> Cane = +1</span>
-          <span><img src="/assets/games/grinch-golden-gift/grinch-stock-smoke.webp" alt="" /> Grinch = −2</span>
-          <span><img src="/assets/games/grinch-golden-gift/grinch-stock-top.webp" alt="" /> Empty = no change</span>
-        </div>
-        <button type="button" className="ggg-reset" onClick={resetGame}>{winner === null ? '↻  New game' : '↻  Play again'}</button>
-      </footer>
       {setupStep !== null && (
         <div className="ggg-modal-backdrop">
-          <section className="ggg-modal-card" role="dialog" aria-modal="true" aria-labelledby="ggg-setup-title">
-            {setupStep === 'mode' ? (
-              <>
-                <div className="ggg-modal-kicker">🎄 The Grinch’s Golden Gift</div>
-                <h1 id="ggg-setup-title">Choose a game mode</h1>
-                <div className="ggg-mode-choices">
-                  <button type="button" className="ggg-mode-choice" onClick={() => chooseMode('regular')}>
-                    <strong>Regular mode</strong>
-                    <span>Pick a stocking whenever it is your turn. No questions first.</span>
-                  </button>
-                  <button type="button" className="ggg-mode-choice" onClick={() => chooseMode('esl')}>
-                    <strong>ESL mode</strong>
-                    <span>Answer a Christmas question before each stocking pick.</span>
-                  </button>
-                </div>
-              </>
-            ) : (
-              <>
-                <div className="ggg-modal-kicker">{gameMode === 'esl' ? '📚 ESL MODE' : '🎁 REGULAR MODE'}</div>
-                <h1 id="ggg-setup-title">Enter player names</h1>
-                <div className="ggg-name-fields">
-                  {players.map((player, index) => (
-                    <label key={player.color} htmlFor={`ggg-setup-name-${index}`}>
-                      Player {index + 1}
-                      <input
-                        id={`ggg-setup-name-${index}`}
-                        value={player.name}
-                        onChange={(event) => renamePlayer(index, event.target.value)}
-                        maxLength={16}
-                        autoComplete="off"
-                      />
-                    </label>
-                  ))}
-                </div>
-                <div className="ggg-modal-actions">
-                  <button type="button" className="ggg-modal-back" onClick={() => setSetupStep('mode')}>Back</button>
-                  <button type="button" className="ggg-modal-start" onClick={startGame}>Start game</button>
-                </div>
-              </>
-            )}
-          </section>
+          {setupStep === 'how-to-play' ? renderHowToPlay() : (
+            <section className="ggg-modal-card" role="dialog" aria-modal="true" aria-labelledby="ggg-setup-title">
+              {setupStep === 'mode' ? (
+                <>
+                  <div className="ggg-modal-kicker">The Grinch’s Golden Gift</div>
+                  <h1 id="ggg-setup-title">Choose a game mode</h1>
+                  <div className="ggg-mode-choices">
+                    <button type="button" className="ggg-mode-choice" onClick={() => chooseMode('regular')}>
+                      <strong>Regular mode</strong>
+                      <span>Pick a stocking whenever it is your turn. No questions first.</span>
+                    </button>
+                    <button type="button" className="ggg-mode-choice" onClick={() => chooseMode('esl')}>
+                      <strong>ESL mode</strong>
+                      <span>Answer a Christmas question before each stocking pick.</span>
+                    </button>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div className="ggg-modal-kicker">{gameMode === 'esl' ? '📚 ESL MODE' : '🎁 REGULAR MODE'}</div>
+                  <h1 id="ggg-setup-title">Enter player names</h1>
+                  <div className="ggg-name-fields">
+                    {players.map((player, index) => (
+                      <label key={player.color} htmlFor={`ggg-setup-name-${index}`}>
+                        Player {index + 1}
+                        <input
+                          id={`ggg-setup-name-${index}`}
+                          value={player.name}
+                          onChange={(event) => renamePlayer(index, event.target.value)}
+                          maxLength={16}
+                          autoComplete="off"
+                        />
+                      </label>
+                    ))}
+                  </div>
+                  <div className="ggg-modal-actions">
+                    <button type="button" className="ggg-modal-back" onClick={() => setSetupStep('mode')}>Back</button>
+                    <button type="button" className="ggg-modal-start" onClick={startGame}>Start game</button>
+                  </div>
+                </>
+              )}
+            </section>
+          )}
+        </div>
+      )}
+      {howToPlayOpen && setupStep === null && (
+        <div className="ggg-modal-backdrop">
+          {renderHowToPlay()}
         </div>
       )}
       {questionOpen && setupStep === null && gameMode === 'esl' && winner === null && (
@@ -303,6 +337,17 @@ export default function GrinchGoldenGift({ onComplete }: { onComplete?: (score: 
                 <button type="button" className="ggg-modal-start" onClick={continueToBoard}>Choose a stocking</button>
               </div>
             )}
+          </section>
+        </div>
+      )}
+      {winner !== null && (
+        <div className="ggg-modal-backdrop">
+          <section className="ggg-modal-card ggg-victory-card" role="dialog" aria-modal="true" aria-labelledby="ggg-victory-title">
+            <div className="ggg-victory-kicker">GOLDEN GIFT CLAIMED</div>
+            <div className="ggg-victory-icon" aria-hidden="true">🏆</div>
+            <h1 id="ggg-victory-title">{players[winner].name} wins!</h1>
+            <p>Found all {TARGET_CANES} candy canes and claimed the Golden Gift!</p>
+            <button type="button" className="ggg-modal-start" onClick={resetGame}>Play again</button>
           </section>
         </div>
       )}

@@ -508,16 +508,52 @@ test('Grinch Golden Gift uses its full-screen artwork and a compact setup dialog
   assert.doesNotMatch(component, /ggg-player-avatar|elf-red-cane\.webp|elf-cane\.webp/);
   assert.doesNotMatch(styles, /\.ggg-player-avatar/);
   assert.match(styles, /\.ggg-root\s*\{[^}]*background:[^}]*grinch-fireplace-room\.webp/);
+  assert.match(styles, /\.ggg-root\s*\{[^}]*height:\s*100%;[^}]*min-height:\s*100%/);
+  assert.match(styles, /@media \(max-width: 700px\) and \(orientation: portrait\)\s*\{[\s\S]*?\.ggg-root\s*\{\s*background-image:\s*url\('\/assets\/games\/grinch-golden-gift\/grinch-fireplace-room-portrait\.webp\?v=2'\)/);
+  assert.match(styles, /@media \(max-width: 700px\) and \(orientation: landscape\)\s*\{\s*\.ggg-root\s*\{\s*background-image:\s*url\('\/assets\/games\/grinch-golden-gift\/grinch-fireplace-room\.webp\?v=2'\)/);
+  assert.match(styles, /\.ggg-modal-actions button,[^}]*\.ggg-modal-start\s*\{[^}]*display:\s*inline-flex;[^}]*min-height:\s*46px;[^}]*align-items:\s*center;[^}]*justify-content:\s*center;[^}]*padding:\s*10px 20px/);
+  assert.ok(fs.existsSync(path.join(root, 'public/assets/games/grinch-golden-gift/grinch-fireplace-room.webp')));
+  assert.ok(fs.existsSync(path.join(root, 'public/assets/games/grinch-golden-gift/grinch-fireplace-room-portrait.webp')));
   assert.doesNotMatch(styles, /\.ggg-scene\s*\{[^}]*grinch-fireplace-room/);
   assert.match(styles, /\.ggg-scene\s*\{[^}]*border:\s*0;[^}]*border-radius:\s*0;/);
-  assert.match(styles, /\.ggg-stockings\s*\{[^}]*grid-template-columns:\s*repeat\(4,[^}]*grid-template-rows:\s*repeat\(5,/);
+  assert.match(styles, /\.ggg-scene\s*\{[^}]*--ggg-grid-columns:\s*5;[^}]*grid-template-columns:\s*repeat\(var\(--ggg-grid-columns\), var\(--ggg-stocking-size\)\)/);
+  assert.match(styles, /\.ggg-stockings\s*\{[^}]*grid-column:\s*1 \/ -1;[^}]*grid-template-columns:\s*repeat\(var\(--ggg-grid-columns\), var\(--ggg-stocking-size\)\)[^}]*grid-auto-rows:\s*var\(--ggg-stocking-size\)/);
+  assert.match(styles, /\.ggg-footer\s*\{[^}]*grid-column:\s*1 \/ -1;[^}]*width:\s*100%/);
+  assert.match(styles, /\.ggg-feedback\s*\{[^}]*grid-column:\s*1 \/ -1;[^}]*width:\s*100%/);
+  assert.match(styles, /\.ggg-footer-actions\s*\{[^}]*width:\s*100%;[^}]*justify-content:\s*center/);
+  assert.match(component, /<section className="ggg-scene"[\s\S]*<div className="ggg-feedback" role="status">\{message\}<\/div>[\s\S]*<div className="ggg-stockings">[\s\S]*<footer className="ggg-footer">/);
+  assert.match(styles, /\.ggg-feedback:empty\s*\{\s*visibility:\s*hidden;\s*opacity:\s*0;/);
+  assert.match(styles, /@media \(max-width: 700px\) and \(orientation: portrait\)[\s\S]*?\.ggg-scoreboard \{ margin-top: auto; \}[\s\S]*?\.ggg-scene \{ --ggg-grid-columns: 4; flex: 0 0 auto; min-height: 0; margin-bottom: auto; \}/);
+  assert.doesNotMatch(component, /ggg-snow|ggg-subtitle|STOCKING WALL|20 stockings left|Pick a stocking\. There are 2 Grinch traps hiding|gold-sparkles\.webp/);
+  assert.doesNotMatch(styles, /\.ggg-snow|\.ggg-subtitle|\.ggg-board-meta|\.ggg-rules/);
+  assert.match(component, /setSetupStep\(seenInstructions\.includes\(mode\) \? 'players' : 'how-to-play'\)/);
+  assert.match(component, /className="ggg-help"/);
+  assert.match(component, />How to play<\/button>/);
+  assert.match(component, /Candy cane: \+1/);
+  assert.match(component, /Grinch trap: −2/);
+  assert.match(component, /Empty stocking: no change/);
+  assert.match(component, /const TARGET_CANES = 4/);
+  assert.match(component, /current\.canes >= TARGET_CANES/);
+  assert.match(component, /found all \$\{TARGET_CANES\} candy canes/);
+  assert.match(component, /Collect \{TARGET_CANES\} candy canes/);
+  assert.match(component, /<small>\/ \{TARGET_CANES\}<\/small>/);
+  assert.match(component, /winner !== null && \([\s\S]*?className="ggg-modal-card ggg-victory-card"[\s\S]*?\{players\[winner\]\.name\} wins![\s\S]*?Play again/);
   assert.match(component, /chooseMode\('regular'\)/);
   assert.match(component, /chooseMode\('esl'\)/);
   assert.match(component, /Answer a Christmas question before each stocking pick/);
   assert.match(component, /questionOpen && setupStep === null && gameMode === 'esl'/);
   assert.match(component, /questionUnlocked \|\| questionOpen/);
+  assert.match(component, /const ESL_RESULT_PAUSE_MS = 2500/);
+  assert.match(component, /if \(gameMode === 'esl'\) \{[\s\S]*?setNextQuestionPending\(true\)/);
+  assert.match(component, /setTimeout\(\(\) => \{\s*setQuestionOpen\(true\);[\s\S]*?ESL_RESULT_PAUSE_MS/);
   assert.match(component, /ggg-name-fields/);
-  assert.match(styles, /\.ggg-stocking\s*\{[^}]*width:\s*min\(100%, 70px\);[^}]*aspect-ratio:\s*1;[^}]*border-radius:\s*17px/);
+  assert.match(styles, /\.ggg-scene\s*\{[^}]*--ggg-stocking-size:\s*clamp\(72px, 6\.2vw, 88px\)/);
+  assert.match(styles, /@media \(max-width: 700px\)[\s\S]*?\.ggg-scene \{ --ggg-stocking-size: min\(80px, 20vw\)/);
+  assert.match(styles, /@media \(min-width: 701px\) and \(max-width: 1024px\)\s*\{\s*\.ggg-scene \{ --ggg-stocking-size: 88px; --ggg-grid-gap: 10px; \}/);
+  assert.match(styles, /@media \(min-width: 701px\) and \(max-width: 1024px\)[\s\S]*?\.ggg-feedback \{ min-height: 52px;/);
+  assert.match(styles, /@media \(min-width: 1025px\)[\s\S]*?\.ggg-scene \{ --ggg-stocking-size: clamp\(116px, 8\.5vw, 126px\); --ggg-grid-gap: 6px; row-gap: 4px; \}/);
+  assert.match(styles, /@media \(min-width: 1025px\)[\s\S]*?\.ggg-help, \.ggg-reset \{ min-height: 56px; padding: 12px 24px; font-size: 1\.15rem; \}/);
+  assert.match(styles, /\.ggg-stocking\s*\{[^}]*width:\s*100%;[^}]*height:\s*100%;[^}]*aspect-ratio:\s*1;[^}]*border-radius:\s*20px/);
   assert.match(styles, /\.ggg-scene\s*\{[^}]*min-height:\s*520px/);
 });
 
@@ -805,7 +841,7 @@ test('Harare Run uses separately cropped action sprites and Santa Run style anim
   }
 });
 
-test('Santa Run is registered and reports validated iframe completions', () => {
+test('Santa Run is registered and reports validated iframe completions', async () => {
   const catalog = read('games/catalog.data.ts');
   const components = read('games/catalog.components.tsx');
   const route = read('app/games/[game]/page.tsx');
@@ -819,15 +855,19 @@ test('Santa Run is registered and reports validated iframe completions', () => {
   assert.match(route, /'santarun'/);
   assert.match(component, /event\.origin !== window\.location\.origin/);
   assert.match(component, /event\.source !== frameRef\.current\?\.contentWindow/);
-  assert.match(component, /src="\/games\/santa-run\/index\.html\?v=8"/);
+  assert.match(component, /src="\/games\/santa-run\/index\.html\?v=10"/);
   assert.match(component, /window\.addEventListener\('esl-game-session', handleGameSession\)/);
   assert.match(component, /detail\.event === 'paused' \? 'santa-run:pause' : 'santa-run:resume'/);
-  assert.match(route, /santarun:\s*\['\/assets\/games\/santa-run\/santa-run-splash-desktop\.webp',\s*'\/assets\/games\/santa-run\/santa-run-splash-phone\.webp'\]/);
+  assert.match(route, /santarun:\s*\['\/assets\/games\/santa-run\/santa-run-splash-desktop\.webp\?v=9',\s*'\/assets\/games\/santa-run\/santa-run-splash-phone\.webp\?v=9'\]/);
   assert.match(route, /gameId === 'santarun'[\s\S]*?window\.matchMedia\('\(max-width: 700px\) and \(orientation: portrait\)'\)\.matches/);
   assert.match(game, /if\(window\.top===window\.self\)window\.location\.replace\('\/games\/santarun'\)/);
-  assert.match(game, /<source media="\(max-width: 700px\) and \(orientation: portrait\)" srcset="\/assets\/games\/santa-run\/santa-run-splash-phone\.webp">/);
-  assert.match(game, /<img src="\/assets\/games\/santa-run\/santa-run-splash-desktop\.webp"/);
-  assert.match(game, /\.splash-art img\{object-fit:fill;object-position:center\}/);
+  assert.match(game, /<source media="\(max-width: 700px\) and \(orientation: portrait\)" srcset="\/assets\/games\/santa-run\/santa-run-splash-phone\.webp\?v=9">/);
+  assert.match(game, /<img src="\/assets\/games\/santa-run\/santa-run-splash-desktop\.webp\?v=9"/);
+  assert.match(game, /\.splash-art img\{object-fit:cover;object-position:center\}/);
+  assert.match(game, /QUIZ_INTERVAL = 500, ESL_POINTS = 200/);
+  assert.match(game, /nextQuizMeter \+= QUIZ_INTERVAL/);
+  assert.match(game, /bonus \+= ESL_POINTS/);
+  assert.match(game, /runMode === 'esl' \? QUIZ_INTERVAL : Infinity/);
   assert.match(game, /data-avatar="santa" aria-label="Santa" aria-pressed="false"/);
   assert.match(game, /data-avatar="mrs-claus" aria-label="Mrs\. Claus" aria-pressed="false"/);
   assert.match(game, /data-avatar="tanya" aria-label="Tanya" aria-pressed="false"/);
@@ -851,8 +891,12 @@ test('Santa Run is registered and reports validated iframe completions', () => {
   assert.match(game, /const DUEL_GOAL = 1200/);
   assert.match(game, /const DUEL_STAGE_DISTANCE = 4000/);
   assert.match(game, /Run together and dodge obstacles to reach the finish\./);
-  assert.match(game, /id="duelP1Jump"/);
-  assert.match(game, /id="duelP2Jump"/);
+  assert.doesNotMatch(game, /id="(?:btn(?:Duck|Jump)|duelP[12](?:Duck|Jump))"/);
+  assert.match(game, /SWIPE ↑ JUMP · SWIPE ↓ DUCK/);
+  assert.match(game, /const SWIPE_THRESHOLD = 38/);
+  assert.match(game, /canvas\.addEventListener\('pointerup'/);
+  assert.match(game, /if \(deltaY < 0\) pressJump\(gesture\.playerIndex\)/);
+  assert.match(game, /else duckFromSwipe\(gesture\.playerIndex\)/);
   assert.match(game, /lives: 3/);
   assert.match(game, /function startDuelRace\(/);
   assert.match(game, /function updateDuel\(dt\)/);
@@ -985,6 +1029,11 @@ test('Santa Run is registered and reports validated iframe completions', () => {
   ]) {
     assert.ok(fs.existsSync(path.join(root, 'public/assets/games/santa-run', asset)), `Missing Santa Run sprite: ${asset}`);
   }
+  const { default: sharp } = await import('sharp');
+  const portraitArt = await sharp(path.join(root, 'public/assets/games/santa-run/santa-run-splash-phone.webp')).metadata();
+  const landscapeArt = await sharp(path.join(root, 'public/assets/games/santa-run/santa-run-splash-desktop.webp')).metadata();
+  assert.ok(Math.abs(portraitArt.width / portraitArt.height - 9 / 16) < 0.005);
+  assert.ok(Math.abs(landscapeArt.width / landscapeArt.height - 16 / 9) < 0.005);
   assert.doesNotMatch(game, /#splashScreen\{[^}]*radial-gradient/);
   assert.match(game, /type: 'santa-run:complete', score/);
   assert.match(route, /const milestoneRewardGame = gameId === 'hararerun' \|\| gameId === 'santarun'/);

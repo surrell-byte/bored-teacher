@@ -17,7 +17,7 @@ body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;-webkit-us
 #pauseScreen{background:rgba(4,9,18,.55)}
 .splash-art{position:absolute;inset:0;display:block;width:100%;height:100%;padding:0;border:0;background:#061b50;cursor:pointer}
 .splash-art picture,.splash-art img{position:absolute;inset:0;display:block;width:100%;height:100%}
-.splash-art img{object-fit:fill;object-position:center}
+.splash-art img{object-fit:cover;object-position:center}
 .splash-art:focus-visible{outline:4px solid #fff;outline-offset:-6px}
 @keyframes pulse{0%,100%{opacity:.45}50%{opacity:1}}
 @keyframes panelIn{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:none}}
@@ -64,20 +64,8 @@ body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;-webkit-us
 .duel-actions .btn{width:auto;min-width:180px}
 #duelControls{position:fixed;inset:0;z-index:6;display:none;pointer-events:none}
 body.duel-on #duelControls{display:block}
-body.duel-on #touch{display:none!important}
-.duel-control-lane{position:absolute;left:0;right:0;display:flex;align-items:flex-end;justify-content:flex-end;gap:8px;height:50%;padding:8px 12px}
-#duelPlayer1Controls{top:0}
-#duelPlayer2Controls{bottom:0}
-body.duel-side-by-side .duel-control-lane{top:0;bottom:auto;width:50%;height:100%;padding:8px}
-body.duel-side-by-side #duelPlayer1Controls{left:0;right:auto}
-body.duel-side-by-side #duelPlayer2Controls{left:50%;right:0}
-.duel-control-label{padding:7px 10px;border-radius:9px;background:rgba(8,16,31,.78);color:#e8f2ff;font:700 11px var(--mono);letter-spacing:.03em}
-.duel-control-buttons{display:flex;gap:7px;pointer-events:auto}
-.duel-control-button{min-width:64px;height:38px;padding:7px 10px;border:1px solid rgba(190,220,255,.5);border-radius:10px;background:rgba(8,16,31,.82);color:#fff;font:800 11px system-ui;cursor:pointer;touch-action:none}
-.duel-control-button:active{background:rgba(55,105,155,.92)}
 #cardDuelControls{position:absolute;inset:0;display:none;pointer-events:none}
 body.card-duel-on #cardDuelControls{display:block}
-body.card-duel-on .duel-control-lane{display:none}
 .card-duel-tray{position:absolute;display:grid;gap:6px;padding:8px;border:1px solid rgba(190,220,255,.35);border-radius:15px;background:rgba(8,16,31,.92);color:#e8f2ff;box-shadow:0 10px 28px rgba(0,0,0,.4);pointer-events:auto}
 #cardDuelTray[hidden]{display:none}
 .card-duel-tray h3{margin:0;font-size:14px;text-align:center}
@@ -131,10 +119,6 @@ body.card-duel-on .duel-control-lane{display:none}
 .over-coins{font:700 13px var(--mono);color:var(--gold);letter-spacing:.08em;margin-bottom:20px}
 .new-best{display:none;margin:12px auto 0;padding:5px 14px;border-radius:999px;background:rgba(255,213,79,.14);border:1px solid rgba(255,213,79,.45);color:var(--gold);font:800 11px var(--mono);letter-spacing:.2em}
 .new-best.show{display:inline-block;animation:pulse 1.2s ease-in-out infinite}
-#touch{position:fixed;left:0;right:0;bottom:0;z-index:5;display:none;justify-content:space-between;padding:0 18px 20px;pointer-events:none}
-body.touch-on.in-game #touch{display:flex}
-#touch button{pointer-events:auto;width:92px;height:66px;border-radius:20px;border:2px solid rgba(190,220,255,.32);background:rgba(130,175,230,.16);color:rgba(230,242,255,.92);font:700 14px/1 system-ui,sans-serif;letter-spacing:.1em;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);touch-action:none}
-#touch button:active{background:rgba(140,185,240,.42)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media(max-width:620px){
   .duel-player-grid{grid-template-columns:1fr;gap:10px;margin:12px 0}
@@ -143,10 +127,6 @@ body.touch-on.in-game #touch{display:flex}
   .duel-avatar-btn img{width:24px;height:34px}
   .duel-actions{flex-direction:column}
   .duel-actions .btn{width:100%;min-width:0}
-  .duel-control-label{display:none}
-  .duel-control-lane{padding:5px 7px}
-  .duel-control-buttons{gap:5px}
-  .duel-control-button{min-width:52px;height:34px;padding:6px 7px;font-size:10px}
 }
 </style>
 </head>
@@ -156,8 +136,8 @@ body.touch-on.in-game #touch{display:flex}
 <section class="screen active" id="splashScreen">
   <button type="button" class="splash-art" id="splashGo" aria-label="Start Santa Run">
     <picture aria-hidden="true">
-      <source media="(max-width: 700px) and (orientation: portrait)" srcset="/assets/games/santa-run/santa-run-splash-phone.webp">
-      <img src="/assets/games/santa-run/santa-run-splash-desktop.webp" alt="" draggable="false">
+      <source media="(max-width: 700px) and (orientation: portrait)" srcset="/assets/games/santa-run/santa-run-splash-phone.webp?v=9">
+      <img src="/assets/games/santa-run/santa-run-splash-desktop.webp?v=9" alt="" draggable="false">
     </picture>
   </button>
 </section>
@@ -214,14 +194,14 @@ body.touch-on.in-game #touch{display:flex}
       <button class="btn btn-ghost" id="menuSound">🔊 SOUND</button>
       <button class="btn btn-ghost" id="editProfile">✏️ PROFILE</button>
     </div>
-    <p class="hint">SPACE / ↑ jump · ↓ duck · P pause · M mute<br>2P: W/S vs ↑/↓ · 🛡️ shield · 🧲 magnet · ×2 double score</p>
+    <p class="hint">SWIPE ↑ JUMP · SWIPE ↓ DUCK · P PAUSE · M MUTE<br>KEYBOARD: SPACE/↑ JUMP · ↓ DUCK · 2P: W/S vs ↑/↓</p>
   </div>
 </section>
 
 <section class="screen" id="duelSetupScreen">
   <div class="panel duel-setup-panel">
     <h2 id="duelSetupTitle">2-Player Race</h2>
-    <p class="sub" id="duelSetupSubtitle">Choose each racer. P1 uses W/S; P2 uses ↑/↓ to jump and duck.</p>
+    <p class="sub" id="duelSetupSubtitle">Choose each racer. P1 uses W/S; P2 uses ↑/↓. Swipe up to jump and down to duck.</p>
     <div class="duel-player-grid">
       <section class="duel-player-setup" aria-labelledby="duelPlayer1Title">
         <h3 id="duelPlayer1Title">Player 1</h3>
@@ -290,11 +270,6 @@ body.touch-on.in-game #touch{display:flex}
   </div>
 </section>
 
-<div id="touch">
-  <button id="btnDuck" aria-label="Duck">DUCK</button>
-  <button id="btnJump" aria-label="Jump">JUMP</button>
-</div>
-
 <div id="duelControls">
   <div id="duelRaceStatus" class="duel-sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
   <div id="duelP1Progress" class="duel-sr-only" role="progressbar" aria-label="Player 1 race progress" aria-valuemin="0" aria-valuemax="1200" aria-valuenow="0"></div>
@@ -313,20 +288,6 @@ body.touch-on.in-game #touch{display:flex}
         <button class="card-duel-option" type="button" data-card-index="2" aria-label="Card 3, face down"><span class="card-duel-card-back"><strong>3</strong></span><span class="card-duel-card-face" hidden><strong></strong><span></span></span></button>
       </div>
     </section>
-  </div>
-  <div class="duel-control-lane" id="duelPlayer1Controls">
-    <span class="duel-control-label">P1 · W jump / S duck</span>
-    <div class="duel-control-buttons">
-      <button class="duel-control-button" id="duelP1Duck" type="button" aria-label="Player 1 duck">DUCK</button>
-      <button class="duel-control-button" id="duelP1Jump" type="button" aria-label="Player 1 jump">JUMP</button>
-    </div>
-  </div>
-  <div class="duel-control-lane" id="duelPlayer2Controls">
-    <span class="duel-control-label">P2 · ↑ jump / ↓ duck</span>
-    <div class="duel-control-buttons">
-      <button class="duel-control-button" id="duelP2Duck" type="button" aria-label="Player 2 duck">DUCK</button>
-      <button class="duel-control-button" id="duelP2Jump" type="button" aria-label="Player 2 jump">JUMP</button>
-    </div>
   </div>
 </div>
 
@@ -425,7 +386,7 @@ body.touch-on.in-game #touch{display:flex}
 
   // five progressively harder 1,000 m stages
   const PHASES = [[0, 'BEGINNER'], [1000, 'EASY'], [2000, 'MEDIUM'], [3000, 'HARD'], [4000, 'EXTREME']];
-  const STAGE_LENGTH = 1000, RUN_LENGTH = 5000, QUIZ_INTERVAL = 250, ESL_POINTS = 100;
+  const STAGE_LENGTH = 1000, RUN_LENGTH = 5000, QUIZ_INTERVAL = 500, ESL_POINTS = 200;
   const ESL_QUESTIONS = [
     [
       { q: 'Santa puts the presents ___ the tree.', a: ['under', 'between of', 'at to'], correct: 0 },
@@ -1148,38 +1109,43 @@ body.touch-on.in-game #touch{display:flex}
     } else if (e.code === 'ArrowDown' || e.code === 'KeyS') setDuck(false);
   });
 
-  canvas.addEventListener('pointerdown', (e) => {
-    e.preventDefault();
+  const SWIPE_THRESHOLD = 38;
+  const canvasGestures = new Map();
+  const duckSwipeTimers = new Map();
+  function duckFromSwipe(playerIndex) {
+    setDuck(true, playerIndex);
+    window.clearTimeout(duckSwipeTimers.get(playerIndex));
+    duckSwipeTimers.set(playerIndex, window.setTimeout(() => {
+      setDuck(false, playerIndex);
+      duckSwipeTimers.delete(playerIndex);
+    }, 450));
+  }
+  canvas.addEventListener('pointerdown', (event) => {
+    event.preventDefault();
     if (runMode === 'cardDuel') return;
     const bounds = canvas.getBoundingClientRect();
     const playerIndex = runMode === 'duel' && (duelUsesSideBySide()
-      ? e.clientX >= bounds.left + W / 2
-      : e.clientY >= bounds.top + H / 2) ? 1 : 0;
-    pressJump(playerIndex);
+      ? event.clientX >= bounds.left + W / 2
+      : event.clientY >= bounds.top + H / 2) ? 1 : 0;
+    canvasGestures.set(event.pointerId, { x: event.clientX, y: event.clientY, playerIndex });
+    try { canvas.setPointerCapture(event.pointerId); } catch (error) {}
   }, { passive: false });
-
-  const btnJump = $('btnJump'), btnDuck = $('btnDuck');
-  btnJump.addEventListener('pointerdown', (e) => { e.preventDefault(); pressJump(); });
-  btnDuck.addEventListener('pointerdown', (e) => {
-    e.preventDefault();
-    try { btnDuck.setPointerCapture(e.pointerId); } catch (err) {}   // keeps DUCK held even if the finger drifts
-    setDuck(true);
-  });
-  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(ev =>
-    btnDuck.addEventListener(ev, (e) => { e.preventDefault(); setDuck(false); })
-  );
-  [0, 1].forEach(playerIndex => {
-    const jumpButton = $('duelP' + (playerIndex + 1) + 'Jump');
-    const duckButton = $('duelP' + (playerIndex + 1) + 'Duck');
-    jumpButton.addEventListener('pointerdown', event => { event.preventDefault(); pressJump(playerIndex); });
-    duckButton.addEventListener('pointerdown', event => {
-      event.preventDefault();
-      try { duckButton.setPointerCapture(event.pointerId); } catch (error) {}
-      setDuck(true, playerIndex);
-    });
-    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(eventName =>
-      duckButton.addEventListener(eventName, event => { event.preventDefault(); setDuck(false, playerIndex); })
-    );
+  canvas.addEventListener('pointerup', (event) => {
+    event.preventDefault();
+    const gesture = canvasGestures.get(event.pointerId);
+    if (!gesture) return;
+    canvasGestures.delete(event.pointerId);
+    const deltaX = event.clientX - gesture.x;
+    const deltaY = event.clientY - gesture.y;
+    if (Math.abs(deltaY) >= SWIPE_THRESHOLD && Math.abs(deltaY) > Math.abs(deltaX)) {
+      if (deltaY < 0) pressJump(gesture.playerIndex);
+      else duckFromSwipe(gesture.playerIndex);
+    } else if (Math.hypot(deltaX, deltaY) < SWIPE_THRESHOLD) {
+      pressJump(gesture.playerIndex);
+    }
+  }, { passive: false });
+  canvas.addEventListener('pointercancel', (event) => {
+    canvasGestures.delete(event.pointerId);
   });
 
   $('splashGo').addEventListener('click', (e) => { e.stopPropagation(); advanceFromSplash(); });
@@ -1223,8 +1189,6 @@ body.touch-on.in-game #touch{display:flex}
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) pauseGame(); else lastTime = performance.now();
   });
-
-  if (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) document.body.classList.add('touch-on');
 
   /* ---------- spawning ---------- */
   function addObs(t, x, target = obstacles, floorY = groundY) {

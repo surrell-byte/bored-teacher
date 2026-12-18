@@ -48,7 +48,7 @@ export default function SantaRun({ onComplete, startAtMenu = false }: SantaRunPr
     <iframe
       ref={frameRef}
       title="Santa Run gameplay"
-      src="/games/santa-run/index.html?v=8"
+      src="/games/santa-run/index.html?v=10"
       onLoad={() => {
         if (startAtMenu) {
           frameRef.current?.contentWindow?.postMessage({ type: 'santa-run:main-menu' }, window.location.origin);

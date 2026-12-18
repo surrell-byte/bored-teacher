@@ -69,17 +69,25 @@ test('Santa’s Hidden Treasure shows English with the selected question and ans
   assert.match(component, /<span className="sht-secondary-translation" lang=\{language\}>\s*\{getAnswerText\(answer\)\}/);
 });
 
-test('Santa’s Hidden Treasure uses 30 hats, seven hidden canes, a three-cane win target, and a 5-by-6 grid', () => {
+test('Santa’s Hidden Treasure uses 30 hats, three hidden canes, and a portrait regular-mode 4-by-8 layout', () => {
   const component = fs.readFileSync(componentPath, 'utf8');
   const styles = fs.readFileSync(stylesPath, 'utf8');
 
   assert.match(component, /const HAT_COUNT = 30;/);
-  assert.match(component, /const HIDDEN_CANE_COUNT = 7;/);
+  assert.match(component, /const HIDDEN_CANE_COUNT = 3;/);
   assert.match(component, /const WINNING_SCORE = 3;/);
   assert.match(component, /if \(hasCane && nextScore === WINNING_SCORE\)/);
+  assert.doesNotMatch(component, /hatsChecked|of \{formatNumber\(total/);
   assert.match(styles, /grid-template-columns:\s*repeat\(5,\s*minmax\(0,\s*1fr\)\)/);
   assert.match(styles, /grid-template-rows:\s*repeat\(6,\s*minmax\(0,\s*1fr\)\)/);
   assert.match(styles, /grid-template-rows:\s*repeat\(6,\s*auto\)/);
+  assert.match(styles, /\.sht-root\[data-play-mode="regular"\] \.sht-hat-field\s*\{[^}]*grid-template-columns:\s*repeat\(4,\s*minmax\(0,\s*1fr\)\);[^}]*grid-template-rows:\s*repeat\(8,\s*auto\)/);
+  assert.match(styles, /\.sht-root\[data-play-mode="regular"\] \.sht-hat-field\s*\{[^}]*width:\s*100%/);
+  assert.match(styles, /\.sht-root\[data-play-mode="regular"\] \.sht-hat-button:nth-child\(29\)\s*\{ grid-column: 2; \}/);
+  assert.match(styles, /\.sht-root\[data-play-mode="regular"\] \.sht-hat-button:nth-child\(30\)\s*\{ grid-column: 3; \}/);
+  assert.match(component, /data-play-mode=\{playMode\}/);
+  assert.match(component, /className="sht-snowfall"[\s\S]*?santa-run-snowflake\.webp/);
+  assert.match(styles, /@keyframes sht-snowfall-fall/);
 });
 
 test('Santa’s Hidden Treasure keeps hat sprites as single, padded silhouettes', async () => {

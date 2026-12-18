@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import './santasHiddenTreasure.css';
 
 const HAT_COUNT = 30;
-const HIDDEN_CANE_COUNT = 7;
+const HIDDEN_CANE_COUNT = 3;
 const WINNING_SCORE = 3;
 const TEAM_COLORS = ['#15ad5b', '#f4ad00', '#08a9e0'];
 const TEAM_DEFAULTS = ['Team 1', 'Team 2', 'Team 3'];
@@ -136,7 +136,6 @@ const COPY = {
     turn: (team) => `${team}’s turn`,
     wins: (team) => `${team} wins!`,
     foundCanes: (found, total) => `${formatNumber(found, 'en')} / ${formatNumber(total, 'en')} candy canes found`,
-    hatsChecked: (checked, total) => `${formatNumber(checked, 'en')} of ${formatNumber(total, 'en')} hats checked`,
     pickAfterAnswer: 'Santa hats. Choose one after answering correctly.',
     pickTurn: (team) => `Santa hats. Choose one on ${team}’s turn.`,
     revealed: (number, cane) => `Hat ${formatHatNumber(number)} revealed${cane ? ', candy cane found' : ', empty'}`,
@@ -191,7 +190,6 @@ const COPY = {
     turn: (team) => `ตาของ${team}`,
     wins: (team) => `${team} ชนะ!`,
     foundCanes: (found, total) => `พบลูกอมไม้เท้า ${formatNumber(found, 'th')} / ${formatNumber(total, 'th')} ชิ้น`,
-    hatsChecked: (checked, total) => `ตรวจดูหมวกแล้ว ${formatNumber(checked, 'th')} จาก ${formatNumber(total, 'th')} ใบ`,
     pickAfterAnswer: 'หมวกซานต้า เลือกหนึ่งใบหลังตอบถูก',
     pickTurn: (team) => `หมวกซานต้า เลือกหนึ่งใบเมื่อถึงตาของ${team}`,
     revealed: (number, cane) => `เปิดหมวกใบที่ ${formatHatNumber(number)}${cane ? ' พบลูกอมไม้เท้า' : ' ไม่มีลูกอมไม้เท้า'}`,
@@ -246,7 +244,6 @@ const COPY = {
     turn: (team) => `${team}回合`,
     wins: (team) => `${team}获胜！`,
     foundCanes: (found, total) => `已找到 ${formatNumber(found, 'zh')} / ${formatNumber(total, 'zh')} 根拐杖糖`,
-    hatsChecked: (checked, total) => `已检查 ${formatNumber(checked, 'zh')} / ${formatNumber(total, 'zh')} 顶帽子`,
     pickAfterAnswer: '圣诞帽。答对后选择一顶。',
     pickTurn: (team) => `圣诞帽。轮到${team}时选择一顶。`,
     revealed: (number, cane) => `已揭开第 ${formatHatNumber(number)} 顶帽子${cane ? '，找到拐杖糖' : '，里面是空的'}`,
@@ -370,7 +367,6 @@ export default function SantasHiddenTreasure({ onComplete, language = 'en', star
   const currentQuestion = questionDeck[questionIndex];
   const copy = COPY[language];
   const foundCanes = teams.reduce((total, team) => total + team.score, 0);
-  const revealedCount = board.filter((hat) => hat.revealed).length;
 
   function getTeamName(team, index) {
     if (!team) return '';
@@ -522,7 +518,7 @@ export default function SantasHiddenTreasure({ onComplete, language = 'en', star
   }
 
   return (
-    <main className={`sht-root${screen === 'splash' ? ' sht-root-splash' : ''}`}>
+    <main className={`sht-root${screen === 'splash' ? ' sht-root-splash' : ''}`} data-play-mode={playMode}>
       <div className="sht-sky-art" aria-hidden="true">
         <img className="sht-tree sht-tree-left" src="/assets/games/santa-hidden-treasure/snowy-pine-medium.webp" alt="" />
         <img className="sht-tree sht-tree-right" src="/assets/games/santa-hidden-treasure/snowy-pine-small.webp" alt="" />
@@ -581,6 +577,23 @@ export default function SantasHiddenTreasure({ onComplete, language = 'en', star
           <button className="sht-start-button" type="button" onClick={startGame}>{copy.start} <span aria-hidden="true">→</span></button>
         </section>
       ) : (
+        <>
+        {screen === 'game' && (
+          <div className="sht-snowfall" aria-hidden="true">
+            {Array.from({ length: 14 }, (_, index) => (
+              <img
+                key={index}
+                src="/assets/games/santa-run/santa-run-snowflake.webp"
+                alt=""
+                style={{
+                  left: `${(index * 37 + 8) % 100}%`,
+                  animationDelay: `${-((index * 1.7) % 12)}s`,
+                  animationDuration: `${10 + (index % 5) * 2}s`,
+                }}
+              />
+            ))}
+          </div>
+        )}
         <div className="sht-game-layout">
           <section className="sht-scoreboard" aria-label={copy.scores}>
             {teams.map((team, index) => (
@@ -607,7 +620,6 @@ export default function SantasHiddenTreasure({ onComplete, language = 'en', star
               <div className="sht-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax={HIDDEN_CANE_COUNT} aria-valuenow={foundCanes}>
                 <span style={{ width: `${(foundCanes / HIDDEN_CANE_COUNT) * 100}%` }} />
               </div>
-              <small>{copy.hatsChecked(revealedCount, HAT_COUNT)}</small>
             </div>
           </section>
 
@@ -705,6 +717,7 @@ export default function SantasHiddenTreasure({ onComplete, language = 'en', star
             </div>
           )}
         </div>
+        </>
       )}
     </main>
   );

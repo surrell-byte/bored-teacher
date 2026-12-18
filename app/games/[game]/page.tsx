@@ -229,7 +229,7 @@ export default function GamePage() {
       weatherwizard: ['/assets/games/weather-wizard/weather-wizards-welcome-bg.webp', '/assets/games/weather-wizard/weather-wizards-welcome-phone-bg.webp', '/assets/games/weather-wizard/weather-wizards-general-phone-bg.webp', '/assets/games/weather-wizard/weather-wizards-classroom-bg.webp', '/assets/games/weather-wizard/weather-wizards-summer-bg.webp', '/assets/games/weather-wizard/weather-wizards-spring-bg.webp', '/assets/games/weather-wizard/weather-wizards-astronomy-tower-bg.webp', '/assets/games/weather-wizard/weather-wizards-autumn-bg.webp', '/assets/games/weather-wizard/weather-wizards-winter-bg.webp', '/assets/games/weather-wizard/weather-wizards-courtyard-bg.webp'],
       zoogame: ['/assets/games/zoo-game/zoo-game-welcome-bg.webp', '/assets/games/zoo-game/zoo-game-welcome-phone-bg.webp', '/assets/games/zoo-game/zoo-game-menu-bg.webp', '/assets/games/zoo-game/zoo-game-game-bg.webp', '/assets/games/zoo-game/zoo-game-user-input-bg.webp'],
       snowyslopes: ['/assets/games/snowy-slopes/snowy-slopes-welcome-bg.webp', '/assets/games/snowy-slopes/snowy-slopes-welcome-phone-bg.webp', '/assets/games/snowy-slopes/snowy-slopes-game-screen-bg.webp', '/assets/games/snowy-slopes/snowy-slopes-game-screen-phone-bg.webp'],
-      santarun: ['/assets/games/santa-run/santa-run-splash-desktop.webp', '/assets/games/santa-run/santa-run-splash-phone.webp'],
+      santarun: ['/assets/games/santa-run/santa-run-splash-desktop.webp?v=9', '/assets/games/santa-run/santa-run-splash-phone.webp?v=9'],
       grinchgoldengift: ['/assets/covers/grinch-golden-gift-cover.webp'],
     };
     const isPortraitPhone = gameId === 'santarun'
