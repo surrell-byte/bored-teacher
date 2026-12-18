@@ -26,6 +26,15 @@ const nextConfig = {
         ],
       },
       {
+        source: '/games/santa-run/index.html',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'no-store, no-cache, must-revalidate, proxy-revalidate',
+          },
+        ],
+      },
+      {
         source: '/assets/:path*',
         headers: [
           {

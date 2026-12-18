@@ -20,15 +20,28 @@ export default function SantaRun({ onComplete }: SantaRunProps) {
       onComplete?.(Math.max(0, Math.floor(message.score)), 100);
     };
 
+    const handleGameSession = (event: Event) => {
+      const detail = (event as CustomEvent<{ gameId?: unknown; event?: unknown }>).detail;
+      if (detail?.gameId !== 'santarun' || (detail.event !== 'paused' && detail.event !== 'resumed')) return;
+      frameRef.current?.contentWindow?.postMessage(
+        { type: detail.event === 'paused' ? 'santa-run:pause' : 'santa-run:resume' },
+        window.location.origin,
+      );
+    };
+
     window.addEventListener('message', handleMessage);
-    return () => window.removeEventListener('message', handleMessage);
+    window.addEventListener('esl-game-session', handleGameSession);
+    return () => {
+      window.removeEventListener('message', handleMessage);
+      window.removeEventListener('esl-game-session', handleGameSession);
+    };
   }, [onComplete]);
 
   return (
     <iframe
       ref={frameRef}
       title="Santa Run gameplay"
-      src="/games/santa-run/index.html"
+      src="/games/santa-run/index.html?v=7"
       style={{ display: 'block', width: '100%', height: '100%', minWidth: 0, minHeight: 0, border: 0 }}
     />
   );

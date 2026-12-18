@@ -642,14 +642,19 @@ test('Santa Run is registered and reports validated iframe completions', () => {
   const component = read('games/santa-run/SantaRun.tsx');
   const game = read('public/games/santa-run/index.html');
   const runner = read('scripts/qa-gameplay-runner.mjs');
+  const nextConfig = read('next.config.js');
 
   assert.match(catalog, /santarun:\s*\{[\s\S]*?name:\s*"Santa Run"[\s\S]*?hasComponent:\s*true/);
   assert.match(components, /santarun:\s*lazyGame\('santarun',\s*\(\) => import\('@\/games\/santa-run\/SantaRun'\)\)/);
   assert.match(route, /'santarun'/);
   assert.match(component, /event\.origin !== window\.location\.origin/);
   assert.match(component, /event\.source !== frameRef\.current\?\.contentWindow/);
+  assert.match(component, /src="\/games\/santa-run\/index\.html\?v=7"/);
+  assert.match(component, /window\.addEventListener\('esl-game-session', handleGameSession\)/);
+  assert.match(component, /detail\.event === 'paused' \? 'santa-run:pause' : 'santa-run:resume'/);
   assert.match(route, /santarun:\s*\['\/assets\/games\/santa-run\/santa-run-splash-desktop\.webp',\s*'\/assets\/games\/santa-run\/santa-run-splash-phone\.webp'\]/);
   assert.match(route, /gameId === 'santarun'[\s\S]*?window\.matchMedia\('\(max-width: 700px\) and \(orientation: portrait\)'\)\.matches/);
+  assert.match(game, /if\(window\.top===window\.self\)window\.location\.replace\('\/games\/santarun'\)/);
   assert.match(game, /<source media="\(max-width: 700px\) and \(orientation: portrait\)" srcset="\/assets\/games\/santa-run\/santa-run-splash-phone\.webp">/);
   assert.match(game, /<img src="\/assets\/games\/santa-run\/santa-run-splash-desktop\.webp"/);
   assert.match(game, /\.splash-art img\{object-fit:fill;object-position:center\}/);
@@ -661,6 +666,12 @@ test('Santa Run is registered and reports validated iframe completions', () => {
   assert.match(game, /id="normalModeBtn"/);
   assert.match(game, /id="eslModeBtn"/);
   assert.match(game, /id="duelModeBtn"/);
+  assert.match(game, /id="cardDuelModeBtn"/);
+  assert.doesNotMatch(game, /gameNavbar|muteBtn|homeBtn|pauseBtn/);
+  assert.match(game, /window\.addEventListener\('message'/);
+  assert.match(game, /event\.source !== window\.parent/);
+  assert.match(game, /event\.data\.type === 'santa-run:pause'/);
+  assert.match(game, /id="cardDuelControls"/);
   assert.match(game, /Endless running\. See how far you can go\./);
   assert.match(game, /Answer Christmas questions at checkpoints\./);
   assert.match(game, /id="duelName1"/);
@@ -680,7 +691,65 @@ test('Santa Run is registered and reports validated iframe completions', () => {
   assert.match(game, /if \(k === 'KeyS'\) setDuck\(true, 0\)/);
   assert.match(game, /if \(k === 'ArrowUp'\) pressJump\(1\)/);
   assert.match(game, /if \(k === 'ArrowDown'\) setDuck\(true, 1\)/);
-  assert.doesNotMatch(game, /DUEL_CARDS|chooseDuelCard/);
+  assert.match(game, /const CARD_DUEL_GOAL = 18/);
+  assert.match(game, /const CARD_DUEL_CARDS = \[5, -2, 0\]/);
+  assert.match(game, /data-card-index="0" aria-label="Card 1, face down"/);
+  assert.match(game, /data-card-index="1" aria-label="Card 2, face down"/);
+  assert.match(game, /data-card-index="2" aria-label="Card 3, face down"/);
+  assert.doesNotMatch(game, /<small>CHOOSE<\/small>/);
+  assert.match(game, /function shuffleCardDuelDeck\(\)/);
+  assert.match(game, /cardDuelDeck = shuffleCardDuelDeck\(\)/);
+  assert.match(game, /function renderCardDuelCards\(\)/);
+  assert.match(game, /cardDuelRevealedIndex = cardIndex/);
+  assert.match(game, /cardDuelRevealTimer = CARD_DUEL_REVEAL_DURATION/);
+  assert.match(game, /function updateCardDuelProgress\(\)/);
+  assert.match(game, /cardDuelP1Fill/);
+  assert.match(game, /cardDuelP2Fill/);
+  assert.match(game, /function updateCardDuel\(dt\)/);
+  assert.match(game, /function chooseCardDuelCard\(cardIndex\)/);
+  assert.match(game, /function resolveCardDuelCard\(stepChange\)/);
+  assert.match(game, /if \(runMode !== 'cardDuel'\) drawDuelHud\(player, index\)/);
+  assert.match(game, /player\.steps = Math\.max\(0, player\.steps \+ stepChange\)/);
+  assert.match(game, /if \(player\.steps >= CARD_DUEL_GOAL\)/);
+  assert.match(game, /cardDuelTurn = 1 - cardDuelTurn/);
+  assert.match(game, /player\.cardEffect = stepChange > 0 \? 'boost' : stepChange < 0 \? 'slip' : 'frozen'/);
+  assert.match(game, /function drawCardDuelFinishArch\(\)/);
+  assert.match(game, /victory: \{ color: '#ffcf4a' \}/);
+  assert.doesNotMatch(game, /effect\.emoji|duelWinnerCrown|duel-winner-crown/);
+  assert.match(game, /ctx\.shadowBlur = 30;[\s\S]*?ctx\.fillStyle = effect\.color;[\s\S]*?ctx\.fill\(\)/);
+  assert.doesNotMatch(game, /ctx\.strokeStyle = effect\.color/);
+  assert.match(game, /lastObstaclePatternKey: null/);
+  assert.match(game, /pool\.filter\(candidate => patternKey\(candidate\) !== player\.lastObstaclePatternKey\)/);
+  assert.match(game, /const CARD_DUEL_JUMP_V = -720/);
+  assert.match(game, /const CARD_DUEL_GRAVITY = 1800/);
+  assert.match(game, /const CARD_DUEL_VICTORY_DURATION = 4/);
+  assert.match(game, /cardDuelVictoryTimer = CARD_DUEL_VICTORY_DURATION/);
+  assert.match(game, /const CARD_DUEL_WORLD_SCALE = 0\.85/);
+  assert.match(game, /function drawCardDuelRunner\(/);
+  assert.match(game, /function drawCardDuelObstacle\(/);
+  assert.match(game, /ctx\.scale\(CARD_DUEL_WORLD_SCALE, CARD_DUEL_WORLD_SCALE\)/);
+  assert.match(game, /cardDuelWinningPlayer = player\.steps \+ stepChange >= CARD_DUEL_GOAL \? cardDuelTurn : null/);
+  assert.match(game, /cardDuelVictoryStartX = startX;\s*player\.runner\.x = cardDuelVictoryStartX;\s*cardDuelVictoryTargetX = Math\.max\(cardDuelVictoryStartX, lane\.width - 58 - SANTA_W \/ 2\)/);
+  assert.match(game, /player\.obstacles = \[\]/);
+  assert.match(game, /if \(cardDuelWinningPlayer === index\) \{\s*player\.obstacles = \[\];\s*player\.nextSpawnDist = Infinity/);
+  assert.match(game, /cardDuelVictoryTimer = Math\.max\(0, cardDuelVictoryTimer - dt\)/);
+  assert.match(game, /winner\.runner\.x = cardDuelVictoryStartX[\s\S]*?progress \* progress/);
+  assert.match(game, /if \(runMode === 'cardDuel'\) return Math\.max\(96, laneHeight - 12\)/);
+  assert.match(game, /const jumpObstacle = approaching\.find\(obstacle => obstacle\.type !== 'fly' && !obstacle\.autoJumped\)/);
+  assert.match(game, /const approachX = runner\.x \+ SANTA_W \+ gameSpeed \* 0\.1/);
+  assert.match(game, /jumpObstacle\.autoJumped = true/);
+  assert.match(game, /runner\.vy = CARD_DUEL_JUMP_V/);
+  assert.match(game, /id="duelWinnerTrophy" src="\/assets\/games\/santa-run\/santa-run-trophy\.webp"/);
+  assert.match(game, /classList\.toggle\('card-duel-victory', runMode === 'cardDuel'\)/);
+  assert.match(game, /if \(runMode === 'cardDuel'\) drawCardDuelObstacle\(obstacle, t\)/);
+  assert.match(game, /drawSpriteFit\(sprites\.moon, mx, my, 72, 72\)/);
+  assert.match(game, /drawSpriteFit\(sprites\.clouds/);
+  assert.doesNotMatch(game, /snowGround|santa-run-snow-ground/);
+  assert.match(game, /ctx\.ellipse\(px, groundY, 34, 6/);
+  assert.match(nextConfig, /source: '\/games\/:path\*'[\s\S]*?source: '\/games\/santa-run\/index\.html'[\s\S]*?no-store, no-cache, must-revalidate, proxy-revalidate/);
+  assert.match(game, /drawSpriteFit\(sprites\.snowflake/);
+  assert.match(game, /drawSpriteGround\(sprites\.finishArch/);
+  assert.match(game, /runner\.ducking = runner\.onGround && approaching\.some\(obstacle => obstacle\.type === 'fly'\)/);
   assert.match(game, /distance = runMode === 'esl' \? Math\.min\(RUN_LENGTH \* 10, distance \+ gameSpeed \* dt\) : distance \+ gameSpeed \* dt/);
   assert.match(game, /if \(runMode === 'esl' && gameState === 'playing' && distance \/ 10 >= nextQuizMeter\)/);
   assert.match(game, /Santa puts the presents ___ the tree\./);
@@ -738,6 +807,11 @@ test('Santa Run is registered and reports validated iframe completions', () => {
     'santa-run-power-shield.webp',
     'santa-run-power-magnet.webp',
     'santa-run-power-double-score.webp',
+    'santa-run-snowflake.webp',
+    'santa-run-moon.webp',
+    'santa-run-finish-arch.webp',
+    'santa-run-trophy.webp',
+    'santa-run-clouds.webp',
   ]) {
     assert.ok(fs.existsSync(path.join(root, 'public/assets/games/santa-run', asset)), `Missing Santa Run sprite: ${asset}`);
   }
