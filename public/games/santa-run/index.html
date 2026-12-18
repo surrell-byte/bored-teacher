@@ -43,6 +43,13 @@ body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;-webkit-us
 .pills{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:16px 0 20px}
 .pill{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;background:rgba(255,213,79,.1);border:1px solid rgba(255,213,79,.3);color:var(--gold);font:700 13px var(--mono);letter-spacing:.08em}
 .menu-panel{max-width:460px;max-height:calc(100dvh - 28px);overflow-y:auto}
+.how-to-panel{max-width:620px;max-height:calc(100dvh - 28px);overflow-y:auto;text-align:left}
+.how-to-panel h2{text-align:center}
+.how-to-overview,.how-to-mode{margin-top:16px;color:#d7e6fa;font-size:13px;line-height:1.55}
+.how-to-overview ul,.how-to-mode ol{display:grid;gap:8px;margin:12px 0 0;padding-left:22px}
+.how-to-mode h3{margin:0;color:var(--gold);font-size:17px}
+.how-to-mode[hidden],#howToPlayOverview[hidden],#howToPlayContinue[hidden]{display:none!important}
+.how-to-panel>.btn{margin-top:16px}
 .menu-modes{display:grid;gap:9px;margin:0 0 12px}
 .mode-btn{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:70px;padding:12px 15px;border:1.5px solid rgba(150,190,235,.3);border-radius:15px;background:rgba(120,160,215,.12);color:#e8f2ff;text-align:left;letter-spacing:normal}
 .mode-btn-primary{border-color:rgba(255,213,79,.52);background:linear-gradient(180deg,rgba(239,68,68,.96),rgba(185,28,28,.96));box-shadow:0 6px 18px rgba(185,28,28,.3)}
@@ -190,11 +197,61 @@ body.card-duel-on #cardDuelControls{display:block}
         <span class="mode-btn-copy"><strong>2-Player Card Duel</strong><small>Take turns choosing cards. First to 18 steps wins.</small></span><span class="mode-btn-arrow" aria-hidden="true">›</span>
       </button>
     </div>
+    <button class="btn btn-ghost" id="howToPlayBtn" type="button">HOW TO PLAY</button>
     <div class="menu-row">
       <button class="btn btn-ghost" id="menuSound">🔊 SOUND</button>
       <button class="btn btn-ghost" id="editProfile">✏️ PROFILE</button>
     </div>
     <p class="hint">SWIPE ↑ JUMP · SWIPE ↓ DUCK · P PAUSE · M MUTE<br>KEYBOARD: SPACE/↑ JUMP · ↓ DUCK · 2P: W/S vs ↑/↓</p>
+  </div>
+</section>
+
+<section class="screen" id="howToPlayScreen">
+  <div class="panel how-to-panel" role="dialog" aria-modal="true" aria-labelledby="howToPlayTitle">
+    <h2 id="howToPlayTitle">How to play</h2>
+    <div id="howToPlayOverview" class="how-to-overview">
+      <p>Choose a mode to see its instructions before you start. You can reopen this guide from the game menu.</p>
+      <ul>
+        <li><strong>Normal Run:</strong> dodge hazards and collect coins and power-ups.</li>
+        <li><strong>ESL Run:</strong> run to checkpoints, answer questions, and reach the finish.</li>
+        <li><strong>2-Player Race:</strong> race together and avoid obstacles.</li>
+        <li><strong>2-Player Card Duel:</strong> take turns choosing cards to reach the finish first.</li>
+      </ul>
+    </div>
+    <section class="how-to-mode" data-mode="normal" hidden>
+      <h3>Normal Run</h3>
+      <ol>
+        <li>Swipe up to jump and swipe down to duck. On a keyboard, use Space or ↑ to jump and ↓ to duck.</li>
+        <li>Avoid presents, snowmen, candy canes, and flying gifts.</li>
+        <li>Collect coins and power-ups to boost your run.</li>
+      </ol>
+    </section>
+    <section class="how-to-mode" data-mode="esl" hidden>
+      <h3>ESL Run</h3>
+      <ol>
+        <li>Swipe up to jump and swipe down to duck while you run.</li>
+        <li>Answer a question every 500 metres. Correct answers earn 200 points.</li>
+        <li>Keep going through all five stages to finish the 5,000-metre run.</li>
+      </ol>
+    </section>
+    <section class="how-to-mode" data-mode="duel" hidden>
+      <h3>2-Player Race</h3>
+      <ol>
+        <li>Player 1 uses W/S and Player 2 uses ↑/↓ on a keyboard.</li>
+        <li>On touch screens, each player swipes up to jump and down to duck in their half of the screen.</li>
+        <li>Dodge obstacles, collect shields, and race to the finish.</li>
+      </ol>
+    </section>
+    <section class="how-to-mode" data-mode="cardDuel" hidden>
+      <h3>2-Player Card Duel</h3>
+      <ol>
+        <li>Take turns choosing one of the three cards.</li>
+        <li>Cards move your runner forward, backward, or leave you in place.</li>
+        <li>The first player to reach 18 steps wins.</li>
+      </ol>
+    </section>
+    <button class="btn btn-primary" id="howToPlayContinue" type="button" hidden>CONTINUE</button>
+    <button class="btn btn-ghost" id="howToPlayBack" type="button">BACK TO MODES</button>
   </div>
 </section>
 
@@ -433,7 +490,7 @@ body.card-duel-on #cardDuelControls{display:block}
 
   /* ---------- state ---------- */
   let W = 0, H = 0, groundY = 0, dpr = 1;
-  let screen = 'splash';          // splash | user | menu | duelSetup | duelOver | game | pause | over
+  let screen = 'splash';          // splash | user | menu | howToPlay | duelSetup | duelOver | game | pause | over
   let gameState = 'idle';         // idle | playing | quiz | paused | over
   let santa, obstacles = [], items = [], parts = [], flakes = [], stars = [];
   let elapsed = 0, distance = 0, score = 0, scoreAcc = 0, bonus = 0, runCoins = 0, phase = 0;
@@ -444,6 +501,8 @@ body.card-duel-on #cardDuelControls{display:block}
   let runPhase = 0, nextSpawnDist = 0, overAt = 0, snowTime = 0, lastTime = 0;
   let pendingAvatar = profile.avatar;
   let runMode = 'normal';
+  let pendingHowToMode = null;
+  const seenHowToModes = new Set();
   let duelSetupAvatars = [];
   let duelPlayers = [];
   let duelElapsed = 0, duelStatusAt = 0;
@@ -630,6 +689,42 @@ body.card-duel-on #cardDuelControls{display:block}
     toScreen('game');
     lastTime = performance.now();
     beep(660, 0.09, 'sine', 0.05, 990);
+  }
+  function launchMode(mode) {
+    if (mode === 'duel') openDuelSetup();
+    else if (mode === 'cardDuel') openDuelSetup('cardDuel');
+    else startGame(mode);
+  }
+  function showHowToPlay(mode = null) {
+    pendingHowToMode = mode;
+    $('howToPlayOverview').hidden = mode !== null;
+    document.querySelectorAll('.how-to-mode').forEach(section => {
+      section.hidden = section.dataset.mode !== mode;
+    });
+    $('howToPlayContinue').hidden = mode === null;
+    toScreen('howToPlay');
+    requestAnimationFrame(() => $(mode === null ? 'howToPlayBack' : 'howToPlayContinue').focus());
+  }
+  function requestMode(mode) {
+    if (seenHowToModes.has(mode)) {
+      launchMode(mode);
+      return;
+    }
+    showHowToPlay(mode);
+  }
+  function continueFromHowToPlay() {
+    if (pendingHowToMode === null) {
+      toScreen('menu');
+      return;
+    }
+    const mode = pendingHowToMode;
+    seenHowToModes.add(mode);
+    pendingHowToMode = null;
+    launchMode(mode);
+  }
+  function backFromHowToPlay() {
+    pendingHowToMode = null;
+    toScreen('menu');
   }
   function gameOver() {
     gameState = 'over';
@@ -1070,7 +1165,8 @@ body.card-duel-on #cardDuelControls{display:block}
     if (e.repeat) return;
     if (k === 'KeyM') { toggleMute(); return; }
     if (screen === 'splash') { advanceFromSplash(); return; }
-    if (screen === 'menu') { if (k === 'Space' || k === 'Enter') { e.preventDefault(); startGame('normal'); } return; }
+    if (screen === 'menu') { if (k === 'Space' || k === 'Enter') { e.preventDefault(); requestMode('normal'); } return; }
+    if (screen === 'howToPlay') { if (k === 'Escape') { e.preventDefault(); backFromHowToPlay(); } return; }
     if (screen === 'duelSetup' || screen === 'duelOver') {
       if (k === 'Escape') { e.preventDefault(); quitToMenu(); }
       return;
@@ -1159,10 +1255,13 @@ body.card-duel-on #cardDuelControls{display:block}
       x.setAttribute('aria-pressed', String(selected));
     });
   }));
-  $('normalModeBtn').addEventListener('click', () => startGame('normal'));
-  $('eslModeBtn').addEventListener('click', () => startGame('esl'));
-  $('duelModeBtn').addEventListener('click', openDuelSetup);
-  $('cardDuelModeBtn').addEventListener('click', () => openDuelSetup('cardDuel'));
+  $('normalModeBtn').addEventListener('click', () => requestMode('normal'));
+  $('eslModeBtn').addEventListener('click', () => requestMode('esl'));
+  $('duelModeBtn').addEventListener('click', () => requestMode('duel'));
+  $('cardDuelModeBtn').addEventListener('click', () => requestMode('cardDuel'));
+  $('howToPlayBtn').addEventListener('click', () => showHowToPlay());
+  $('howToPlayContinue').addEventListener('click', continueFromHowToPlay);
+  $('howToPlayBack').addEventListener('click', backFromHowToPlay);
   $('menuSound').addEventListener('click', toggleMute);
   $('editProfile').addEventListener('click', () => { openUserScreen(); toScreen('user'); });
   $('againBtn').addEventListener('click', () => startGame(runMode));

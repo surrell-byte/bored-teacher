@@ -150,6 +150,18 @@ export const GAME_CATALOG: Record<string, GameCatalogEntry> = {
     isNew: true,
     hasComponent: true,
   },
+  snowballshowdown: {
+    name: "Snowball Showdown",
+    icon: "☃️",
+    desc: "Take turns picking numbered tiles in a two-player Christmas duel. Land a hit, dodge a sneak attack, or get a harmless snowball.",
+    cover: "/assets/covers/tile-battle-cover.webp",
+    tag: { label: "Strategy", color: "tag-bio" },
+    badge: "2 Players",
+    difficulty: "Arcade",
+    barColor: "var(--blue)",
+    isNew: true,
+    hasComponent: true,
+  },
   generalknowledgequiz: {
     name: "General Knowledge Quiz",
     icon: "💰",

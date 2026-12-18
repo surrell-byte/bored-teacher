@@ -41,6 +41,7 @@ export const CHRISTMAS_COLLECTION_GAME_IDS = [
   'santashiddentreasure',
   'grinchgoldengift',
   'christmasfeast',
+  'snowballshowdown',
 ] as const;
 
 export const DEFAULT_PLAYER_AVATAR = '/assets/images/avatars/robot-avatar.webp';

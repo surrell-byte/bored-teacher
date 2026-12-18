@@ -150,7 +150,6 @@ const COPY = {
     foundWinningCane: (team) => `${team} found candy cane ${formatNumber(WINNING_SCORE, 'en')} and won!`,
     passing: 'Passing the turn…',
     questionTab: 'QUESTIONS',
-    rulesTab: 'RULES',
     questionPanel: 'Question panel',
     rulesPanel: 'Game rules',
     close: 'Close panel',
@@ -204,7 +203,6 @@ const COPY = {
     foundWinningCane: (team) => `${team} พบลูกอมไม้เท้าชิ้นที่ ${formatNumber(WINNING_SCORE, 'th')} และชนะ!`,
     passing: 'กำลังเปลี่ยนตา…',
     questionTab: 'คำถาม',
-    rulesTab: 'กติกา',
     questionPanel: 'แผงคำถาม',
     rulesPanel: 'กติกาเกม',
     close: 'ปิดแผง',
@@ -258,7 +256,6 @@ const COPY = {
     foundWinningCane: (team) => `${team}找到了第${formatNumber(WINNING_SCORE, 'zh')}根拐杖糖并赢得本轮！`,
     passing: '正在轮换回合…',
     questionTab: '问题',
-    rulesTab: '规则',
     questionPanel: '问题面板',
     rulesPanel: '游戏规则',
     close: '关闭面板',
@@ -357,6 +354,9 @@ export default function SantasHiddenTreasure({ onComplete, language = 'en', star
   const [feedback, setFeedback] = useState('');
   const [selectedAnswer, setSelectedAnswer] = useState(null);
   const [activePanel, setActivePanel] = useState('questions');
+  const [seenInstructionModes, setSeenInstructionModes] = useState([]);
+  const [howToPlayOpen, setHowToPlayOpen] = useState(false);
+  const [startAfterInstructions, setStartAfterInstructions] = useState(false);
   const [winner, setWinner] = useState(null);
   const [correctAnswers, setCorrectAnswers] = useState(0);
   const [answeredQuestions, setAnsweredQuestions] = useState(0);
@@ -432,6 +432,22 @@ export default function SantasHiddenTreasure({ onComplete, language = 'en', star
   }, [answeredQuestions, correctAnswers, onComplete, teams, winner]);
 
   function startGame() {
+    if (!seenInstructionModes.includes(playMode)) {
+      setStartAfterInstructions(true);
+      setHowToPlayOpen(true);
+      return;
+    }
+    startGameNow();
+  }
+
+  function continueFromHowToPlay() {
+    setSeenInstructionModes((modes) => modes.includes(playMode) ? modes : [...modes, playMode]);
+    setHowToPlayOpen(false);
+    if (startAfterInstructions) startGameNow();
+    setStartAfterInstructions(false);
+  }
+
+  function startGameNow() {
     window.clearTimeout(timerRef.current);
     const names = teamNames.map((name, index) => {
       const trimmed = name.trim();
@@ -575,6 +591,16 @@ export default function SantasHiddenTreasure({ onComplete, language = 'en', star
             ))}
           </div>
           <button className="sht-start-button" type="button" onClick={startGame}>{copy.start} <span aria-hidden="true">→</span></button>
+          <button
+            className="sht-how-to-play-button"
+            type="button"
+            onClick={() => {
+              setStartAfterInstructions(false);
+              setHowToPlayOpen(true);
+            }}
+          >
+            {copy.howToPlay}
+          </button>
         </section>
       ) : (
         <>
@@ -643,7 +669,7 @@ export default function SantasHiddenTreasure({ onComplete, language = 'en', star
 
           <div className="sht-tab-buttons" aria-label={copy.howToPlay}>
             {playMode === 'esl' && <button type="button" className={activePanel === 'questions' ? 'is-selected' : ''} onClick={() => setActivePanel(activePanel === 'questions' ? null : 'questions')}>{copy.questionTab}</button>}
-            <button type="button" className={activePanel === 'rules' ? 'is-selected' : ''} onClick={() => setActivePanel(activePanel === 'rules' ? null : 'rules')}>{copy.rulesTab}</button>
+            <button type="button" className={activePanel === 'rules' ? 'is-selected' : ''} onClick={() => setActivePanel(activePanel === 'rules' ? null : 'rules')}>{copy.howToPlay}</button>
           </div>
 
           {activePanel && (
@@ -718,6 +744,34 @@ export default function SantasHiddenTreasure({ onComplete, language = 'en', star
           )}
         </div>
         </>
+      )}
+      {howToPlayOpen && (
+        <div className="sht-how-to-play-backdrop">
+          <section className="sht-how-to-play-card sht-glass-panel" role="dialog" aria-modal="true" aria-labelledby="sht-how-to-play-title">
+            <button
+              className="sht-panel-close"
+              type="button"
+              aria-label={copy.close}
+              onClick={() => {
+                setHowToPlayOpen(false);
+                setStartAfterInstructions(false);
+              }}
+            >
+              ×
+            </button>
+            <h2 id="sht-how-to-play-title">{copy.howToPlay}</h2>
+            <p className="sht-how-to-play-goal">{copy.goal}</p>
+            <ol className="sht-rules-list">
+              {playMode === 'esl' ? <li>{copy.eslRule}</li> : <li>{copy.regularRule}</li>}
+              <li>{copy.findRule}</li>
+              <li>{copy.winRule}</li>
+            </ol>
+            <p className="sht-panel-hint">{copy.keepPlaying}</p>
+            <button className="sht-start-button" type="button" onClick={continueFromHowToPlay}>
+              {startAfterInstructions ? copy.start : copy.close}
+            </button>
+          </section>
+        </div>
       )}
     </main>
   );

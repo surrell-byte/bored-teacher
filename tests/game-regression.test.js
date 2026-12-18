@@ -26,7 +26,7 @@ test('Christmas Collection appears above featured games on the Hub and Games pag
   const collection = constants.match(/export const CHRISTMAS_COLLECTION_GAME_IDS = \[([\s\S]*?)\] as const;/);
 
   assert.ok(collection, 'Christmas Collection game IDs should be configured');
-  for (const gameId of ['santarun', 'santashiddentreasure', 'grinchgoldengift', 'christmasfeast']) {
+  for (const gameId of ['santarun', 'santashiddentreasure', 'grinchgoldengift', 'christmasfeast', 'snowballshowdown']) {
     assert.match(collection[1], new RegExp(`'${gameId}'`), `${gameId} should be in the Christmas Collection`);
   }
   assert.ok(hub.indexOf('The Christmas Collection') < hub.indexOf('Featured Games'));
@@ -609,7 +609,13 @@ test('Christmas Feast uses matching mode buttons and sends desktop quiz art besi
   const component = read('games/christmas-feast/ChristmasFeastChallenge.jsx');
   const styles = read('games/christmas-feast/christmas-feast.css');
 
-  assert.equal((component.match(/className="christmas-primary-btn" onClick=\{start(?:Learning|VocabularyQuiz|GeneralQuiz)\}/g) || []).length, 3);
+  assert.equal((component.match(/className="christmas-primary-btn" onClick=\{\(\) => requestMode\("(?:learn|vocabulary|general)"\)\}/g) || []).length, 3);
+  assert.match(component, /const HOW_TO_PLAY_COPY =/);
+  assert.match(component, /const requestMode = \(mode\) =>/);
+  assert.match(component, /if \(seenInstructionModes\.includes\(mode\)\)/);
+  assert.match(component, /className="christmas-how-to-play-backdrop"/);
+  assert.match(component, /role="dialog" aria-modal="true" aria-labelledby="christmas-how-to-play-title"/);
+  assert.match(styles, /\.christmas-how-to-play-backdrop\s*\{/);
   assert.match(component, /<div className="question-content">/);
   assert.match(component, /questionSprite && <Image className="question-food-art"/);
   assert.match(component, /<section className="question-card">[\s\S]*?<div className="question-card-header">[\s\S]*?<div className="question-category">[\s\S]*?<div className="quiz-topline">/);
@@ -677,9 +683,9 @@ test('Christmas Feast provides bilingual learning cards and a separate vocabular
     assert.ok(question.question && question.th && question.zh);
     assert.equal(question.options[question.answer], items.find((item) => item.id === question.spriteId).label);
   }
-  assert.match(component, /onClick=\{startLearning\}/);
-  assert.match(component, /onClick=\{startVocabularyQuiz\}/);
-  assert.match(component, /onClick=\{startGeneralQuiz\}/);
+  assert.match(component, /onClick=\{\(\) => requestMode\("learn"\)\}/);
+  assert.match(component, /onClick=\{\(\) => requestMode\("vocabulary"\)\}/);
+  assert.match(component, /onClick=\{\(\) => requestMode\("general"\)\}/);
   assert.match(component, /gameMode === "learn"/);
 });
 
@@ -855,7 +861,7 @@ test('Santa Run is registered and reports validated iframe completions', async (
   assert.match(route, /'santarun'/);
   assert.match(component, /event\.origin !== window\.location\.origin/);
   assert.match(component, /event\.source !== frameRef\.current\?\.contentWindow/);
-  assert.match(component, /src="\/games\/santa-run\/index\.html\?v=10"/);
+  assert.match(component, /src="\/games\/santa-run\/index\.html\?v=11"/);
   assert.match(component, /window\.addEventListener\('esl-game-session', handleGameSession\)/);
   assert.match(component, /detail\.event === 'paused' \? 'santa-run:pause' : 'santa-run:resume'/);
   assert.match(route, /santarun:\s*\['\/assets\/games\/santa-run\/santa-run-splash-desktop\.webp\?v=9',\s*'\/assets\/games\/santa-run\/santa-run-splash-phone\.webp\?v=9'\]/);
@@ -882,6 +888,14 @@ test('Santa Run is registered and reports validated iframe completions', async (
   assert.match(game, /event\.source !== window\.parent/);
   assert.match(game, /event\.data\.type === 'santa-run:pause'/);
   assert.match(game, /id="cardDuelControls"/);
+  assert.match(game, /id="howToPlayBtn"/);
+  assert.match(game, /id="howToPlayScreen"/);
+  assert.match(game, /const seenHowToModes = new Set\(\)/);
+  assert.match(game, /if \(seenHowToModes\.has\(mode\)\)/);
+  assert.match(game, /function showHowToPlay\(mode = null\)/);
+  for (const mode of ['normal', 'esl', 'duel', 'cardDuel']) {
+    assert.match(game, new RegExp(`data-mode="${mode}"`));
+  }
   assert.match(game, /Endless running\. See how far you can go\./);
   assert.match(game, /Answer Christmas questions at checkpoints\./);
   assert.match(game, /id="duelName1"/);

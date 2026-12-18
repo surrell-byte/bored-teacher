@@ -53,6 +53,39 @@ const translations = {
   zh: { title: "圣诞美食挑战", subtitle: "你对圣诞节美食了解多少？", learnVocab: "学习食物和饮品词汇", vocabQuiz: "词汇测验", generalQuiz: "常识挑战", learnTitle: "食物和饮品词汇", previous: "上一张", nextCard: "下一张", back: "返回模式选择", foodGallery: "查看全部 30 张节日食物图片", question: "问题", score: "得分", streak: "连续答对", next: "下一题", finish: "查看成绩", correct: "答对了！", incorrect: "再试一次！", explanation: "你知道吗？", playAgain: "再玩一次", complete: "挑战完成！", result: "你的最终得分", home: "主菜单", points: "分数", outOf: "满分" }
 };
 
+const HOW_TO_PLAY_COPY = {
+  en: {
+    title: "How to play",
+    start: "LET'S GO",
+    back: "BACK TO MODES",
+    modes: {
+      learn: { title: "Food & Drink Vocabulary", steps: ["Browse the illustrated food cards.", "Use Previous and Next to explore all 30 foods and drinks.", "Choose Back to Modes when you are ready for a quiz."] },
+      vocabulary: { title: "Vocabulary Quiz", steps: ["Choose the best answer for each food and drink question.", "Earn 100 points for each correct answer.", "Read the explanation, then continue to the next question."] },
+      general: { title: "General Knowledge Quiz", steps: ["Answer 15 questions about Christmas meals and traditions.", "Earn 100 points for each correct answer.", "Read the explanation, then continue. Your score appears at the end."] }
+    }
+  },
+  th: {
+    title: "วิธีเล่น",
+    start: "เริ่มเลย",
+    back: "กลับไปเลือกโหมด",
+    modes: {
+      learn: { title: "คำศัพท์อาหารและเครื่องดื่ม", steps: ["ดูบัตรภาพอาหารและเครื่องดื่ม", "ใช้ปุ่มก่อนหน้าและถัดไปเพื่อดูภาพทั้งหมด 30 รายการ", "เลือกกลับไปเลือกโหมดเมื่อต้องการทำแบบทดสอบ"] },
+      vocabulary: { title: "แบบทดสอบคำศัพท์", steps: ["เลือกคำตอบที่ดีที่สุดสำหรับคำถามเกี่ยวกับอาหารและเครื่องดื่ม", "ได้ 100 คะแนนสำหรับคำตอบที่ถูกแต่ละข้อ", "อ่านคำอธิบายแล้วไปยังคำถามถัดไป"] },
+      general: { title: "แบบทดสอบความรู้ทั่วไป", steps: ["ตอบคำถาม 15 ข้อเกี่ยวกับอาหารและประเพณีคริสต์มาส", "ได้ 100 คะแนนสำหรับคำตอบที่ถูกแต่ละข้อ", "อ่านคำอธิบายแล้วตอบต่อ คะแนนจะแสดงเมื่อจบเกม"] }
+    }
+  },
+  zh: {
+    title: "玩法说明",
+    start: "开始游戏",
+    back: "返回模式选择",
+    modes: {
+      learn: { title: "食物和饮品词汇", steps: ["浏览食物和饮品图片卡。", "使用上一张和下一张浏览全部 30 种食物和饮品。", "准备好测验后，选择返回模式。"] },
+      vocabulary: { title: "词汇测验", steps: ["为每道食物和饮品题目选择最佳答案。", "每答对一题获得 100 分。", "阅读说明，然后继续下一题。"] },
+      general: { title: "常识挑战", steps: ["回答 15 道关于圣诞美食和传统的问题。", "每答对一题获得 100 分。", "阅读说明后继续作答，结束时查看总分。"] }
+    }
+  }
+};
+
 export default function ChristmasFeastChallenge({ onComplete, language = "en" }) {
   const [gameStarted, setGameStarted] = useState(false);
   const [gameFinished, setGameFinished] = useState(false);
@@ -66,6 +99,9 @@ export default function ChristmasFeastChallenge({ onComplete, language = "en" })
   const [bestStreak, setBestStreak] = useState(0);
   const [answers, setAnswers] = useState([]);
   const [answerOrders, setAnswerOrders] = useState([]);
+  const [instructionMode, setInstructionMode] = useState(null);
+  const [seenInstructionModes, setSeenInstructionModes] = useState([]);
+  const [howToPlayOpen, setHowToPlayOpen] = useState(false);
 
   const t = translations[language];
   const activeQuestions = gameMode === "vocabulary" ? vocabularyQuestions : questions;
@@ -75,6 +111,7 @@ export default function ChristmasFeastChallenge({ onComplete, language = "en" })
   const progress = ((currentQuestion + (selectedAnswer !== null ? 1 : 0)) / totalQuestions) * 100;
   const correctCount = answers.filter((answer) => answer.correct).length;
   const learningItem = FOOD_ITEMS[learningIndex];
+  const howToPlayCopy = HOW_TO_PLAY_COPY[language];
 
   const getQuestionText = (q) => language === "en" ? q.question : q[language];
   const getOptions = (q) => language === "th" ? q.thOptions : language === "zh" ? q.zhOptions : q.options;
@@ -117,6 +154,35 @@ export default function ChristmasFeastChallenge({ onComplete, language = "en" })
     setGameFinished(false);
     setLearningIndex(0);
     setSelectedAnswer(null);
+  };
+
+  const launchMode = (mode) => {
+    if (mode === "learn") startLearning();
+    else if (mode === "vocabulary") startVocabularyQuiz();
+    else startGeneralQuiz();
+  };
+
+  const requestMode = (mode) => {
+    if (seenInstructionModes.includes(mode)) {
+      launchMode(mode);
+      return;
+    }
+    setInstructionMode(mode);
+    setHowToPlayOpen(true);
+  };
+
+  const closeHowToPlay = () => {
+    setHowToPlayOpen(false);
+    setInstructionMode(null);
+  };
+
+  const continueFromHowToPlay = () => {
+    const mode = instructionMode;
+    setHowToPlayOpen(false);
+    setInstructionMode(null);
+    if (!mode) return;
+    setSeenInstructionModes((modes) => modes.includes(mode) ? modes : [...modes, mode]);
+    launchMode(mode);
   };
 
   const returnToModes = () => {
@@ -226,10 +292,11 @@ export default function ChristmasFeastChallenge({ onComplete, language = "en" })
           </details>
           <div className="intro-details"><div><strong>15</strong><span>Questions</span></div><div><strong>100</strong><span>Points each</span></div><div><strong>3</strong><span>Languages</span></div></div>
           <div className="intro-mode-actions">
-            <button className="christmas-primary-btn" onClick={startLearning}>{t.learnVocab}</button>
-            <button className="christmas-primary-btn" onClick={startVocabularyQuiz}>{t.vocabQuiz}</button>
-            <button className="christmas-primary-btn" onClick={startGeneralQuiz}>{t.generalQuiz}</button>
+            <button className="christmas-primary-btn" onClick={() => requestMode("learn")}>{t.learnVocab}</button>
+            <button className="christmas-primary-btn" onClick={() => requestMode("vocabulary")}>{t.vocabQuiz}</button>
+            <button className="christmas-primary-btn" onClick={() => requestMode("general")}>{t.generalQuiz}</button>
           </div>
+          <button className="christmas-secondary-btn intro-how-to-play" onClick={() => { setInstructionMode(null); setHowToPlayOpen(true); }}>{howToPlayCopy.title}</button>
           <div className="intro-footer">A little learning. A lot of Christmas cheer.</div>
         </main>
       ) : gameMode === "learn" ? (
@@ -301,6 +368,26 @@ export default function ChristmasFeastChallenge({ onComplete, language = "en" })
           </section>
           <div className="quiz-bottom-note"><span>⌨️</span> Press 1–4 to choose an answer · Enter to continue</div>
         </main>
+      )}
+      {howToPlayOpen && (
+        <div className="christmas-how-to-play-backdrop">
+          <section className="christmas-how-to-play-card" role="dialog" aria-modal="true" aria-labelledby="christmas-how-to-play-title">
+            <button className="christmas-how-to-play-close" type="button" aria-label={howToPlayCopy.back} onClick={closeHowToPlay}>×</button>
+            <div className="intro-eyebrow">🎄</div>
+            <h2 id="christmas-how-to-play-title">{howToPlayCopy.title}</h2>
+            {(instructionMode ? [instructionMode] : Object.keys(howToPlayCopy.modes)).map((mode) => (
+              <section className="christmas-how-to-play-mode" key={mode}>
+                <h3>{howToPlayCopy.modes[mode].title}</h3>
+                <ol>
+                  {howToPlayCopy.modes[mode].steps.map((step) => <li key={step}>{step}</li>)}
+                </ol>
+              </section>
+            ))}
+            <button className="christmas-primary-btn" type="button" onClick={instructionMode ? continueFromHowToPlay : closeHowToPlay}>
+              {instructionMode ? howToPlayCopy.start : howToPlayCopy.back}
+            </button>
+          </section>
+        </div>
       )}
       <footer className="christmas-footer"><span>❄</span> SPREAD A LITTLE CHRISTMAS CHEER <span>❄</span></footer>
     </div>

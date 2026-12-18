@@ -77,6 +77,11 @@ test('Santa’s Hidden Treasure uses 30 hats, three hidden canes, and a portrait
   assert.match(component, /const HIDDEN_CANE_COUNT = 3;/);
   assert.match(component, /const WINNING_SCORE = 3;/);
   assert.match(component, /if \(hasCane && nextScore === WINNING_SCORE\)/);
+  assert.match(component, /seenInstructionModes\.includes\(playMode\)/);
+  assert.match(component, /className="sht-how-to-play-button"/);
+  assert.match(component, /className="sht-how-to-play-backdrop"[\s\S]*?role="dialog" aria-modal="true"/);
+  assert.match(component, /className="sht-tab-buttons"[^>]*>[\s\S]*?\{copy\.howToPlay\}/);
+  assert.match(styles, /\.sht-how-to-play-backdrop\s*\{/);
   assert.doesNotMatch(component, /hatsChecked|of \{formatNumber\(total/);
   assert.match(styles, /grid-template-columns:\s*repeat\(5,\s*minmax\(0,\s*1fr\)\)/);
   assert.match(styles, /grid-template-rows:\s*repeat\(6,\s*minmax\(0,\s*1fr\)\)/);

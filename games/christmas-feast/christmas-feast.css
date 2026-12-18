@@ -94,6 +94,17 @@
 .intro-footer { margin-top: 28px; color: rgba(255,255,255,.45); font-size: 11px; }
 .intro-mode-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin: 24px auto 0; }
 .intro-mode-actions > button { flex: 1 1 190px; max-width: 320px; min-width: 0; margin: 0; padding-inline: 16px; letter-spacing: .5px; }
+.intro-how-to-play { margin-top: 16px; }
+.christmas-how-to-play-backdrop { position: fixed; z-index: 20; inset: 0; display: grid; place-items: center; padding: 16px; background: rgba(5, 18, 14, .78); }
+.christmas-how-to-play-card { position: relative; width: min(620px, 100%); max-height: calc(100dvh - 32px); overflow: auto; padding: clamp(24px, 5vw, 42px); border: 1px solid rgba(244, 201, 107, .5); border-radius: 24px; color: #fff; background: linear-gradient(145deg, #173b31, #102720); box-shadow: 0 24px 70px rgba(0, 0, 0, .45); }
+.christmas-how-to-play-card .intro-eyebrow { margin-bottom: 5px; }
+.christmas-how-to-play-card h2 { margin: 0 32px 18px 0; font-family: "Outfit", sans-serif; font-size: clamp(28px, 5vw, 40px); line-height: 1.1; }
+.christmas-how-to-play-mode { margin: 14px 0; padding: 14px 16px; border: 1px solid rgba(255, 255, 255, .13); border-radius: 14px; background: rgba(255, 255, 255, .06); }
+.christmas-how-to-play-mode h3 { margin: 0 0 8px; color: var(--christmas-gold); font-size: 15px; }
+.christmas-how-to-play-mode ol { display: grid; gap: 6px; margin: 0; padding-left: 22px; color: rgba(255, 255, 255, .86); font-size: 13px; line-height: 1.5; }
+.christmas-how-to-play-card > .christmas-primary-btn { display: flex; width: 100%; margin-top: 18px; }
+.christmas-how-to-play-close { position: absolute; top: 10px; right: 12px; width: 38px; height: 38px; border: 0; border-radius: 50%; color: #fff; background: rgba(255, 255, 255, .1); font-size: 25px; cursor: pointer; }
+.christmas-how-to-play-close:focus-visible { outline: 3px solid var(--christmas-gold); outline-offset: 3px; }
 .christmas-quiz { width: 100%; max-width: 1100px; margin: auto; position: relative; z-index: 1; animation: christmasAppear .5s ease both; }
 .quiz-mode-label { margin-bottom: 10px; color: var(--christmas-gold); font-size: 11px; font-weight: 900; letter-spacing: 1.5px; text-align: center; }
 .christmas-learning { width: 100%; max-width: 1100px; margin: auto; position: relative; z-index: 1; text-align: center; animation: christmasAppear .5s ease both; }

@@ -207,6 +207,7 @@
 
 .sht-start-button:hover { filter: brightness(1.06); transform: translateY(-1px); }
 .sht-welcome > .sht-start-button { width: min(320px, 100%); margin-top: 24px; }
+.sht-welcome > .sht-how-to-play-button { display: block; width: min(320px, 100%); margin: 12px auto 0; }
 .sht-game-layout {
   position: relative;
   display: flex;
@@ -400,6 +401,12 @@
 .sht-panel-hint { margin: 12px 0 0; color: #678393; font-size: .72rem; font-weight: 750; line-height: 1.4; }
 .sht-rules-list { display: grid; gap: 10px; margin: 10px 0 0; padding-left: 20px; color: #37586a; font-size: .86rem; font-weight: 750; line-height: 1.4; }
 .sht-rules-list li::marker { color: #dc4b49; font-weight: 950; }
+
+.sht-how-to-play-backdrop { position: fixed; z-index: 20; inset: 0; display: grid; place-items: center; padding: 16px; background: rgba(13, 40, 58, .68); }
+.sht-how-to-play-card { position: relative; width: min(580px, 100%); max-height: calc(100dvh - 32px); overflow: auto; padding: clamp(28px, 5vw, 44px); }
+.sht-how-to-play-card h2 { margin: 8px 0 12px; color: #214358; font-size: clamp(1.3rem, 4vw, 1.8rem); font-weight: 950; line-height: 1.2; }
+.sht-how-to-play-goal { margin: 0 0 12px; color: #48697a; font-weight: 800; line-height: 1.45; }
+.sht-how-to-play-card .sht-start-button { display: block; width: min(320px, 100%); margin: 20px auto 0; }
 
 .sht-winner-backdrop { position: fixed; z-index: 10; inset: 0; display: grid; place-items: center; padding: 18px; background: rgba(19, 60, 78, .48); }
 .sht-winner-card { width: min(500px, 100%); padding: 34px 28px; text-align: center; }
