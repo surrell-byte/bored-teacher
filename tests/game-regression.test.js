@@ -517,7 +517,8 @@ test('Grinch Golden Gift uses its full-screen artwork and a compact setup dialog
   assert.match(component, /questionOpen && setupStep === null && gameMode === 'esl'/);
   assert.match(component, /questionUnlocked \|\| questionOpen/);
   assert.match(component, /ggg-name-fields/);
-  assert.match(styles, /\.ggg-stocking\s*\{[^}]*width:\s*min\(100%, 142px\)/);
+  assert.match(styles, /\.ggg-stocking\s*\{[^}]*width:\s*min\(100%, 70px\);[^}]*aspect-ratio:\s*1;[^}]*border-radius:\s*17px/);
+  assert.match(styles, /\.ggg-scene\s*\{[^}]*min-height:\s*520px/);
 });
 
 test('Christmas Feast integrates all 30 food sprites into its gallery and questions', () => {
@@ -564,16 +565,23 @@ test('Christmas Feast enlarges food art and keeps its translation control icon-s
   assert.match(styles, /\.game-shell\.game-shell--christmasfeast \.game-header-actions \.game-shell-topbar-stats > \.game-shell-header-action\.christmas-navbar-language\s*\{[^}]*flex:\s*0 0 44px;[^}]*width:\s*44px;[^}]*min-width:\s*44px/);
   assert.match(styles, /\.answer-option\s*\{[^}]*min-height:\s*88px/);
   assert.match(styles, /\.answer-option\s*\{[^}]*min-height:\s*76px/);
-  assert.match(styles, /grid-template-areas:\s*"category art" "content art"/);
+  assert.match(styles, /grid-template-areas:\s*"header header" "content art"/);
   assert.match(styles, /\.learning-card\s*\{[^}]*max-width:\s*880px/);
 });
 
 test('Christmas Feast uses matching mode buttons and sends desktop quiz art beside the question', () => {
   const component = read('games/christmas-feast/ChristmasFeastChallenge.jsx');
+  const styles = read('games/christmas-feast/christmas-feast.css');
 
   assert.equal((component.match(/className="christmas-primary-btn" onClick=\{start(?:Learning|VocabularyQuiz|GeneralQuiz)\}/g) || []).length, 3);
   assert.match(component, /<div className="question-content">/);
   assert.match(component, /questionSprite && <Image className="question-food-art"/);
+  assert.match(component, /<section className="question-card">[\s\S]*?<div className="question-card-header">[\s\S]*?<div className="question-category">[\s\S]*?<div className="quiz-topline">/);
+  assert.match(styles, /\.question-card\s*\{[^}]*min-height:\s*clamp\(480px, 68svh, 720px\)/);
+  assert.match(styles, /grid-template-areas:\s*"header header" "content art"/);
+  assert.match(styles, /@media \(min-width: 700px\) and \(max-width: 999px\) and \(orientation: landscape\)/);
+  assert.match(styles, /@media \(max-width: 900px\)\s*\{\s*\.christmas-game \{[^}]*overflow-y: auto;/);
+  assert.match(styles, /@media \(min-width: 700px\) and \(max-width: 900px\) and \(max-height: 600px\) and \(orientation: landscape\)/);
 });
 
 test('the Christmas Collection games open their own menus from the GameShell main-menu action', () => {

@@ -261,14 +261,16 @@ export default function ChristmasFeastChallenge({ onComplete, language = "en" })
       ) : (
         <main className="christmas-quiz">
           <div className="quiz-mode-label">{gameMode === "vocabulary" ? t.vocabQuiz : t.generalQuiz}</div>
-          <div className="quiz-topline">
-            <div><span className="quiz-label">{t.question}</span><strong>{currentQuestion + 1}<span> / {totalQuestions}</span></strong></div>
-            <div className="quiz-score"><span>⭐ {t.score}</span><strong>{score}</strong></div>
-            <div className="quiz-streak"><span>🔥 {t.streak}</span><strong>{streak}</strong></div>
-          </div>
           <div className="quiz-progress"><div style={{ width: `${progress}%` }} /></div>
           <section className="question-card">
-            <div className="question-category">🎄 {getCategory(question.category)}</div>
+            <div className="question-card-header">
+              <div className="question-category">🎄 {getCategory(question.category)}</div>
+              <div className="quiz-topline">
+                <div><span className="quiz-label">{t.question}</span><strong>{currentQuestion + 1}<span> / {totalQuestions}</span></strong></div>
+                <div className="quiz-score"><span>⭐ {t.score}</span><strong>{score}</strong></div>
+                <div className="quiz-streak"><span>🔥 {t.streak}</span><strong>{streak}</strong></div>
+              </div>
+            </div>
             {questionSprite && <Image className="question-food-art" src={questionSprite.src} alt={questionSprite.label} width={512} height={512} unoptimized />}
             <div className="question-content">
               <div className="question-number">QUESTION {String(currentQuestion + 1).padStart(2, "0")}</div>
