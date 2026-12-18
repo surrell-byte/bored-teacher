@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import { isCreatorUser, onAuthStateChanged } from '@/lib/firebase';
 import { useGame } from '@/providers/GameProvider';
 import {
-  FEATURED_GAME_IDS, GAME_KEYS, getLatestGameKeys, GAME_NAMES, GAME_TAGS,
+  CHRISTMAS_COLLECTION_GAME_IDS, FEATURED_GAME_IDS, GAME_KEYS, getLatestGameKeys, GAME_NAMES, GAME_TAGS,
   GAME_DIFFICULTY, GAME_DESC,
 } from '@/constants/index';
 import GameCard from '@/components/cards/GameCard';
@@ -87,6 +87,7 @@ export default function GamesPage() {
   const totalScore  = Object.values(state.games).reduce((a, g) => a + (g.highScore ?? 0), 0);
   const hasActiveFilters = category !== 'All Categories' || difficulty !== 'All Difficulties' || !!search || playedOnly;
   const advertisedNewGames = getLatestGameKeys(availableGameIds);
+  const christmasCollectionGames = CHRISTMAS_COLLECTION_GAME_IDS.filter(gameId => availableGameIds.includes(gameId));
 
   const freeGameGroups = useMemo(
     () => alphabetizeGroups(filteredGames.filter(gameId => !TEACHER_PRO_GAME_IDS.has(gameId))),
@@ -172,6 +173,18 @@ export default function GamesPage() {
           </div>
         </Link>
       </section>
+
+      {/* ── Christmas Collection ────────────────────────────── */}
+      {!search && category === 'All Categories' && !playedOnly && christmasCollectionGames.length > 0 && (
+        <section className="hub-section" aria-labelledby="christmas-collection-heading">
+          <h2 className="hub-section-title" id="christmas-collection-heading">🎄 The Christmas Collection</h2>
+          <div className="hub-featured-grid">
+            {christmasCollectionGames.map(gameId => (
+              <GameCard key={gameId} gameId={gameId} onClick={handlePlay} comingSoon={COMING_SOON_GAME_IDS.has(gameId)} />
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* ── Featured Games ──────────────────────────────────── */}
       {!search && category === 'All Categories' && !playedOnly && (

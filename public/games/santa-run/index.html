@@ -1216,6 +1216,7 @@ body.touch-on.in-game #touch{display:flex}
     if (typeof event.data !== 'object' || event.data === null) return;
     if (event.data.type === 'santa-run:pause') pauseGame();
     else if (event.data.type === 'santa-run:resume') resumeGame();
+    else if (event.data.type === 'santa-run:main-menu') quitToMenu();
   });
 
   // auto-pause when the tab is hidden; reset the frame clock when it returns

@@ -19,6 +19,37 @@ test('Games catalog defers modal, game chunks, and offscreen cover images', () =
   assert.match(gameCard, /decoding="async"/);
 });
 
+test('Christmas Collection appears above featured games on the Hub and Games pages', () => {
+  const constants = read('constants/index.ts');
+  const hub = read('app/hub/page.tsx');
+  const games = read('app/games/page.tsx');
+  const collection = constants.match(/export const CHRISTMAS_COLLECTION_GAME_IDS = \[([\s\S]*?)\] as const;/);
+
+  assert.ok(collection, 'Christmas Collection game IDs should be configured');
+  for (const gameId of ['santarun', 'santashiddentreasure', 'grinchgoldengift', 'christmasfeast']) {
+    assert.match(collection[1], new RegExp(`'${gameId}'`), `${gameId} should be in the Christmas Collection`);
+  }
+  assert.ok(hub.indexOf('The Christmas Collection') < hub.indexOf('Featured Games'));
+  assert.ok(games.indexOf('The Christmas Collection') < games.indexOf('Featured Games'));
+  assert.match(hub, /CHRISTMAS_COLLECTION_GAME_IDS\.filter/);
+  assert.match(games, /CHRISTMAS_COLLECTION_GAME_IDS\.filter/);
+});
+
+test('Christmas Feast removes its in-game brand and uses an accessible navbar translation selector', () => {
+  const game = read('games/christmas-feast/ChristmasFeastChallenge.jsx');
+  const route = read('app/games/[game]/page.tsx');
+  const styles = read('games/christmas-feast/christmas-feast.css');
+
+  assert.match(game, /ChristmasFeastChallenge\(\{ onComplete, language = "en" \}\)/);
+  assert.doesNotMatch(game, /BORED ACADEMY|className="language-control"/);
+  assert.match(route, /const isChristmasFeast = gameId === 'christmasfeast'/);
+  assert.match(route, /isChristmasFeast && \([\s\S]*?className="game-shell-header-action christmas-navbar-language"/);
+  assert.match(route, /aria-label=\{christmasFeastNavbarCopy\.language\}/);
+  assert.match(route, /isChristmasFeast \? \{ language: christmasFeastLanguage \} : \{\}/);
+  assert.match(route, /isChristmasFeast && \([\s\S]*?game-shell-mobile-menu-theme[\s\S]*?christmasFeastLanguage/);
+  assert.match(styles, /\.game-shell--christmasfeast \.christmas-navbar-language > select/);
+});
+
 test('a wrong Monty’s Orchestra spelling guess becomes available when it matches the next letter', async () => {
   const { advanceSpellingAfterCorrectChoice } = await import('../games/montys-orchestra/spelling.mjs');
   const spelling = { position: 0, hadWrongGuess: true, wrong: [1, 2], used: [] };
@@ -468,13 +499,144 @@ test('Hub and games pages advertise the four newest catalog additions dynamicall
   assert.match(games, /getLatestGameKeys\(availableGameIds\)/);
 });
 
-test('Grinch Golden Gift uses its full-screen artwork without an in-game title block', () => {
+test('Grinch Golden Gift uses its full-screen artwork and a compact setup dialog', () => {
   const component = read('games/grinch-golden-gift/GrinchGoldenGift.tsx');
   const styles = read('games/grinch-golden-gift/grinchGoldenGift.css');
 
-  assert.doesNotMatch(component, /WHOVILLE WINTER GAME|The Grinch’s Golden Gift/);
+  assert.doesNotMatch(component, /WHOVILLE WINTER GAME/);
+  assert.doesNotMatch(component, /className="ggg-grinch"|elf-red-shocked\.webp/);
+  assert.doesNotMatch(component, /ggg-player-avatar|elf-red-cane\.webp|elf-cane\.webp/);
+  assert.doesNotMatch(styles, /\.ggg-player-avatar/);
   assert.match(styles, /\.ggg-root\s*\{[^}]*background:[^}]*grinch-fireplace-room\.webp/);
   assert.doesNotMatch(styles, /\.ggg-scene\s*\{[^}]*grinch-fireplace-room/);
+  assert.match(styles, /\.ggg-scene\s*\{[^}]*border:\s*0;[^}]*border-radius:\s*0;/);
+  assert.match(styles, /\.ggg-stockings\s*\{[^}]*grid-template-columns:\s*repeat\(4,[^}]*grid-template-rows:\s*repeat\(5,/);
+  assert.match(component, /chooseMode\('regular'\)/);
+  assert.match(component, /chooseMode\('esl'\)/);
+  assert.match(component, /Answer a Christmas question before each stocking pick/);
+  assert.match(component, /questionOpen && setupStep === null && gameMode === 'esl'/);
+  assert.match(component, /questionUnlocked \|\| questionOpen/);
+  assert.match(component, /ggg-name-fields/);
+  assert.match(styles, /\.ggg-stocking\s*\{[^}]*width:\s*min\(100%, 142px\)/);
+});
+
+test('Christmas Feast integrates all 30 food sprites into its gallery and questions', () => {
+  const component = read('games/christmas-feast/ChristmasFeastChallenge.jsx');
+  const assetDir = path.join(root, 'public/assets/games/christmas-feast');
+  const spriteFiles = fs.readdirSync(assetDir).filter(file => file.endsWith('.webp'));
+
+  assert.equal(spriteFiles.length, 30);
+  assert.match(component, /FOOD_SPRITE_CATEGORIES/);
+  assert.match(component, /FOOD_SPRITE_BY_ID\[item\.id\]\.src/);
+  assert.match(component, /questionSprite && <Image className="question-food-art"/);
+  for (const id of ['roast-turkey', 'stuffed-turkey', 'brussels-sprouts', 'braai-grill', 'mince-pies', 'tamales', 'jollof-rice', 'sorrel-drink', 'maheu']) {
+    assert.ok(spriteFiles.includes(`${id}.webp`), `Missing food sprite ${id}`);
+  }
+});
+
+test('Christmas Feast opens directly to its mode menu and keeps the new cover artwork', () => {
+  const component = read('games/christmas-feast/ChristmasFeastChallenge.jsx');
+  const catalog = read('games/catalog.data.ts');
+  const styles = read('games/christmas-feast/christmas-feast.css');
+
+  assert.match(catalog, /christmasfeast:\s*\{[\s\S]*?cover:\s*"\/assets\/covers\/christmas-feast-cover\.webp"/);
+  assert.match(component, /\{!gameStarted \? \([\s\S]*?<main className="christmas-intro">/);
+  assert.doesNotMatch(component, /splashSeen|christmas-splash-(?:screen|art|play)|splash-(?:landscape|portrait)/);
+  assert.match(component, /className="christmas-festive-float float-gift"/);
+  assert.match(component, /className="christmas-festive-float float-bell"/);
+  assert.match(styles, /\.snow-eight\s*\{/);
+  assert.match(styles, /@keyframes festiveFloat/);
+  for (const asset of [
+    'public/assets/covers/christmas-feast-cover.webp',
+    'public/assets/.optimized/covers/christmas-feast-cover-card.webp',
+  ]) {
+    assert.ok(fs.existsSync(path.join(root, asset)), `${asset} should exist`);
+  }
+});
+
+test('Christmas Feast enlarges food art and keeps its translation control icon-sized', () => {
+  const styles = read('games/christmas-feast/christmas-feast.css');
+
+  assert.match(styles, /\.intro-food img\s*\{[^}]*width:\s*clamp\(78px,8vw,96px\);[^}]*height:\s*clamp\(78px,8vw,96px\)/);
+  assert.match(styles, /\.question-food-art\s*\{[^}]*height:\s*clamp\(170px, 20vh, 210px\)/);
+  assert.match(styles, /\.intro-food img\s*\{[^}]*width:\s*clamp\(48px, 16vw, 68px\)/);
+  assert.match(styles, /\.question-food-art\s*\{[^}]*height:\s*clamp\(150px, 18vh, 180px\)/);
+  assert.match(styles, /\.game-shell\.game-shell--christmasfeast \.game-header-actions \.game-shell-topbar-stats > \.game-shell-header-action\.christmas-navbar-language\s*\{[^}]*flex:\s*0 0 44px;[^}]*width:\s*44px;[^}]*min-width:\s*44px/);
+  assert.match(styles, /\.answer-option\s*\{[^}]*min-height:\s*88px/);
+  assert.match(styles, /\.answer-option\s*\{[^}]*min-height:\s*76px/);
+  assert.match(styles, /grid-template-areas:\s*"category art" "content art"/);
+  assert.match(styles, /\.learning-card\s*\{[^}]*max-width:\s*880px/);
+});
+
+test('Christmas Feast uses matching mode buttons and sends desktop quiz art beside the question', () => {
+  const component = read('games/christmas-feast/ChristmasFeastChallenge.jsx');
+
+  assert.equal((component.match(/className="christmas-primary-btn" onClick=\{start(?:Learning|VocabularyQuiz|GeneralQuiz)\}/g) || []).length, 3);
+  assert.match(component, /<div className="question-content">/);
+  assert.match(component, /questionSprite && <Image className="question-food-art"/);
+});
+
+test('the Christmas Collection games open their own menus from the GameShell main-menu action', () => {
+  const route = read('app/games/[game]/page.tsx');
+  const santaRun = read('games/santa-run/SantaRun.tsx');
+  const santaRunFrame = read('public/games/santa-run/index.html');
+  const santaTreasure = read('games/santa-hidden-treasure/SantasHiddenTreasure.jsx');
+
+  assert.match(route, /gameId === 'santarun'[\s\S]*?santa-run:main-menu/);
+  assert.match(route, /gameId === 'santashiddentreasure'[\s\S]*?santaHiddenTreasureStartAtMenu/);
+  assert.match(route, /gameId === 'grinchgoldengift' \|\| gameId === 'christmasfeast'[\s\S]*?setShowRouteWelcome\(false\)[\s\S]*?setGameSession/);
+  assert.match(route, /GAME_WITH_WELCOME|GAMES_WITH_WELCOME/);
+  assert.match(santaRun, /window\.addEventListener\('santa-run:main-menu'/);
+  assert.match(santaRunFrame, /event\.data\.type === 'santa-run:main-menu'\) quitToMenu\(\)/);
+  assert.match(santaTreasure, /startAtMenu \? 'welcome' : 'splash'/);
+  assert.match(santaTreasure, /santa-hidden-treasure:main-menu/);
+});
+
+test('Christmas Feast balances correct-answer positions across all four choices', async () => {
+  const { createAnswerOrders } = await import('../games/christmas-feast/answer-orders.mjs');
+  const answerOrders = createAnswerOrders(Array(15).fill(0), () => 0.37);
+  const correctPositions = answerOrders.map((order) => order.indexOf(0));
+  const positionCounts = [0, 0, 0, 0];
+
+  for (const [questionIndex, order] of answerOrders.entries()) {
+    assert.deepEqual([...order].sort(), [0, 1, 2, 3]);
+    positionCounts[correctPositions[questionIndex]] += 1;
+    if (questionIndex > 0) assert.notEqual(correctPositions[questionIndex], correctPositions[questionIndex - 1]);
+  }
+
+  assert.deepEqual(positionCounts, [4, 4, 4, 3]);
+});
+
+test('Christmas Feast pairs translated answer choices with their English text', () => {
+  const component = read('games/christmas-feast/ChristmasFeastChallenge.jsx');
+  const styles = read('games/christmas-feast/christmas-feast.css');
+
+  assert.match(component, /const getOptions = \(q\) => language === "th" \? q\.thOptions : language === "zh" \? q\.zhOptions : q\.options/);
+  assert.match(component, /language !== "en" && <span className="answer-option-english">\{question\.options\[optionIndex\]\}<\/span>/);
+  assert.match(styles, /\.answer-option-copy\s*\{/);
+  assert.match(styles, /\.answer-option-english\s*\{/);
+});
+
+test('Christmas Feast provides bilingual learning cards and a separate vocabulary quiz', async () => {
+  const { createVocabularyQuestions, FOOD_ITEMS } = await import('../games/christmas-feast/vocabulary.mjs');
+  const component = read('games/christmas-feast/ChristmasFeastChallenge.jsx');
+  const items = FOOD_ITEMS;
+  const vocabularyQuestions = createVocabularyQuestions(() => 0.37);
+
+  assert.equal(items.length, 30);
+  assert.ok(items.every((item) => item.label && item.th && item.zh));
+  assert.equal(new Set(vocabularyQuestions.map((question) => question.spriteId)).size, 15);
+  for (const question of vocabularyQuestions) {
+    assert.equal(question.options.length, 4);
+    assert.equal(question.thOptions.length, 4);
+    assert.equal(question.zhOptions.length, 4);
+    assert.ok(question.question && question.th && question.zh);
+    assert.equal(question.options[question.answer], items.find((item) => item.id === question.spriteId).label);
+  }
+  assert.match(component, /onClick=\{startLearning\}/);
+  assert.match(component, /onClick=\{startVocabularyQuiz\}/);
+  assert.match(component, /onClick=\{startGeneralQuiz\}/);
+  assert.match(component, /gameMode === "learn"/);
 });
 
 test('game menu ellipsis is centered inside its square navbar control', () => {
@@ -649,7 +811,7 @@ test('Santa Run is registered and reports validated iframe completions', () => {
   assert.match(route, /'santarun'/);
   assert.match(component, /event\.origin !== window\.location\.origin/);
   assert.match(component, /event\.source !== frameRef\.current\?\.contentWindow/);
-  assert.match(component, /src="\/games\/santa-run\/index\.html\?v=7"/);
+  assert.match(component, /src="\/games\/santa-run\/index\.html\?v=8"/);
   assert.match(component, /window\.addEventListener\('esl-game-session', handleGameSession\)/);
   assert.match(component, /detail\.event === 'paused' \? 'santa-run:pause' : 'santa-run:resume'/);
   assert.match(route, /santarun:\s*\['\/assets\/games\/santa-run\/santa-run-splash-desktop\.webp',\s*'\/assets\/games\/santa-run\/santa-run-splash-phone\.webp'\]/);

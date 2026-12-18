@@ -1,7 +1,33 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useState } from "react";
+import { createAnswerOrders } from "./answer-orders.mjs";
+import {
+  createVocabularyQuestions,
+  FOOD_ITEMS,
+  FOOD_SPRITE_BY_ID,
+  FOOD_SPRITE_CATEGORIES,
+} from "./vocabulary.mjs";
 import "./christmas-feast.css";
+
+const QUESTION_SPRITE_IDS = [
+  "roast-turkey",
+  "stuffed-turkey",
+  "brussels-sprouts",
+  "roast-turkey",
+  "mashed-potatoes",
+  "gingerbread-cookies",
+  "christmas-pudding",
+  "yule-log",
+  "iced-christmas-cookies",
+  "eggnog",
+  "hot-chocolate",
+  "sadza-meat-vegetables",
+  "braai-grill",
+  null,
+  "vegetable-stew",
+];
 
 const questions = [
   { category: "Christmas Dinner", question: "Which meat is traditionally served at many Christmas dinners?", th: "เนื้อสัตว์ชนิดใดที่มักเสิร์ฟในมื้ออาหารวันคริสต์มาส?", zh: "许多家庭的圣诞晚餐通常会吃哪种肉？", options: ["Turkey", "Sushi", "Fish fingers", "Noodles"], thOptions: ["ไก่งวง", "ซูชิ", "ปลาแท่งชุบแป้งทอด", "บะหมี่"], zhOptions: ["火鸡", "寿司", "炸鱼条", "面条"], answer: 0, explanation: "Turkey is a popular traditional Christmas dinner choice in many countries.", thExplanation: "ไก่งวงเป็นอาหารยอดนิยมสำหรับมื้อค่ำวันคริสต์มาสในหลายประเทศ", zhExplanation: "在许多国家，火鸡是圣诞晚餐中很受欢迎的传统食物。" },
@@ -22,39 +48,56 @@ const questions = [
 ];
 
 const translations = {
-  en: { title: "Christmas Feast Challenge", subtitle: "How much do you know about Christmas food?", start: "START CHALLENGE", question: "QUESTION", score: "SCORE", streak: "STREAK", next: "NEXT QUESTION", finish: "SEE MY RESULTS", correct: "Correct!", incorrect: "Not quite!", explanation: "Did you know?", playAgain: "PLAY AGAIN", complete: "Challenge Complete!", result: "Your final score", language: "Translation", off: "English only", thai: "Thai", chinese: "Chinese (Simplified)", home: "MAIN MENU", points: "POINTS", outOf: "out of" },
-  th: { title: "เกมท้าทายอาหารคริสต์มาส", subtitle: "คุณรู้จักอาหารคริสต์มาสมากแค่ไหน?", start: "เริ่มเกม", question: "คำถาม", score: "คะแนน", streak: "ตอบถูกต่อเนื่อง", next: "คำถามถัดไป", finish: "ดูผลคะแนน", correct: "ถูกต้อง!", incorrect: "ยังไม่ถูก!", explanation: "รู้หรือไม่?", playAgain: "เล่นอีกครั้ง", complete: "จบเกมแล้ว!", result: "คะแนนสุดท้ายของคุณ", language: "คำแปล", off: "ภาษาอังกฤษเท่านั้น", thai: "ภาษาไทย", chinese: "ภาษาจีน (ตัวย่อ)", home: "เมนูหลัก", points: "คะแนน", outOf: "จาก" },
-  zh: { title: "圣诞美食挑战", subtitle: "你对圣诞节美食了解多少？", start: "开始挑战", question: "问题", score: "得分", streak: "连续答对", next: "下一题", finish: "查看成绩", correct: "答对了！", incorrect: "再试一次！", explanation: "你知道吗？", playAgain: "再玩一次", complete: "挑战完成！", result: "你的最终得分", language: "翻译", off: "仅英语", thai: "泰语", chinese: "简体中文", home: "主菜单", points: "分数", outOf: "满分" }
+  en: { title: "Christmas Feast Challenge", subtitle: "How much do you know about Christmas food?", learnVocab: "LEARN FOOD & DRINK VOCABULARY", vocabQuiz: "VOCABULARY QUIZ", generalQuiz: "GENERAL KNOWLEDGE QUIZ", learnTitle: "Food & Drink Vocabulary", previous: "PREVIOUS", nextCard: "NEXT CARD", back: "BACK TO MODES", foodGallery: "Explore 30 festive food sprites", question: "QUESTION", score: "SCORE", streak: "STREAK", next: "NEXT QUESTION", finish: "SEE MY RESULTS", correct: "Correct!", incorrect: "Not quite!", explanation: "Did you know?", playAgain: "PLAY AGAIN", complete: "Challenge Complete!", result: "Your final score", home: "MAIN MENU", points: "POINTS", outOf: "out of" },
+  th: { title: "เกมท้าทายอาหารคริสต์มาส", subtitle: "คุณรู้จักอาหารคริสต์มาสมากแค่ไหน?", learnVocab: "เรียนรู้คำศัพท์อาหารและเครื่องดื่ม", vocabQuiz: "แบบทดสอบคำศัพท์", generalQuiz: "แบบทดสอบความรู้ทั่วไป", learnTitle: "คำศัพท์อาหารและเครื่องดื่ม", previous: "ก่อนหน้า", nextCard: "บัตรถัดไป", back: "กลับไปเลือกโหมด", foodGallery: "ดูภาพอาหารเทศกาลทั้ง 30 ภาพ", question: "คำถาม", score: "คะแนน", streak: "ตอบถูกต่อเนื่อง", next: "คำถามถัดไป", finish: "ดูผลคะแนน", correct: "ถูกต้อง!", incorrect: "ยังไม่ถูก!", explanation: "รู้หรือไม่?", playAgain: "เล่นอีกครั้ง", complete: "จบเกมแล้ว!", result: "คะแนนสุดท้ายของคุณ", home: "เมนูหลัก", points: "คะแนน", outOf: "จาก" },
+  zh: { title: "圣诞美食挑战", subtitle: "你对圣诞节美食了解多少？", learnVocab: "学习食物和饮品词汇", vocabQuiz: "词汇测验", generalQuiz: "常识挑战", learnTitle: "食物和饮品词汇", previous: "上一张", nextCard: "下一张", back: "返回模式选择", foodGallery: "查看全部 30 张节日食物图片", question: "问题", score: "得分", streak: "连续答对", next: "下一题", finish: "查看成绩", correct: "答对了！", incorrect: "再试一次！", explanation: "你知道吗？", playAgain: "再玩一次", complete: "挑战完成！", result: "你的最终得分", home: "主菜单", points: "分数", outOf: "满分" }
 };
 
-export default function ChristmasFeastChallenge({ onComplete }) {
-  const [language, setLanguage] = useState("en");
+export default function ChristmasFeastChallenge({ onComplete, language = "en" }) {
   const [gameStarted, setGameStarted] = useState(false);
   const [gameFinished, setGameFinished] = useState(false);
+  const [gameMode, setGameMode] = useState("general");
+  const [vocabularyQuestions, setVocabularyQuestions] = useState([]);
+  const [learningIndex, setLearningIndex] = useState(0);
   const [currentQuestion, setCurrentQuestion] = useState(0);
   const [selectedAnswer, setSelectedAnswer] = useState(null);
   const [score, setScore] = useState(0);
   const [streak, setStreak] = useState(0);
   const [bestStreak, setBestStreak] = useState(0);
   const [answers, setAnswers] = useState([]);
+  const [answerOrders, setAnswerOrders] = useState([]);
 
   const t = translations[language];
-  const question = questions[currentQuestion];
-  const totalQuestions = questions.length;
+  const activeQuestions = gameMode === "vocabulary" ? vocabularyQuestions : questions;
+  const question = activeQuestions[currentQuestion] || questions[0];
+  const questionSprite = FOOD_SPRITE_BY_ID[question.spriteId || QUESTION_SPRITE_IDS[currentQuestion]];
+  const totalQuestions = activeQuestions.length || questions.length;
   const progress = ((currentQuestion + (selectedAnswer !== null ? 1 : 0)) / totalQuestions) * 100;
   const correctCount = answers.filter((answer) => answer.correct).length;
+  const learningItem = FOOD_ITEMS[learningIndex];
 
   const getQuestionText = (q) => language === "en" ? q.question : q[language];
   const getOptions = (q) => language === "th" ? q.thOptions : language === "zh" ? q.zhOptions : q.options;
   const getExplanation = (q) => language === "th" ? q.thExplanation : language === "zh" ? q.zhExplanation : q.explanation;
+  const questionOptions = getOptions(question);
+  const answerOrder = answerOrders[currentQuestion] || [0, 1, 2, 3];
+  const correctAnswerIndex = answerOrder.indexOf(question.answer);
 
   const getCategory = (category) => {
+    const foodCategory = FOOD_SPRITE_CATEGORIES.find((item) => item.name === category);
+    if (foodCategory) {
+      if (language === "th") return foodCategory.thName;
+      if (language === "zh") return foodCategory.zhName;
+    }
     if (language === "th") return { "Christmas Dinner": "อาหารมื้อคริสต์มาส", "Christmas Desserts": "ขนมหวานคริสต์มาส", "Christmas Drinks": "เครื่องดื่มคริสต์มาส", "Christmas Around the World": "คริสต์มาสทั่วโลก" }[category] || category;
     if (language === "zh") return { "Christmas Dinner": "圣诞晚餐", "Christmas Desserts": "圣诞甜点", "Christmas Drinks": "圣诞饮品", "Christmas Around the World": "世界各地的圣诞节" }[category] || category;
     return category;
   };
 
-  const startGame = () => {
+  const startQuiz = (mode, quizQuestions) => {
+    setGameMode(mode);
+    setVocabularyQuestions(mode === "vocabulary" ? quizQuestions : []);
+    setAnswerOrders(createAnswerOrders(quizQuestions.map(({ answer }) => answer)));
     setGameStarted(true);
     setGameFinished(false);
     setCurrentQuestion(0);
@@ -65,10 +108,34 @@ export default function ChristmasFeastChallenge({ onComplete }) {
     setAnswers([]);
   };
 
+  const startGeneralQuiz = () => startQuiz("general", questions);
+  const startVocabularyQuiz = () => startQuiz("vocabulary", createVocabularyQuestions());
+
+  const startLearning = () => {
+    setGameMode("learn");
+    setGameStarted(true);
+    setGameFinished(false);
+    setLearningIndex(0);
+    setSelectedAnswer(null);
+  };
+
+  const returnToModes = () => {
+    setGameStarted(false);
+    setGameFinished(false);
+    setGameMode("general");
+    setCurrentQuestion(0);
+    setSelectedAnswer(null);
+  };
+
+  const startGame = () => {
+    if (gameMode === "vocabulary") startVocabularyQuiz();
+    else startGeneralQuiz();
+  };
+
   const handleAnswer = (index) => {
     if (selectedAnswer !== null) return;
     setSelectedAnswer(index);
-    const isCorrect = index === question.answer;
+    const isCorrect = index === correctAnswerIndex;
     if (isCorrect) {
       setScore((previous) => previous + 100);
       setStreak((previous) => {
@@ -84,7 +151,7 @@ export default function ChristmasFeastChallenge({ onComplete }) {
 
   const handleNext = () => {
     if (currentQuestion === totalQuestions - 1) {
-      const finalCount = [...answers, { correct: selectedAnswer === question.answer }].filter((answer) => answer.correct).length;
+      const finalCount = answers.filter((answer) => answer.correct).length;
       onComplete?.(finalCount * 100, Math.round((finalCount / totalQuestions) * 100));
       setGameFinished(true);
     } else {
@@ -94,7 +161,7 @@ export default function ChristmasFeastChallenge({ onComplete }) {
   };
 
   useEffect(() => {
-    if (!gameStarted || gameFinished) return;
+    if (!gameStarted || gameFinished || gameMode === "learn") return;
     const handleKeyDown = (event) => {
       if (event.key >= "1" && event.key <= "4" && selectedAnswer === null) handleAnswer(Number(event.key) - 1);
       if (event.key === "Enter" && selectedAnswer !== null) handleNext();
@@ -116,21 +183,70 @@ export default function ChristmasFeastChallenge({ onComplete }) {
     <div className="christmas-game">
       <div className="christmas-snow snow-one">❄</div><div className="christmas-snow snow-two">✦</div>
       <div className="christmas-snow snow-three">❄</div><div className="christmas-snow snow-four">✧</div>
-      <header className="christmas-header">
-        <div className="christmas-brand"><span className="christmas-brand-icon">🎄</span><span>BORED ACADEMY</span></div>
-        <label className="language-control"><span>🌐 {t.language}</span><select value={language} onChange={(event) => setLanguage(event.target.value)}>
-          <option value="en">{translations.en.off}</option><option value="th">{translations.en.thai}</option><option value="zh">{translations.en.chinese}</option>
-        </select></label>
-      </header>
-
+      <div className="christmas-snow snow-five">❄</div><div className="christmas-snow snow-six">✦</div>
+      <div className="christmas-snow snow-seven">❄</div><div className="christmas-snow snow-eight">✧</div>
+      <span className="christmas-festive-float float-gift" aria-hidden="true">🎁</span>
+      <span className="christmas-festive-float float-bell" aria-hidden="true">🔔</span>
+      <span className="christmas-festive-float float-candy" aria-hidden="true">🍬</span>
+      <span className="christmas-festive-float float-holly" aria-hidden="true">🎄</span>
       {!gameStarted ? (
         <main className="christmas-intro">
           <div className="intro-decoration">🎅</div><div className="intro-eyebrow">✨ THE HOLIDAY SPECIAL ✨</div>
           <h1>{t.title}</h1><p>{t.subtitle}</p>
-          <div className="intro-food"><span>🍗</span><span>🍪</span><span>🍰</span><span>🍊</span><span>☕</span></div>
+          <div className="intro-food" aria-label="Festive food previews">
+            {["roast-turkey", "christmas-pudding", "panettone", "jollof-rice", "ginger-tea"].map((id) => (
+              <Image key={id} src={FOOD_SPRITE_BY_ID[id].src} alt={FOOD_SPRITE_BY_ID[id].label} width={512} height={512} unoptimized />
+            ))}
+          </div>
+          <details className="intro-sprite-gallery">
+            <summary>{t.foodGallery}</summary>
+            <div className="sprite-gallery-categories">
+              {FOOD_SPRITE_CATEGORIES.map((category) => (
+                <section className="sprite-gallery-category" key={category.name}>
+                  <h2>{category.name}</h2>
+                  <div>
+                    {category.items.map((item) => (
+                      <figure key={item.id}>
+                        <Image
+                          src={FOOD_SPRITE_BY_ID[item.id].src}
+                          alt=""
+                          width={512}
+                          height={512}
+                          loading="lazy"
+                          decoding="async"
+                          unoptimized
+                        />
+                        <figcaption>{item.label}</figcaption>
+                      </figure>
+                    ))}
+                  </div>
+                </section>
+              ))}
+            </div>
+          </details>
           <div className="intro-details"><div><strong>15</strong><span>Questions</span></div><div><strong>100</strong><span>Points each</span></div><div><strong>3</strong><span>Languages</span></div></div>
-          <button className="christmas-primary-btn" onClick={startGame}>{t.start}<span>→</span></button>
+          <div className="intro-mode-actions">
+            <button className="christmas-primary-btn" onClick={startLearning}>{t.learnVocab}</button>
+            <button className="christmas-primary-btn" onClick={startVocabularyQuiz}>{t.vocabQuiz}</button>
+            <button className="christmas-primary-btn" onClick={startGeneralQuiz}>{t.generalQuiz}</button>
+          </div>
           <div className="intro-footer">A little learning. A lot of Christmas cheer.</div>
+        </main>
+      ) : gameMode === "learn" ? (
+        <main className="christmas-learning">
+          <div className="intro-eyebrow">{t.learnTitle}</div>
+          <div className="learning-counter">{learningIndex + 1} / {FOOD_ITEMS.length}</div>
+          <section className="learning-card">
+            <Image src={FOOD_SPRITE_BY_ID[learningItem.id].src} alt={learningItem.label} width={512} height={512} unoptimized />
+            <div className="learning-category">{getCategory(learningItem.category)}</div>
+            <h1>{learningItem.label}</h1>
+            {language !== "en" && <p>{learningItem[language]}</p>}
+          </section>
+          <div className="learning-actions">
+            <button className="christmas-secondary-btn" onClick={() => setLearningIndex((index) => Math.max(0, index - 1))} disabled={learningIndex === 0}>{t.previous}</button>
+            <button className="christmas-primary-btn" onClick={() => setLearningIndex((index) => Math.min(FOOD_ITEMS.length - 1, index + 1))} disabled={learningIndex === FOOD_ITEMS.length - 1}>{t.nextCard}</button>
+          </div>
+          <button className="christmas-secondary-btn learning-back" onClick={returnToModes}>{t.back}</button>
         </main>
       ) : gameFinished ? (
         <main className="christmas-results">
@@ -140,10 +256,11 @@ export default function ChristmasFeastChallenge({ onComplete }) {
           <div className="results-message">{getResultMessage()}</div>
           <div className="results-stats"><div><strong>{correctCount}/{totalQuestions}</strong><span>Correct answers</span></div><div><strong>{Math.round((correctCount / totalQuestions) * 100)}%</strong><span>Accuracy</span></div><div><strong>{bestStreak}</strong><span>Best streak</span></div></div>
           <button className="christmas-primary-btn" onClick={startGame}>{t.playAgain}<span>↻</span></button>
-          <button className="christmas-secondary-btn" onClick={() => setGameStarted(false)}>{t.home}</button>
+          <button className="christmas-secondary-btn" onClick={returnToModes}>{t.home}</button>
         </main>
       ) : (
         <main className="christmas-quiz">
+          <div className="quiz-mode-label">{gameMode === "vocabulary" ? t.vocabQuiz : t.generalQuiz}</div>
           <div className="quiz-topline">
             <div><span className="quiz-label">{t.question}</span><strong>{currentQuestion + 1}<span> / {totalQuestions}</span></strong></div>
             <div className="quiz-score"><span>⭐ {t.score}</span><strong>{score}</strong></div>
@@ -152,25 +269,33 @@ export default function ChristmasFeastChallenge({ onComplete }) {
           <div className="quiz-progress"><div style={{ width: `${progress}%` }} /></div>
           <section className="question-card">
             <div className="question-category">🎄 {getCategory(question.category)}</div>
-            <div className="question-number">QUESTION {String(currentQuestion + 1).padStart(2, "0")}</div>
-            <h2>{getQuestionText(question)}</h2>
-            {language !== "en" && <p className="english-original">{question.question}</p>}
-            <div className="answer-grid">
-              {getOptions(question).map((option, index) => {
-                let className = "answer-option";
-                if (selectedAnswer !== null) className += index === question.answer ? " answer-correct" : index === selectedAnswer ? " answer-incorrect" : " answer-muted";
-                return <button key={index} className={className} onClick={() => handleAnswer(index)} disabled={selectedAnswer !== null}>
-                  <span className="answer-letter">{String.fromCharCode(65 + index)}</span><span>{option}</span>
-                  {selectedAnswer !== null && index === question.answer && <span className="answer-symbol">✓</span>}
-                  {selectedAnswer === index && index !== question.answer && <span className="answer-symbol">✕</span>}
-                </button>;
-              })}
+            {questionSprite && <Image className="question-food-art" src={questionSprite.src} alt={questionSprite.label} width={512} height={512} unoptimized />}
+            <div className="question-content">
+              <div className="question-number">QUESTION {String(currentQuestion + 1).padStart(2, "0")}</div>
+              <h2>{getQuestionText(question)}</h2>
+              {language !== "en" && <p className="english-original">{question.question}</p>}
+              <div className="answer-grid">
+                {answerOrder.map((optionIndex, index) => {
+                  const option = questionOptions[optionIndex];
+                  let className = "answer-option";
+                  if (selectedAnswer !== null) className += index === correctAnswerIndex ? " answer-correct" : index === selectedAnswer ? " answer-incorrect" : " answer-muted";
+                  return <button key={index} className={className} onClick={() => handleAnswer(index)} disabled={selectedAnswer !== null}>
+                    <span className="answer-letter">{String.fromCharCode(65 + index)}</span>
+                    <span className="answer-option-copy">
+                      <span>{option}</span>
+                      {language !== "en" && <span className="answer-option-english">{question.options[optionIndex]}</span>}
+                    </span>
+                    {selectedAnswer !== null && index === correctAnswerIndex && <span className="answer-symbol">✓</span>}
+                    {selectedAnswer === index && index !== correctAnswerIndex && <span className="answer-symbol">✕</span>}
+                  </button>;
+                })}
+              </div>
+              {selectedAnswer !== null && <div className={`answer-feedback ${selectedAnswer === correctAnswerIndex ? "feedback-correct" : "feedback-incorrect"}`}>
+                <div className="feedback-heading"><span>{selectedAnswer === correctAnswerIndex ? "🎉" : "💡"}</span><strong>{selectedAnswer === correctAnswerIndex ? t.correct : t.incorrect}</strong></div>
+                <p className="feedback-label">{t.explanation}</p><p>{getExplanation(question)}</p>
+                <button className="christmas-primary-btn next-btn" onClick={handleNext}>{currentQuestion === totalQuestions - 1 ? t.finish : t.next}<span>→</span></button>
+              </div>}
             </div>
-            {selectedAnswer !== null && <div className={`answer-feedback ${selectedAnswer === question.answer ? "feedback-correct" : "feedback-incorrect"}`}>
-              <div className="feedback-heading"><span>{selectedAnswer === question.answer ? "🎉" : "💡"}</span><strong>{selectedAnswer === question.answer ? t.correct : t.incorrect}</strong></div>
-              <p className="feedback-label">{t.explanation}</p><p>{getExplanation(question)}</p>
-              <button className="christmas-primary-btn next-btn" onClick={handleNext}>{currentQuestion === totalQuestions - 1 ? t.finish : t.next}<span>→</span></button>
-            </div>}
           </section>
           <div className="quiz-bottom-note"><span>⌨️</span> Press 1–4 to choose an answer · Enter to continue</div>
         </main>

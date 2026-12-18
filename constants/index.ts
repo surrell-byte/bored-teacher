@@ -36,6 +36,13 @@ export const FEATURED_GAME_IDS = [
   'knowitall',
 ] as const;
 
+export const CHRISTMAS_COLLECTION_GAME_IDS = [
+  'santarun',
+  'santashiddentreasure',
+  'grinchgoldengift',
+  'christmasfeast',
+] as const;
+
 export const DEFAULT_PLAYER_AVATAR = '/assets/images/avatars/robot-avatar.webp';
 
 // ── Non-game constants (unrelated to the registry, stay here) ──

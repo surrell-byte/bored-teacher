@@ -135,3 +135,26 @@ test('Santa’s Hidden Treasure keeps hat sprites as single, padded silhouettes'
     assert.equal(componentCount, 1, `hat ${number} should not contain detached opaque spill`);
   }
 });
+
+test('Santa’s Hidden Treasure starts on responsive splash art and sends Play to game setup', () => {
+  const component = fs.readFileSync(componentPath, 'utf8');
+  const styles = fs.readFileSync(stylesPath, 'utf8');
+  const catalog = fs.readFileSync(path.join(root, 'games/catalog.data.ts'), 'utf8');
+
+  assert.match(component, /const \[screen, setScreen\] = useState\(startAtMenu \? 'welcome' : 'splash'\)/);
+  assert.match(component, /<source media="\(\s*orientation:\s*portrait\s*\)" srcSet="\/assets\/games\/santa-hidden-treasure\/splash-portrait\.webp"\s*\/>/);
+  assert.match(component, /src="\/assets\/games\/santa-hidden-treasure\/splash-landscape\.webp"/);
+  assert.match(component, /aria-label=\{copy\.play\}[\s\S]*?onClick=\{\(\) => setScreen\('welcome'\)\}/);
+  assert.match(component, /setScreen\('splash'\)/);
+  assert.match(styles, /\.sht-splash-art img \{ object-fit: cover; \}/);
+  assert.match(catalog, /santashiddentreasure:\s*\{[\s\S]*?cover:\s*"\/assets\/covers\/santa-hidden-treasure-cover\.webp"/);
+
+  for (const asset of [
+    'public/assets/games/santa-hidden-treasure/splash-landscape.webp',
+    'public/assets/games/santa-hidden-treasure/splash-portrait.webp',
+    'public/assets/covers/santa-hidden-treasure-cover.webp',
+    'public/assets/.optimized/covers/santa-hidden-treasure-cover-card.webp',
+  ]) {
+    assert.ok(fs.existsSync(path.join(root, asset)), `${asset} should exist`);
+  }
+});

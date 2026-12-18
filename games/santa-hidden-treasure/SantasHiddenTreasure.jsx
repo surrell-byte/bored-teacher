@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import { useEffect, useRef, useState } from 'react';
 import './santasHiddenTreasure.css';
 
@@ -122,6 +123,7 @@ const COPY = {
     title: 'Santa’s Hidden Treasure',
     welcomeEyebrow: 'A festive team treasure hunt',
     welcomeCopy: `Choose a mode, then help your team find all ${formatNumber(HIDDEN_CANE_COUNT, 'en')} candy canes hiding under Santa hats. The first team to find ${formatNumber(WINNING_SCORE, 'en')} wins.`,
+    play: 'Play',
     chooseMode: 'Choose game mode',
     eslMode: 'ESL mode',
     eslDescription: 'Answer a Christmas question before each hat pick.',
@@ -176,6 +178,7 @@ const COPY = {
     title: 'ขุมทรัพย์ที่ซ่อนอยู่ของซานต้า',
     welcomeEyebrow: 'เกมตามล่าขุมทรัพย์แสนสนุกเป็นทีม',
     welcomeCopy: `เลือกโหมด แล้วช่วยทีมค้นหาลูกอมไม้เท้าทั้ง ${formatNumber(HIDDEN_CANE_COUNT, 'th')} ชิ้นที่ซ่อนอยู่ใต้หมวกซานต้า ทีมแรกที่พบ ${formatNumber(WINNING_SCORE, 'th')} ชิ้นเป็นผู้ชนะ`,
+    play: 'เริ่มเกม',
     chooseMode: 'เลือกโหมดเกม',
     eslMode: 'โหมดภาษาอังกฤษ',
     eslDescription: 'ตอบคำถามคริสต์มาสก่อนเลือกหมวกแต่ละครั้ง',
@@ -230,6 +233,7 @@ const COPY = {
     title: '圣诞老人的隐藏宝藏',
     welcomeEyebrow: '欢乐的团队寻宝游戏',
     welcomeCopy: `选择游戏模式，找到藏在圣诞帽下的 ${formatNumber(HIDDEN_CANE_COUNT, 'zh')} 根拐杖糖；最先找到 ${formatNumber(WINNING_SCORE, 'zh')} 根的队伍获胜。`,
+    play: '开始游戏',
     chooseMode: '选择游戏模式',
     eslMode: '英语学习模式',
     eslDescription: '每次选择帽子前先回答一道圣诞问题。',
@@ -343,8 +347,8 @@ function CandyCaneIcon({ className = '', hatId = 0 }) {
   );
 }
 
-export default function SantasHiddenTreasure({ onComplete, language = 'en' }) {
-  const [screen, setScreen] = useState('welcome');
+export default function SantasHiddenTreasure({ onComplete, language = 'en', startAtMenu = false }) {
+  const [screen, setScreen] = useState(startAtMenu ? 'welcome' : 'splash');
   const [playMode, setPlayMode] = useState('esl');
   const [teamNames, setTeamNames] = useState(TEAM_DEFAULTS);
   const [teams, setTeams] = useState(TEAM_DEFAULTS.map((name) => ({ name, score: 0 })));
@@ -383,10 +387,19 @@ export default function SantasHiddenTreasure({ onComplete, language = 'en' }) {
   useEffect(() => {
     const handleNewGame = () => {
       window.clearTimeout(timerRef.current);
+      setScreen('splash');
+    };
+    const handleMainMenu = () => {
+      window.clearTimeout(timerRef.current);
+      setWinner(null);
       setScreen('welcome');
     };
     window.addEventListener('santa-hidden-treasure:new-game', handleNewGame);
-    return () => window.removeEventListener('santa-hidden-treasure:new-game', handleNewGame);
+    window.addEventListener('santa-hidden-treasure:main-menu', handleMainMenu);
+    return () => {
+      window.removeEventListener('santa-hidden-treasure:new-game', handleNewGame);
+      window.removeEventListener('santa-hidden-treasure:main-menu', handleMainMenu);
+    };
   }, []);
 
   useEffect(() => {
@@ -509,7 +522,7 @@ export default function SantasHiddenTreasure({ onComplete, language = 'en' }) {
   }
 
   return (
-    <main className="sht-root">
+    <main className={`sht-root${screen === 'splash' ? ' sht-root-splash' : ''}`}>
       <div className="sht-sky-art" aria-hidden="true">
         <img className="sht-tree sht-tree-left" src="/assets/games/santa-hidden-treasure/snowy-pine-medium.webp" alt="" />
         <img className="sht-tree sht-tree-right" src="/assets/games/santa-hidden-treasure/snowy-pine-small.webp" alt="" />
@@ -519,7 +532,20 @@ export default function SantasHiddenTreasure({ onComplete, language = 'en' }) {
         <img className="sht-holly" src="/assets/games/santa-hidden-treasure/snowy-holly.webp" alt="" />
       </div>
 
-      {screen === 'welcome' ? (
+      {screen === 'splash' ? (
+        <section className="sht-splash" aria-label={copy.title}>
+          <picture className="sht-splash-art">
+            <source media="(orientation: portrait)" srcSet="/assets/games/santa-hidden-treasure/splash-portrait.webp" />
+            <Image src="/assets/games/santa-hidden-treasure/splash-landscape.webp" alt="" fill priority sizes="100vw" unoptimized />
+          </picture>
+          <button
+            className="sht-splash-play"
+            type="button"
+            aria-label={copy.play}
+            onClick={() => setScreen('welcome')}
+          />
+        </section>
+      ) : screen === 'welcome' ? (
         <section className="sht-welcome sht-glass-panel" aria-labelledby="sht-title">
           <div className="sht-eyebrow">{copy.welcomeEyebrow}</div>
           <h1 id="sht-title">{copy.title}</h1>

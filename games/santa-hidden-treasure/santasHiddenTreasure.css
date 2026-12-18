@@ -111,6 +111,47 @@
   text-align: center;
 }
 
+.sht-splash {
+  position: relative;
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 0;
+  overflow: hidden;
+  background: #061b4c;
+}
+
+.sht-splash-art,
+.sht-splash-art img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.sht-splash-art img { object-fit: cover; }
+
+.sht-splash-play {
+  position: absolute;
+  z-index: 1;
+  left: 61%;
+  top: 71%;
+  width: 28%;
+  height: 21%;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.sht-splash-play:focus-visible {
+  outline: 4px solid #fff;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 7px #f7b629;
+}
+
 .sht-welcome-copy {
   max-width: 520px;
   margin: 18px auto 0;
@@ -422,6 +463,7 @@
 
 /* Compact game-board layout: keep the full scoreboard and all 30 hats in view. */
 .sht-root { height: 100%; min-height: 0; overflow: hidden; }
+.sht-root-splash { height: 100%; min-height: 0; overflow: hidden; }
 .sht-game-layout {
   display: grid;
   grid-template-columns: minmax(0, 1.4fr) minmax(360px, .9fr);
@@ -502,6 +544,8 @@
 
 @media (max-width: 760px) {
   .sht-root { height: auto; min-height: 100vh; overflow: visible; }
+  .sht-root-splash { height: 100%; min-height: 0; overflow: hidden; }
+  .sht-splash-play { left: 30%; top: 37%; width: 43%; height: 12%; }
   .sht-game-layout {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto auto auto auto auto auto;

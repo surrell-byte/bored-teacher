@@ -19,11 +19,18 @@ const Connect4HeaderActions = lazy(() => import('@/components/ui/controls/Connec
 
 // ── Types ─────────────────────────────────────────────────────
 type SantaHiddenTreasureLanguage = 'en' | 'th' | 'zh';
+type ChristmasFeastLanguage = 'en' | 'th' | 'zh';
 
 const SANTA_HIDDEN_TREASURE_NAV_COPY: Record<SantaHiddenTreasureLanguage, { language: string; newGame: string }> = {
   en: { language: 'Choose game language', newGame: 'New game' },
   th: { language: 'เลือกภาษาเกม', newGame: 'เกมใหม่' },
   zh: { language: '选择游戏语言', newGame: '新游戏' },
+};
+
+const CHRISTMAS_FEAST_NAV_COPY: Record<ChristmasFeastLanguage, { language: string }> = {
+  en: { language: 'Choose translation language' },
+  th: { language: 'เลือกภาษาคำแปล' },
+  zh: { language: '选择翻译语言' },
 };
 
 interface GameResult {
@@ -131,9 +138,13 @@ export default function GamePage() {
   const params  = useParams();
   const gameId  = (params?.game as string) ?? '';
   const isSantaHiddenTreasure = gameId === 'santashiddentreasure';
+  const isChristmasFeast = gameId === 'christmasfeast';
   const { state, setState, updateGameStats, addXP } = useGame();
 
   const [santaLanguage, setSantaLanguage] = useState<SantaHiddenTreasureLanguage>('en');
+  const [christmasFeastLanguage, setChristmasFeastLanguage] = useState<ChristmasFeastLanguage>('en');
+  const [santaRunStartAtMenu, setSantaRunStartAtMenu] = useState(false);
+  const [santaHiddenTreasureStartAtMenu, setSantaHiddenTreasureStartAtMenu] = useState(false);
   const [result, setResult]   = useState<GameResult | null>(null);
   const [gameSession, setGameSession] = useState(0);
   const [burgerRunStartAtMenu, setBurgerRunStartAtMenu] = useState(false);
@@ -175,6 +186,7 @@ export default function GamePage() {
   const [colourClashHud, setColourClashHud] = useState<ColourClashHud | null>(null);
   const [sentenceBuilderHud, setSentenceBuilderHud] = useState<{ level: number; score: number }>({ level: 1, score: 0 });
   const santaNavbarCopy = SANTA_HIDDEN_TREASURE_NAV_COPY[santaLanguage];
+  const christmasFeastNavbarCopy = CHRISTMAS_FEAST_NAV_COPY[christmasFeastLanguage];
 
   useEffect(() => {
     const assets: Record<string, string[]> = {
@@ -237,6 +249,8 @@ export default function GamePage() {
 
   useEffect(() => {
     setShowRouteWelcome(!GAMES_WITH_WELCOME.has(gameId));
+    setSantaRunStartAtMenu(false);
+    setSantaHiddenTreasureStartAtMenu(false);
     setRouteError(null);
   }, [gameId]);
 
@@ -446,6 +460,8 @@ export default function GamePage() {
   function handleContinue() {
     setResult(null);
     setBurgerRunStartAtMenu(false);
+    setSantaRunStartAtMenu(false);
+    setSantaHiddenTreasureStartAtMenu(false);
     setC4Hud(null);
     setAirPuckHud(null);
     setBlockFightHud(null);
@@ -551,6 +567,21 @@ export default function GamePage() {
       setShowRouteWelcome(false);
       setEmojiSpellingStartAtMenu(true);
       window.dispatchEvent(new Event('emoji-spelling:main-menu'));
+    } else if (gameId === 'santarun') {
+      setShowRouteWelcome(false);
+      if (showRouteWelcome) {
+        setSantaRunStartAtMenu(true);
+        setGameSession(session => session + 1);
+      } else {
+        window.dispatchEvent(new Event('santa-run:main-menu'));
+      }
+    } else if (gameId === 'santashiddentreasure') {
+      setShowRouteWelcome(false);
+      setSantaHiddenTreasureStartAtMenu(true);
+      setGameSession(session => session + 1);
+    } else if (gameId === 'grinchgoldengift' || gameId === 'christmasfeast') {
+      setShowRouteWelcome(false);
+      setGameSession(session => session + 1);
     } else {
       setShowRouteWelcome(true);
       setGameSession(session => session + 1);
@@ -700,6 +731,29 @@ export default function GamePage() {
                   </button>
                 )}
                 </span>
+              </span>
+            )}
+            {isChristmasFeast && (
+              <span className="game-shell-topbar-stats">
+                <label className="game-shell-header-action christmas-navbar-language" title={christmasFeastNavbarCopy.language}>
+                  <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <circle cx="12" cy="12" r="10" />
+                    <path d="M2 12h20M12 2a15.3 15.3 0 0 1 0 20M12 2a15.3 15.3 0 0 0 0 20" />
+                  </svg>
+                  <select
+                    value={christmasFeastLanguage}
+                    onChange={event => {
+                      const language = event.target.value;
+                      if (language === 'en' || language === 'th' || language === 'zh') setChristmasFeastLanguage(language);
+                    }}
+                    aria-label={christmasFeastNavbarCopy.language}
+                    title={christmasFeastNavbarCopy.language}
+                  >
+                    <option value="en">English</option>
+                    <option value="th">ภาษาไทย</option>
+                    <option value="zh">简体中文</option>
+                  </select>
+                </label>
               </span>
             )}
             {isTracingTrials && tracingTrialsHud?.screen === 'game' && (
@@ -904,6 +958,24 @@ export default function GamePage() {
                 )}
               </>
             )}
+            {isChristmasFeast && (
+              <label className="game-shell-mobile-menu-theme">
+                <span aria-hidden="true">🌐</span>
+                <span>{christmasFeastNavbarCopy.language}</span>
+                <select
+                  value={christmasFeastLanguage}
+                  onChange={event => {
+                    const language = event.target.value;
+                    if (language === 'en' || language === 'th' || language === 'zh') setChristmasFeastLanguage(language);
+                  }}
+                  aria-label={christmasFeastNavbarCopy.language}
+                >
+                  <option value="en">English</option>
+                  <option value="th">ภาษาไทย</option>
+                  <option value="zh">简体中文</option>
+                </select>
+              </label>
+            )}
             {isTracingTrials && tracingTrialsHud?.screen === 'game' && (
               <>
                 <button type="button" role="menuitemcheckbox" onClick={() => window.dispatchEvent(new Event('tracing-trials:toggle-guide'))} aria-checked={tracingTrialsHud.showGuide}>
@@ -1096,8 +1168,11 @@ export default function GamePage() {
                 ? (gameResult: { score: number; accuracy: number }) => handleComplete(gameResult.score, gameResult.accuracy)
                 : handleComplete}
               {...(isSantaHiddenTreasure ? { language: santaLanguage } : {})}
+              {...(isChristmasFeast ? { language: christmasFeastLanguage } : {})}
               {...(gameId === 'burgerrun' ? { startAtMenu: burgerRunStartAtMenu } : {})}
               {...(gameId === 'emojispelling' ? { startAtMenu: emojiSpellingStartAtMenu } : {})}
+              {...(gameId === 'santarun' ? { startAtMenu: santaRunStartAtMenu } : {})}
+              {...(gameId === 'santashiddentreasure' ? { startAtMenu: santaHiddenTreasureStartAtMenu } : {})}
               profileName={profileName}
               {...(isFindMyFood || isEmojiMatch ? { profileAvatar: state.avatar } : {})}
               {...(gameId === 'riddlebombs' ? { onHudUpdate: setRiddleBombsHud } : {})}
