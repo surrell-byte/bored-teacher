@@ -10,7 +10,7 @@ function InstrumentIcon({ instrument }) {
     <span className="mo-icon-frame" aria-hidden="true">
       <Image
         className="mo-icon"
-        src={`/assets/games/montys-orchestra/${instrument}-cropped.png`}
+        src={`/assets/games/montys-orchestra/${instrument}-cropped.webp`}
         alt=""
         draggable="false"
         width={512}
