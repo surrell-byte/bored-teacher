@@ -2,6 +2,59 @@ import { useEffect, useRef } from 'react';
 
 const CHECKPOINT_INTERVAL_METERS = 100;
 const HOLE_FALL_DURATION = 1;
+const TITLE_FONT_STYLESHEET_ID = 'harare-run-title-font';
+
+function loadTitleFont() {
+  if (!document.fonts) return Promise.resolve(false);
+
+  const fontSpec = '400 64px "Bebas Neue"';
+
+  return new Promise((resolve) => {
+    let stylesheet = document.getElementById(TITLE_FONT_STYLESHEET_ID);
+    const loadFont = () => {
+      document.fonts.load(fontSpec, 'HARARE RUN').then((loadedFonts) => {
+        if (loadedFonts.length === 0) {
+          stylesheet.dataset.failed = 'true';
+          console.warn('Bebas Neue did not load for Harare Run; using the title fallback font.');
+        }
+        resolve(loadedFonts.length > 0);
+      }).catch((error) => {
+        stylesheet.dataset.failed = 'true';
+        console.warn('Unable to load the Harare Run title font; using the title fallback font.', error);
+        resolve(false);
+      });
+    };
+
+    if (stylesheet?.dataset.failed === 'true') {
+      resolve(false);
+      return;
+    }
+
+    if (stylesheet?.dataset.loaded === 'true') {
+      loadFont();
+      return;
+    }
+
+    if (!stylesheet) {
+      stylesheet = document.createElement('link');
+      stylesheet.id = TITLE_FONT_STYLESHEET_ID;
+      stylesheet.rel = 'stylesheet';
+      stylesheet.href = 'https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap';
+    }
+
+    stylesheet.addEventListener('load', () => {
+      stylesheet.dataset.loaded = 'true';
+      loadFont();
+    }, { once: true });
+    stylesheet.addEventListener('error', () => {
+      stylesheet.dataset.failed = 'true';
+      console.warn('Unable to load the Harare Run title font stylesheet; using the title fallback font.');
+      resolve(false);
+    }, { once: true });
+
+    if (!stylesheet.isConnected) document.head.appendChild(stylesheet);
+  });
+}
 
 const styles = `
   .harare-run,.harare-run *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -32,6 +85,7 @@ export default function HarareRun({ onComplete }) {
     let groundY = 0, PH = 80, PW = 42, playerX = 200;
     let skyGrad = null;
     let roadGrad = null;
+    let titleFontFamily = 'Impact, "Arial Narrow", Arial, sans-serif';
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     const spriteSources = {
@@ -1056,13 +1110,13 @@ export default function HarareRun({ onComplete }) {
       drawingContext.fillRect(0, 0, W, H);
 
       const cx = W / 2;
-      const titleSize = Math.min(W * 0.13, S * 0.16);
+      const titleSize = Math.min(W * 0.10, S * 0.13);
 
       drawingContext.textAlign = 'center';
       drawingContext.textBaseline = 'middle';
 
       // title
-      drawingContext.font = '900 ' + titleSize + 'px system-ui, sans-serif';
+      drawingContext.font = '400 ' + titleSize + 'px ' + titleFontFamily;
       drawingContext.fillStyle = 'rgba(0,0,0,0.5)';
       drawingContext.fillText('HARARE RUN', cx + S * 0.006, H * 0.30 + S * 0.008);
 
@@ -1224,7 +1278,12 @@ export default function HarareRun({ onComplete }) {
 
     /* ==================== BOOT ==================== */
     resize();
-    frame = requestAnimationFrame(loop);
+    loadTitleFont().then((fontLoaded) => {
+      if (signal.aborted) return;
+      if (fontLoaded) titleFontFamily = '"Bebas Neue", Impact, "Arial Narrow", Arial, sans-serif';
+      lastTime = performance.now();
+      frame = requestAnimationFrame(loop);
+    });
 
     // Pause audio/animations if tab hidden
     document.addEventListener('visibilitychange', () => {

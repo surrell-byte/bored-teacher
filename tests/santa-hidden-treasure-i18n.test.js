@@ -5,10 +5,14 @@ const test = require('node:test');
 
 const root = path.resolve(__dirname, '..');
 const componentPath = path.join(root, 'games/santa-hidden-treasure/SantasHiddenTreasure.jsx');
+const stylesPath = path.join(root, 'games/santa-hidden-treasure/santasHiddenTreasure.css');
+const gameRoutePath = path.join(root, 'app/games/[game]/page.tsx');
+const globalStylesPath = path.join(root, 'app/globals.css');
 
 test('Santa’s Hidden Treasure offers complete Thai and Chinese question translations', () => {
   const component = fs.readFileSync(componentPath, 'utf8');
-  const translationSource = component.match(/const QUESTION_TRANSLATIONS = \{([\s\S]*?)\n\};\n\nconst COPY/);
+  const gameRoute = fs.readFileSync(gameRoutePath, 'utf8');
+  const translationSource = component.match(/const QUESTION_TRANSLATIONS = \{([\s\S]*?)\n\};/);
 
   assert.ok(translationSource, 'question translations should be defined');
 
@@ -25,13 +29,109 @@ test('Santa’s Hidden Treasure offers complete Thai and Chinese question transl
       `${locale} should translate all three choices for every question`);
   }
 
-  assert.match(component, /<option value="th">ภาษาไทย<\/option>/);
-  assert.match(component, /<option value="zh">简体中文<\/option>/);
+  assert.match(gameRoute, /<option value="th">ภาษาไทย<\/option>/);
+  assert.match(gameRoute, /<option value="zh">简体中文<\/option>/);
 });
 
-test('Santa’s Hidden Treasure numbers every hat and omits the gameplay mode kicker', () => {
+test('Santa’s Hidden Treasure puts accessible icon-only controls in the GameShell navbar', () => {
+  const component = fs.readFileSync(componentPath, 'utf8');
+  const gameRoute = fs.readFileSync(gameRoutePath, 'utf8');
+  const globalStyles = fs.readFileSync(globalStylesPath, 'utf8');
+
+  assert.doesNotMatch(component, /LanguagePicker|className="sht-header"/);
+  assert.match(gameRoute, /className="game-shell-topbar-stats sht-navbar-controls"/);
+  assert.match(gameRoute, /className="game-shell-header-action sht-navbar-language"/);
+  assert.match(gameRoute, /className="game-shell-header-action sht-navbar-icon-action"/);
+  assert.match(gameRoute, /aria-label=\{santaNavbarCopy\.language\}/);
+  assert.match(gameRoute, /aria-label=\{santaNavbarCopy\.newGame\}/);
+  assert.match(gameRoute, /\{\.\.\.\(isSantaHiddenTreasure \? \{ language: santaLanguage \} : \{\}\)\}/);
+  assert.match(gameRoute, /className="game-shell-header-action sht-navbar-icon-action"[\s\S]*?<svg aria-hidden="true"/);
+  assert.match(gameRoute, /window\.dispatchEvent\(new Event\('santa-hidden-treasure:new-game'\)\)/);
+  assert.match(component, /window\.addEventListener\('santa-hidden-treasure:new-game'/);
+  assert.match(globalStyles, /\.game-shell--santashiddentreasure \.sht-navbar-language > select\s*\{[^}]*opacity:\s*0/);
+});
+
+test('Santa’s Hidden Treasure numbers every hat and omits duplicate game headings and mode kickers', () => {
   const component = fs.readFileSync(componentPath, 'utf8');
 
   assert.match(component, /className="sht-hat-number" aria-hidden="true">\{index \+ 1\}<\/span>/);
+  assert.equal((component.match(/(?:revealed|chooseHat):.*formatHatNumber\(number\)/g) ?? []).length, 6);
+  assert.doesNotMatch(component, /className="sht-header-title"/);
   assert.doesNotMatch(component, /ESL mode · answer · discover|Regular mode · pick · discover/);
+});
+
+test('Santa’s Hidden Treasure shows English with the selected question and answer translation', () => {
+  const component = fs.readFileSync(componentPath, 'utf8');
+
+  assert.match(component, /<span>\{currentQuestion\.prompt\}<\/span>/);
+  assert.match(component, /currentQuestion\.translations\[language\]\?\.prompt/);
+  assert.match(component, /<span>\{answer\.en\}<\/span>/);
+  assert.match(component, /<span className="sht-secondary-translation" lang=\{language\}>\s*\{getAnswerText\(answer\)\}/);
+});
+
+test('Santa’s Hidden Treasure uses 30 hats, seven hidden canes, a three-cane win target, and a 5-by-6 grid', () => {
+  const component = fs.readFileSync(componentPath, 'utf8');
+  const styles = fs.readFileSync(stylesPath, 'utf8');
+
+  assert.match(component, /const HAT_COUNT = 30;/);
+  assert.match(component, /const HIDDEN_CANE_COUNT = 7;/);
+  assert.match(component, /const WINNING_SCORE = 3;/);
+  assert.match(component, /if \(hasCane && nextScore === WINNING_SCORE\)/);
+  assert.match(styles, /grid-template-columns:\s*repeat\(5,\s*minmax\(0,\s*1fr\)\)/);
+  assert.match(styles, /grid-template-rows:\s*repeat\(6,\s*minmax\(0,\s*1fr\)\)/);
+  assert.match(styles, /grid-template-rows:\s*repeat\(6,\s*auto\)/);
+});
+
+test('Santa’s Hidden Treasure keeps hat sprites as single, padded silhouettes', async () => {
+  const { default: sharp } = await import('sharp');
+
+  for (const number of [1, 2, 3]) {
+    const spritePath = path.join(root, `public/assets/games/santa-hidden-treasure/santa-hat-${number}.webp`);
+    const { data, info } = await sharp(spritePath).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+    const { width, height, channels } = info;
+    const mask = new Uint8Array(width * height);
+    const visited = new Uint8Array(width * height);
+    const queue = new Int32Array(width * height);
+
+    for (let index = 0; index < mask.length; index += 1) {
+      mask[index] = data[index * channels + 3] > 16 ? 1 : 0;
+    }
+
+    for (let y = 0; y < height; y += 1) {
+      for (let x = 0; x < width; x += 1) {
+        if (x >= 4 && x < width - 4 && y >= 4 && y < height - 4) continue;
+        assert.equal(data[(y * width + x) * channels + 3], 0, `hat ${number} should have transparent edge padding`);
+      }
+    }
+
+    let componentCount = 0;
+    for (let start = 0; start < mask.length; start += 1) {
+      if (!mask[start] || visited[start]) continue;
+      componentCount += 1;
+      let head = 0;
+      let tail = 0;
+      visited[start] = 1;
+      queue[tail++] = start;
+
+      while (head < tail) {
+        const pixel = queue[head++];
+        const x = pixel % width;
+        const y = Math.floor(pixel / width);
+        for (let offsetY = -1; offsetY <= 1; offsetY += 1) {
+          for (let offsetX = -1; offsetX <= 1; offsetX += 1) {
+            if (offsetX === 0 && offsetY === 0) continue;
+            const neighborX = x + offsetX;
+            const neighborY = y + offsetY;
+            if (neighborX < 0 || neighborX >= width || neighborY < 0 || neighborY >= height) continue;
+            const neighbor = neighborY * width + neighborX;
+            if (!mask[neighbor] || visited[neighbor]) continue;
+            visited[neighbor] = 1;
+            queue[tail++] = neighbor;
+          }
+        }
+      }
+    }
+
+    assert.equal(componentCount, 1, `hat ${number} should not contain detached opaque spill`);
+  }
 });

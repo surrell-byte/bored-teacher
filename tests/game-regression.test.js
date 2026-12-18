@@ -30,6 +30,37 @@ test('a wrong Monty’s Orchestra spelling guess becomes available when it match
   assert.deepEqual(next.wrong, [2]);
 });
 
+test('Monty’s Orchestra practice alternates sprite multiple choice and sentence completion', async () => {
+  const { INSTRUMENTS, INSTRUMENT_LESSONS, makeQuestion } = await import('../games/montys-orchestra/questions.mjs');
+  const component = read('games/montys-orchestra/MontysOrchestra.jsx');
+  const multipleChoice = makeQuestion(0, 'practice');
+  const sentenceCompletion = makeQuestion(1, 'practice');
+
+  assert.equal(multipleChoice.type, 'name');
+  assert.equal(sentenceCompletion.type, 'complete');
+  for (const instrument of INSTRUMENTS) {
+    assert.ok(INSTRUMENT_LESSONS[instrument]?.length > 0, `${instrument} should have a learning card`);
+  }
+  for (const question of [multipleChoice, sentenceCompletion]) {
+    assert.ok(INSTRUMENTS.includes(question.instrument));
+    assert.equal(question.options.length, 3);
+    assert.equal(new Set(question.options).size, 3);
+    assert.ok(question.options.includes(question.instrument));
+  }
+  assert.match(component, /setScreen\('learn'\)/);
+  assert.match(component, /INSTRUMENT_LESSONS\[lessonInstrument\]/);
+  assert.match(component, /Complete the sentence\.[\s\S]*?INSTRUMENT_ICONS\[question\.instrument\][\s\S]*?sentence-blank/);
+});
+
+test('Monty’s Orchestra yes/no answers distinguish correct and incorrect feedback without a silent-mode tab', () => {
+  const component = read('games/montys-orchestra/MontysOrchestra.jsx');
+
+  assert.match(component, /\.mo button\.yes,\.mo button\.no\{background:var\(--blue\)\}/);
+  assert.match(component, /\.mo button\.correct\{background:var\(--ok\)!important\}/);
+  assert.match(component, /\.mo button\.incorrect\{background:var\(--bad\)!important/);
+  assert.doesNotMatch(component, /Silent mode:|silent-toggle|toggleSilent/);
+});
+
 test('home landing invites visitors to play as guests before registration', () => {
   const home = read('app/page.tsx');
   const background = read('components/AppBackground.tsx');
@@ -524,6 +555,12 @@ test('Harare Run uses separately cropped action sprites and Santa Run style anim
 
   assert.match(catalog, /hararerun:\s*\{[\s\S]*?name:\s*"Harare Run"[\s\S]*?hasComponent:\s*true/);
   assert.match(components, /hararerun:\s*lazyGame\('hararerun'/);
+  assert.match(game, /document\.fonts\.load\(fontSpec, 'HARARE RUN'\)/);
+  assert.match(game, /drawingContext\.font = '400 ' \+ titleSize \+ 'px ' \+ titleFontFamily/);
+  const bootIndex = game.indexOf('/* ==================== BOOT ==================== */');
+  const fontLoadIndex = game.indexOf('loadTitleFont().then', bootIndex);
+  const firstFrameIndex = game.indexOf('frame = requestAnimationFrame(loop);', bootIndex);
+  assert.ok(fontLoadIndex >= 0 && fontLoadIndex < firstFrameIndex, 'wait for Bebas Neue before the first canvas render');
   assert.match(game, /Math\.floor\(animationTime \* 12\) % sprites\.runnerRun\.length/);
   assert.match(game, /holeFall: Array\.from\(\{ length: 6 \}/);
   assert.match(game, /Math\.floor\(\(holeFall\.elapsed \/ HOLE_FALL_DURATION\) \* 5\)/);
@@ -536,8 +573,8 @@ test('Harare Run uses separately cropped action sprites and Santa Run style anim
   assert.match(game, /case 'crate':\s+w = S\*0\.16;\s+h = S\*0\.16; break/);
   assert.match(game, /case 'ring':\s+w = S\*0\.24;\s+h = S\*0\.16; break/);
   assert.match(game, /const h = S \* 0\.195;/);
-  assert.match(gameRoute, /updatedRecord\.completions === 1[\s\S]*?HARARE_RUN_REWARD_MILESTONES\.includes\(updatedRecord\.completions\)/);
-  assert.match(gameRoute, /const HARARE_RUN_REWARD_MILESTONES = \[5, 10, 25, 50, 100\]/);
+  assert.match(gameRoute, /updatedRecord\.completions === 1[\s\S]*?RUN_GAME_REWARD_MILESTONES\.includes\(updatedRecord\.completions\)/);
+  assert.match(gameRoute, /const RUN_GAME_REWARD_MILESTONES = \[5, 10, 25, 50, 100\]/);
   assert.deepEqual(manifest.sheets.holeFall.actions.fall, [0, 1, 2, 3, 4]);
   assert.deepEqual(manifest.sheets.holeFall.actions.hole, [5]);
   assert.match(game, /drawSpriteFit\(sprites\.runnerRun\[frame\]/);
@@ -621,6 +658,36 @@ test('Santa Run is registered and reports validated iframe completions', () => {
   assert.match(game, /data-avatar="tanya" aria-label="Tanya" aria-pressed="false"/);
   assert.match(game, /data-avatar="reindeer" aria-label="Reindeer" aria-pressed="false"/);
   assert.match(game, /data-avatar="snowman" aria-label="Snowman" aria-pressed="false"/);
+  assert.match(game, /id="normalModeBtn"/);
+  assert.match(game, /id="eslModeBtn"/);
+  assert.match(game, /id="duelModeBtn"/);
+  assert.match(game, /Endless running\. See how far you can go\./);
+  assert.match(game, /Answer Christmas questions at checkpoints\./);
+  assert.match(game, /id="duelName1"/);
+  assert.match(game, /id="duelName2"/);
+  assert.match(game, /id="duelAvatarRow1"/);
+  assert.match(game, /id="duelAvatarRow2"/);
+  assert.match(game, /const DUEL_GOAL = 1200/);
+  assert.match(game, /const DUEL_STAGE_DISTANCE = 4000/);
+  assert.match(game, /Run together and dodge obstacles to reach the finish\./);
+  assert.match(game, /id="duelP1Jump"/);
+  assert.match(game, /id="duelP2Jump"/);
+  assert.match(game, /lives: 3/);
+  assert.match(game, /function startDuelRace\(/);
+  assert.match(game, /function updateDuel\(dt\)/);
+  assert.match(game, /function drawDuelRun\(t\)/);
+  assert.match(game, /if \(k === 'KeyW'\) pressJump\(0\)/);
+  assert.match(game, /if \(k === 'KeyS'\) setDuck\(true, 0\)/);
+  assert.match(game, /if \(k === 'ArrowUp'\) pressJump\(1\)/);
+  assert.match(game, /if \(k === 'ArrowDown'\) setDuck\(true, 1\)/);
+  assert.doesNotMatch(game, /DUEL_CARDS|chooseDuelCard/);
+  assert.match(game, /distance = runMode === 'esl' \? Math\.min\(RUN_LENGTH \* 10, distance \+ gameSpeed \* dt\) : distance \+ gameSpeed \* dt/);
+  assert.match(game, /if \(runMode === 'esl' && gameState === 'playing' && distance \/ 10 >= nextQuizMeter\)/);
+  assert.match(game, /Santa puts the presents ___ the tree\./);
+  const christmasQuestions = game.match(/const ESL_QUESTIONS = \[([\s\S]*?)\n  \];/)?.[1] || '';
+  assert.equal([...christmasQuestions.matchAll(/\{ q:/g)].length, 20);
+  assert.match(game, /function openDuelSetup\(/);
+  assert.match(game, /function finishDuelRace\(/);
   assert.match(game, /run: Array\.from\(\{ length: 6 \}/);
   assert.match(game, /mrsClausRun: Array\.from\(\{ length: 6 \}/);
   assert.match(game, /tanyaRun: Array\.from\(\{ length: 6 \}/);
@@ -636,8 +703,8 @@ test('Santa Run is registered and reports validated iframe completions', () => {
   assert.match(game, /avatar === 'snowman' \|\| avatar === '⛄'/);
   assert.match(game, /reindeer: \{ run: sprites\.reindeerRun, jump: sprites\.reindeerJump, duck: sprites\.reindeerDuck \}/);
   assert.match(game, /snowman: \{ run: sprites\.snowmanRun, jump: sprites\.snowmanJump, duck: sprites\.snowmanDuck \}/);
-  assert.match(game, /const runner = runnerAnimations\[profile\.avatar\]/);
-  assert.match(game, /const runningFrames = runner \? runner\.run : sprites\.run/);
+  assert.match(game, /const animation = runnerAnimations\[avatar\]/);
+  assert.match(game, /const runningFrames = animation \? animation\.run : sprites\.run/);
   assert.match(game, /x\.setAttribute\('aria-pressed', String\(selected\)\)/);
   assert.match(game, /runnerPortraits\[profile\.avatar\]/);
   assert.match(game, /drawSpriteGround\(o\.green \? sprites\.giftGreen : sprites\.giftRed/);
@@ -676,7 +743,12 @@ test('Santa Run is registered and reports validated iframe completions', () => {
   }
   assert.doesNotMatch(game, /#splashScreen\{[^}]*radial-gradient/);
   assert.match(game, /type: 'santa-run:complete', score/);
+  assert.match(route, /const milestoneRewardGame = gameId === 'hararerun' \|\| gameId === 'santarun'/);
+  assert.match(route, /RUN_GAME_REWARD_MILESTONES = \[5, 10, 25, 50, 100\]/);
+  assert.match(route, /updatedRecord\.completions === 1[\s\S]*?RUN_GAME_REWARD_MILESTONES\.includes/);
   assert.match(runner, /if \(id === 'santarun'\)/);
+  assert.match(runner, /#normalModeBtn/);
+  assert.match(runner, /const bounds = await canvas\.boundingBox\(\)/);
 });
 
 test('Build the Tower welcome button aligns with the artwork and its stack fits the game viewport', () => {

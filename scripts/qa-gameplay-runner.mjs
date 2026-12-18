@@ -152,7 +152,7 @@ async function startGame(page, id) {
       await game.locator('#userContinue').click({ force: true });
     }
     await game.locator('#menuScreen').waitFor({ state: 'visible', timeout: 3_000 });
-    await game.locator('#playBtn').click({ force: true });
+    await game.locator('#normalModeBtn').click({ force: true });
     await game.locator('#menuScreen').waitFor({ state: 'hidden', timeout: 3_000 });
     await game.locator('body.in-game').waitFor({ state: 'attached', timeout: 10_000 });
     return;
@@ -365,7 +365,9 @@ async function makeGameplayInput(page, id) {
 
   if (id === 'santarun') {
     const canvas = page.frameLocator('iframe[title="Santa Run gameplay"]').locator('#game');
-    await canvas.click({ position: { x: 40, y: 40 }, force: true });
+    const bounds = await canvas.boundingBox();
+    if (!bounds) throw new Error('Santa Run canvas is not visible');
+    await canvas.click({ position: { x: bounds.width / 2, y: bounds.height / 2 }, force: true });
     return 'canvas tap to jump';
   }
 

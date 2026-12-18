@@ -51,25 +51,25 @@
   filter: drop-shadow(0 7px 0 rgba(35, 104, 66, .16));
 }
 
-.sht-tree-left { left: 1%; }
-.sht-tree-right { right: 2%; bottom: 24%; width: clamp(120px, 18vw, 284px); }
+.sht-tree-left { left: clamp(-180px, -12vw, -90px); bottom: 4%; width: clamp(150px, 18vw, 240px); }
+.sht-tree-right { right: clamp(-140px, -9vw, -64px); bottom: 4%; width: clamp(120px, 15vw, 220px); }
 .sht-snowflake { position: absolute; width: clamp(70px, 9vw, 130px); height: auto; object-fit: contain; }
-.sht-flake-one { top: 16%; left: 21%; }
-.sht-flake-two { top: 26%; right: 29%; width: clamp(60px, 8vw, 110px); }
+.sht-flake-one { top: 4%; left: 53%; width: clamp(48px, 5vw, 72px); }
+.sht-flake-two { top: 8%; right: 1%; width: clamp(45px, 5vw, 72px); }
 .sht-snow-drift {
   position: absolute;
-  right: 8%;
-  bottom: 2%;
-  width: clamp(180px, 25vw, 409px);
+  right: -4%;
+  bottom: 1%;
+  width: clamp(140px, 18vw, 280px);
   height: auto;
   opacity: .92;
   object-fit: contain;
 }
 .sht-holly {
   position: absolute;
-  left: 3%;
-  bottom: 4%;
-  width: clamp(100px, 14vw, 220px);
+  left: clamp(-100px, -6vw, -40px);
+  bottom: 2%;
+  width: clamp(90px, 10vw, 150px);
   height: auto;
   object-fit: contain;
   transform: rotate(-8deg);
@@ -166,8 +166,6 @@
 
 .sht-start-button:hover { filter: brightness(1.06); transform: translateY(-1px); }
 .sht-welcome > .sht-start-button { width: min(320px, 100%); margin-top: 24px; }
-.sht-welcome > .sht-language-picker { margin: 0 auto 20px; }
-
 .sht-game-layout {
   position: relative;
   display: flex;
@@ -177,43 +175,6 @@
   min-height: 100%;
   margin: 0 auto;
   padding: clamp(14px, 2vw, 28px) clamp(14px, 3vw, 44px) 32px;
-}
-
-.sht-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 14px; }
-.sht-header-title { min-width: 0; }
-.sht-header-actions { display: flex; align-items: center; gap: 10px; }
-.sht-language-picker {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 8px 10px;
-  border: 1px solid rgba(24, 74, 100, .2);
-  border-radius: 12px;
-  background: rgba(255, 255, 255, .82);
-  color: #274a60;
-  font-size: .75rem;
-  font-weight: 850;
-  white-space: nowrap;
-}
-.sht-language-picker select {
-  max-width: 128px;
-  border: 0;
-  outline: 0;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  cursor: pointer;
-}
-.sht-language-picker select option { color: #18334a; background: white; }
-.sht-reset-button {
-  min-height: 42px;
-  padding: 0 16px;
-  border: 1px solid rgba(24, 74, 100, .25);
-  border-radius: 12px;
-  background: rgba(255, 255, 255, .82);
-  color: #274a60;
-  font-weight: 850;
-  cursor: pointer;
 }
 
 .sht-scoreboard {
@@ -273,7 +234,7 @@
 .sht-hat-field {
   display: grid;
   width: min(1050px, calc(100% - 150px));
-  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: clamp(6px, 1.2vw, 16px);
   align-items: center;
   justify-items: center;
@@ -290,6 +251,7 @@
   padding: 5px;
   border: 0;
   border-radius: 50%;
+  overflow: hidden;
   background: radial-gradient(circle at 48% 37%, rgba(255,255,255,.98) 0 48%, rgba(216,242,250,.82) 75%, rgba(90,151,175,.18) 100%);
   cursor: default;
   filter: drop-shadow(0 7px 2px rgba(35, 86, 108, .18));
@@ -298,14 +260,14 @@
 
 .sht-hat-button:not(:disabled) { cursor: pointer; }
 .sht-hat-button.can-pick { animation: sht-float 1.7s ease-in-out infinite; }
-.sht-hat-button.can-pick:hover { transform: translateY(-7px) scale(1.06) rotate(var(--hat-tilt)); filter: drop-shadow(0 11px 3px rgba(35, 86, 108, .22)); }
+.sht-hat-button.can-pick:hover { transform: translateY(-7px) scale(1.06); filter: drop-shadow(0 11px 3px rgba(35, 86, 108, .22)); }
 .sht-hat-button.is-revealed { background: radial-gradient(circle, rgba(255,255,255,.92), rgba(191,224,239,.55)); filter: none; }
-.sht-hat-art { display: block; width: 100%; max-width: 80px; height: auto; transform: rotate(var(--hat-tilt)); }
+.sht-hat-art { display: block; width: 88%; max-width: 80px; height: auto; object-fit: contain; }
 .sht-hat-number {
   position: absolute;
   z-index: 1;
-  top: 0;
-  left: 0;
+  top: clamp(6px, .7vw, 10px);
+  left: clamp(6px, .7vw, 10px);
   display: grid;
   width: clamp(18px, 2vw, 23px);
   aspect-ratio: 1;
@@ -322,7 +284,7 @@
 .sht-candy-cane { display: block; width: 67%; height: 82%; object-fit: contain; filter: drop-shadow(0 3px 2px rgba(163, 40, 49, .2)); }
 .sht-empty-hat { color: #a5c3d1; font-size: 2rem; }
 
-@keyframes sht-float { 0%, 100% { transform: translateY(0) rotate(var(--hat-tilt)); } 50% { transform: translateY(-4px) rotate(var(--hat-tilt)); } }
+@keyframes sht-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
 
 .sht-feedback { min-height: 25px; margin: 0 auto; color: #214f60; font-size: .95rem; font-weight: 900; text-align: center; text-shadow: 0 1px 0 #fff; }
 
@@ -372,7 +334,7 @@
 .sht-answer-list { display: grid; gap: 8px; }
 .sht-answer-button {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 10px;
   width: 100%;
   min-height: 43px;
@@ -387,7 +349,9 @@
   cursor: pointer;
 }
 
-.sht-answer-button span { display: grid; flex: 0 0 25px; height: 25px; place-items: center; border-radius: 50%; background: #e6f3f8; color: #4b7183; font-size: .72rem; }
+.sht-answer-letter { display: grid; flex: 0 0 25px; height: 25px; place-items: center; border-radius: 50%; background: #e6f3f8; color: #4b7183; font-size: .72rem; }
+.sht-answer-text { display: grid; min-width: 0; gap: 2px; padding-top: 2px; line-height: 1.3; }
+.sht-secondary-translation { display: block; color: #648091; font-size: .9em; font-weight: 700; line-height: 1.35; }
 .sht-answer-button:hover:not(:disabled) { border-color: #0ca8df; background: #eefaff; }
 .sht-answer-button:disabled { cursor: default; opacity: .68; }
 .sht-answer-button.is-correct { border-color: #19a861; background: #e7f9ef; color: #176d45; opacity: 1; }
@@ -412,7 +376,7 @@
 .sht-winner-card .sht-start-button { min-width: 190px; margin-top: 12px; }
 
 @media (max-width: 900px) {
-  .sht-hat-field { width: calc(100% - 110px); grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; padding-inline: 0; }
+  .sht-hat-field { width: calc(100% - 110px); grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; padding-inline: 0; }
   .sht-hat-button { width: clamp(44px, 8.6vw, 74px); }
   .sht-scoreboard { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .sht-team-card { min-height: 108px; padding: 9px; border-width: 3px; }
@@ -422,9 +386,6 @@
 @media (max-width: 620px) {
   .sht-root { min-height: 720px; }
   .sht-game-layout { padding: 14px 12px 36px; }
-  .sht-header { align-items: flex-start; margin-bottom: 12px; }
-  .sht-header h1 { max-width: 270px; font-size: clamp(1.55rem, 7vw, 2rem); }
-  .sht-reset-button { min-height: 36px; padding-inline: 10px; font-size: .75rem; }
   .sht-scoreboard { gap: 6px; margin-right: 0; }
   .sht-team-card { min-height: 91px; padding: 7px 5px; border-radius: 18px; }
   .sht-team-title { font-size: .72rem; letter-spacing: .06em; }
@@ -436,9 +397,9 @@
   .sht-current-turn { font-size: .88rem; }
   .sht-cane-progress { width: 100%; font-size: .68rem; }
   .sht-cane-progress small { font-size: .6rem; }
-  .sht-hat-field { width: calc(100% - 76px); grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px 2px; margin-top: 7px; padding: 4px 0; }
-  .sht-hat-button { width: clamp(48px, 15vw, 67px); padding: 3px; }
-  .sht-hat-art { width: 100%; }
+  .sht-hat-field { width: calc(100% - 76px); grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px 2px; margin-top: 7px; padding: 4px 0; }
+  .sht-hat-button { width: clamp(40px, 12vw, 64px); padding: 3px; }
+  .sht-hat-art { width: 88%; }
   .sht-tab-buttons { top: auto; right: 0; bottom: 24%; gap: 7px; }
   .sht-tab-buttons button { min-width: 72px; min-height: 48px; padding: 7px 6px; border-radius: 12px 0 0 12px; font-size: .67rem; }
   .sht-side-panel { top: auto; right: 78px; bottom: 13%; width: min(290px, calc(100vw - 93px)); max-height: 56vh; padding: 20px 14px 15px; border-radius: 19px; }
@@ -459,58 +420,64 @@
   .sht-root *, .sht-root *::before, .sht-root *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
 
-/* Compact game-board layout: keep the full scoreboard and all 28 hats in view. */
+/* Compact game-board layout: keep the full scoreboard and all 30 hats in view. */
 .sht-root { height: 100%; min-height: 0; overflow: hidden; }
 .sht-game-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(260px, 310px);
-  grid-template-rows: auto auto auto minmax(0, 1fr) auto;
-  gap: 7px 18px;
-  width: 100%;
+  grid-template-columns: minmax(0, 1.4fr) minmax(360px, .9fr);
+  grid-template-rows: auto auto auto auto auto;
+  gap: 5px 16px;
+  align-content: center;
+  width: min(1240px, 100%);
   height: 100%;
   min-height: 0;
-  padding: clamp(8px, 1.3vh, 16px) clamp(12px, 2.4vw, 34px) 8px;
+  padding: 6px clamp(12px, 2.4vw, 34px) 8px;
 }
-.sht-header { grid-column: 1 / -1; grid-row: 1; min-height: 0; margin: 0; }
-.sht-header h1 { font-size: clamp(1.6rem, 3.5vw, 2.7rem); }
-.sht-scoreboard { grid-column: 1; grid-row: 2; grid-template-columns: repeat(3, minmax(0, 190px)); justify-content: start; gap: clamp(8px, 1.3vw, 18px); margin: 0; }
-.sht-team-card { min-height: clamp(82px, 14vh, 112px); padding: 8px 11px; }
+.sht-scoreboard { grid-column: 2; grid-row: 1; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0; }
+.sht-team-card { min-height: clamp(82px, 14vh, 112px); padding: 8px 11px; box-shadow: 0 3px 8px rgba(35, 94, 115, .1); }
+.sht-team-card.is-active { transform: none; box-shadow: 0 3px 8px rgba(35, 94, 115, .14); }
 .sht-team-title { font-size: clamp(.8rem, 1.3vw, 1.08rem); }
-.sht-team-score { font-size: clamp(2rem, 4.5vw, 3.1rem); }
+.sht-team-score { font-size: clamp(1.7rem, 3vw, 2.4rem); }
+.sht-score-cane { width: 1.1rem; }
 .sht-team-goal { font-size: clamp(.62rem, .9vw, .75rem); }
-.sht-hunt-status { grid-column: 1; grid-row: 3; width: 100%; min-height: 46px; margin: 0; padding: 7px 13px; }
+.sht-hunt-status { grid-column: 2; grid-row: 2; width: 100%; min-height: 46px; margin: 0; padding: 7px 13px; box-shadow: 0 2px 6px rgba(45, 107, 139, .08); }
 .sht-hat-field {
   grid-column: 1;
-  grid-row: 4;
+  grid-row: 1 / 6;
+  align-self: center;
   width: 100%;
   height: 100%;
+  max-height: 540px;
   min-height: 0;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  grid-template-rows: repeat(4, minmax(0, 1fr));
-  gap: 2px 5px;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-rows: repeat(6, minmax(0, 1fr));
+  gap: 4px 6px;
   margin: 0;
-  padding: 1px 6px;
+  padding: 4px 6px;
 }
-.sht-hat-button { width: clamp(52px, min(9vh, 7.2vw), 88px); max-width: 100%; }
-.sht-feedback { grid-column: 1; grid-row: 5; align-self: center; min-height: 21px; margin: 0; }
+.sht-hat-button { width: clamp(48px, min(9.5vh, 8vw), 86px); max-width: 100%; filter: drop-shadow(0 3px 1px rgba(35, 86, 108, .14)); }
+.sht-feedback { grid-column: 2; grid-row: 5; align-self: center; min-height: 21px; margin: 0; }
 .sht-tab-buttons {
-  position: static;
   grid-column: 2;
-  grid-row: 2;
+  grid-row: 3;
+  position: static;
   display: flex;
+  align-self: start;
   align-items: stretch;
   gap: 8px;
 }
-.sht-tab-buttons button { flex: 1; min-width: 0; min-height: 42px; padding: 7px; border-radius: 13px; font-size: .85rem; }
+.sht-tab-buttons button { flex: 1; min-width: 0; min-height: 42px; padding: 7px; border-radius: 13px; font-size: .85rem; box-shadow: 0 2px 6px rgba(43, 88, 115, .12); }
 .sht-side-panel {
   position: static;
   grid-column: 2;
-  grid-row: 3 / 5;
-  align-self: stretch;
+  grid-row: 4;
+  align-self: start;
   width: 100%;
-  max-height: none;
-  min-height: 0;
+  max-height: 100%;
+  min-height: auto;
+  overflow: auto;
   padding: 20px 17px 15px;
+  box-shadow: 0 5px 16px rgba(26, 80, 113, .13);
 }
 .sht-side-panel h2 { font-size: 1.02rem; }
 .sht-question-text { font-size: .91rem; }
@@ -534,65 +501,56 @@
 .sht-mode-card.is-selected { border-color: #d33b43; background: #fff4f3; box-shadow: 0 0 0 2px rgba(211, 59, 67, .12); }
 
 @media (max-width: 760px) {
+  .sht-root { height: auto; min-height: 100vh; overflow: visible; }
   .sht-game-layout {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto auto auto minmax(0, 1fr) auto;
-    gap: 6px;
-    padding: 8px 10px 6px;
+    grid-template-rows: auto auto auto auto auto auto;
+    gap: 7px;
+    height: auto;
+    min-height: 100vh;
+    align-content: start;
+    padding: 8px 10px 14px;
   }
-  .sht-header { grid-column: 1; grid-row: 1; padding-right: 2px; }
-  .sht-header h1 { max-width: min(56vw, 360px); font-size: clamp(1.35rem, 5.4vw, 2.1rem); }
-  .sht-header-actions { gap: 6px; }
-  .sht-language-picker { gap: 4px; padding: 6px; font-size: .65rem; }
-  .sht-language-picker > span:nth-child(2) { display: none; }
-  .sht-language-picker select { max-width: 94px; }
-  .sht-reset-button { min-height: 34px; padding: 0 10px; font-size: .72rem; }
-  .sht-scoreboard { grid-column: 1; grid-row: 2; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .sht-scoreboard { grid-column: 1; grid-row: 1; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
   .sht-team-card { min-height: clamp(72px, 11vh, 90px); padding: 6px 4px; border-width: 3px; border-radius: 17px; }
   .sht-team-title { font-size: clamp(.65rem, 2.5vw, .82rem); letter-spacing: .04em; }
   .sht-team-name { font-size: clamp(.55rem, 2vw, .68rem); }
   .sht-team-score { font-size: clamp(1.7rem, 7vw, 2.25rem); }
   .sht-score-cane { width: 1rem; }
   .sht-team-goal { font-size: clamp(.5rem, 1.8vw, .62rem); }
-  .sht-hunt-status { grid-column: 1; grid-row: 3; flex-direction: row; align-items: center; min-height: 46px; gap: 8px; padding: 6px 9px; }
+  .sht-hunt-status { grid-column: 1; grid-row: 2; flex-direction: row; align-items: center; min-height: 46px; gap: 8px; padding: 6px 9px; }
   .sht-current-turn { font-size: clamp(.72rem, 3vw, .9rem); }
   .sht-cane-progress { width: min(52%, 250px); grid-template-columns: 1fr; gap: 3px; font-size: .61rem; }
   .sht-cane-progress small { grid-column: 1; font-size: .55rem; }
   .sht-progress-track { height: 6px; }
   .sht-hat-field {
     grid-column: 1;
-    grid-row: 4;
-    width: calc(100% - 58px);
-    grid-template-columns: repeat(7, minmax(0, 1fr));
-    grid-template-rows: repeat(4, minmax(0, 1fr));
-    gap: 0 1px;
-    padding: 0;
+    grid-row: 3;
+    align-self: start;
+    width: 100%;
+    height: auto;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-rows: repeat(6, auto);
+    align-content: start;
+    gap: 4px 2px;
+    padding: 4px 0;
   }
-  .sht-hat-button { width: clamp(34px, 12vw, 58px); padding: 1px; }
+  .sht-hat-button { width: min(100%, clamp(40px, 12vw, 64px)); padding: 1px; }
   .sht-hat-number { width: 17px; font-size: .62rem; }
-  .sht-feedback { grid-column: 1; grid-row: 5; width: calc(100% - 58px); min-height: 24px; margin: 0; font-size: .72rem; }
+  .sht-feedback { grid-column: 1; grid-row: 4; width: 100%; min-height: 24px; margin: 0; font-size: .72rem; }
   .sht-tab-buttons {
-    position: fixed;
-    z-index: 7;
-    top: 38%;
-    right: 0;
-    grid-column: auto;
-    grid-row: auto;
-    display: grid;
-    width: 56px;
-    gap: 6px;
+    grid-column: 1;
+    grid-row: 5;
+    display: flex;
+    width: 100%;
+    gap: 8px;
   }
-  .sht-tab-buttons button { min-height: 48px; padding: 5px 3px; border-radius: 11px 0 0 11px; font-size: .57rem; overflow-wrap: anywhere; }
+  .sht-tab-buttons button { min-height: 42px; padding: 7px; border-radius: 11px; font-size: .72rem; }
   .sht-side-panel {
-    position: fixed;
-    z-index: 6;
-    right: 64px;
-    bottom: 12px;
-    grid-column: auto;
-    grid-row: auto;
-    width: min(300px, calc(100vw - 78px));
-    max-height: 66vh;
-    overflow: auto;
+    grid-column: 1;
+    grid-row: 6;
+    width: 100%;
+    max-height: none;
     padding: 19px 14px 14px;
     border-radius: 18px;
   }
@@ -611,7 +569,6 @@
 }
 
 @media (max-height: 680px) and (min-width: 761px) {
-  .sht-header h1 { font-size: 1.8rem; }
   .sht-team-card { min-height: 70px; padding: 4px 8px; }
   .sht-team-title { font-size: .78rem; }
   .sht-team-score { font-size: 1.8rem; }

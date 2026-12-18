@@ -3,8 +3,9 @@
 import { useEffect, useRef, useState } from 'react';
 import './santasHiddenTreasure.css';
 
-const HAT_COUNT = 28;
-const CANE_COUNT = 7;
+const HAT_COUNT = 30;
+const HIDDEN_CANE_COUNT = 7;
+const WINNING_SCORE = 3;
 const TEAM_COLORS = ['#15ad5b', '#f4ad00', '#08a9e0'];
 const TEAM_DEFAULTS = ['Team 1', 'Team 2', 'Team 3'];
 const QUESTIONS = [
@@ -101,30 +102,43 @@ const QUESTION_TRANSLATIONS = {
   ],
 };
 
+const NUMBER_FORMATTERS = {
+  en: new Intl.NumberFormat('en'),
+  th: new Intl.NumberFormat('th-TH-u-nu-thai'),
+  zh: new Intl.NumberFormat('zh-CN'),
+};
+
+function formatNumber(number, language) {
+  return NUMBER_FORMATTERS[language].format(number);
+}
+
+function formatHatNumber(number) {
+  return String(number);
+}
+
 const COPY = {
   en: {
-    language: 'Language',
+    number: (value) => formatNumber(value, 'en'),
     title: 'Santa’s Hidden Treasure',
     welcomeEyebrow: 'A festive team treasure hunt',
-    welcomeCopy: 'Choose a mode, then help your team find all seven candy canes hiding under Santa hats.',
+    welcomeCopy: `Choose a mode, then help your team find all ${formatNumber(HIDDEN_CANE_COUNT, 'en')} candy canes hiding under Santa hats. The first team to find ${formatNumber(WINNING_SCORE, 'en')} wins.`,
     chooseMode: 'Choose game mode',
     eslMode: 'ESL mode',
     eslDescription: 'Answer a Christmas question before each hat pick.',
     regularMode: 'Regular mode',
     regularDescription: 'Take turns picking hats without questions.',
-    team: (number) => `Team ${number}`,
+    team: (number) => `Team ${formatNumber(number, 'en')}`,
     start: 'Start the hunt',
-    newGame: 'New game',
     scores: 'Team scores',
     canes: 'canes',
     turn: (team) => `${team}’s turn`,
     wins: (team) => `${team} wins!`,
-    foundCanes: (found, total) => `${found} / ${total} candy canes found`,
-    hatsChecked: (checked, total) => `${checked} of ${total} hats checked`,
+    foundCanes: (found, total) => `${formatNumber(found, 'en')} / ${formatNumber(total, 'en')} candy canes found`,
+    hatsChecked: (checked, total) => `${formatNumber(checked, 'en')} of ${formatNumber(total, 'en')} hats checked`,
     pickAfterAnswer: 'Santa hats. Choose one after answering correctly.',
-    pickTurn: 'Santa hats. Choose one on your team’s turn.',
-    revealed: (number, cane) => `Hat ${number} revealed${cane ? ', candy cane found' : ', empty'}`,
-    chooseHat: (number) => `Choose Santa hat ${number}`,
+    pickTurn: (team) => `Santa hats. Choose one on ${team}’s turn.`,
+    revealed: (number, cane) => `Hat ${formatHatNumber(number)} revealed${cane ? ', candy cane found' : ', empty'}`,
+    chooseHat: (number) => `Choose Santa hat ${formatHatNumber(number)}`,
     correctPick: 'Correct! Choose one of the Santa hats.',
     nextTurn: (team) => `${team}, answer the question to earn a hat pick.`,
     chooseTurn: (team) => `${team}, choose a covered Santa hat.`,
@@ -132,7 +146,7 @@ const COPY = {
     wrong: (answer) => `The answer was “${answer}”. Next team is up.`,
     foundCane: (team) => `${team} found a candy cane!`,
     noCane: 'No candy cane under this hat.',
-    foundSeventh: (team) => `${team} found the seventh candy cane!`,
+    foundWinningCane: (team) => `${team} found candy cane ${formatNumber(WINNING_SCORE, 'en')} and won!`,
     passing: 'Passing the turn…',
     questionTab: 'QUESTIONS',
     rulesTab: 'RULES',
@@ -145,41 +159,40 @@ const COPY = {
     pickHint: 'Correct! Tap any covered hat.',
     passingHint: 'Passing the turn…',
     howToPlay: 'HOW TO PLAY',
-    goal: 'Find all seven candy canes',
+    goal: `Be the first team to find ${formatNumber(WINNING_SCORE, 'en')} candy canes`,
     eslRule: 'Answer a Christmas question to earn one hat pick.',
     regularRule: 'Teams take turns picking one covered Santa hat.',
     findRule: 'Find a candy cane to add it to your score. Empty hats leave the board.',
-    winRule: 'The first team to find 7 candy canes wins.',
-    keepPlaying: 'Empty hats are removed from play. Keep taking turns until all seven are found.',
-    allFound: 'All seven found!',
+    winRule: `The first team to find ${formatNumber(WINNING_SCORE, 'en')} candy canes wins.`,
+    keepPlaying: `Empty hats are removed from play. Keep taking turns until a team finds ${formatNumber(WINNING_SCORE, 'en')} candy canes.`,
+    allFound: 'Round complete!',
     winnerTitle: (team) => `${team} wins the treasure hunt!`,
-    winnerCopy: (count) => `Your team found all ${count} hidden candy canes.`,
+    winnerCopy: (count) => `Your team found ${formatNumber(count, 'en')} candy canes and won the round.`,
     playAgain: 'Play again',
-    teamName: (number) => `Team ${number} name`,
+    teamName: (number) => `Team ${formatNumber(number, 'en')} name`,
   },
   th: {
-    language: 'ภาษา',
+    number: (value) => formatNumber(value, 'th'),
     title: 'ขุมทรัพย์ที่ซ่อนอยู่ของซานต้า',
     welcomeEyebrow: 'เกมตามล่าขุมทรัพย์แสนสนุกเป็นทีม',
-    welcomeCopy: 'เลือกโหมด แล้วช่วยทีมค้นหาลูกอมไม้เท้าทั้ง 7 ชิ้นที่ซ่อนอยู่ใต้หมวกซานต้า',
+    welcomeCopy: `เลือกโหมด แล้วช่วยทีมค้นหาลูกอมไม้เท้าทั้ง ${formatNumber(HIDDEN_CANE_COUNT, 'th')} ชิ้นที่ซ่อนอยู่ใต้หมวกซานต้า ทีมแรกที่พบ ${formatNumber(WINNING_SCORE, 'th')} ชิ้นเป็นผู้ชนะ`,
     chooseMode: 'เลือกโหมดเกม',
     eslMode: 'โหมดภาษาอังกฤษ',
     eslDescription: 'ตอบคำถามคริสต์มาสก่อนเลือกหมวกแต่ละครั้ง',
     regularMode: 'โหมดปกติ',
     regularDescription: 'ผลัดกันเลือกหมวกโดยไม่มีคำถาม',
-    team: (number) => `ทีม ${number}`,
+    team: (number) => `ทีม ${formatNumber(number, 'th')}`,
     start: 'เริ่มตามล่า',
-    newGame: 'เกมใหม่',
     scores: 'คะแนนทีม',
     canes: 'ชิ้น',
     turn: (team) => `ตาของ${team}`,
     wins: (team) => `${team} ชนะ!`,
-    foundCanes: (found, total) => `พบลูกอมไม้เท้า ${found} / ${total} ชิ้น`,
-    hatsChecked: (checked, total) => `ตรวจดูหมวกแล้ว ${checked} จาก ${total} ใบ`,
+    foundCanes: (found, total) => `พบลูกอมไม้เท้า ${formatNumber(found, 'th')} / ${formatNumber(total, 'th')} ชิ้น`,
+    hatsChecked: (checked, total) => `ตรวจดูหมวกแล้ว ${formatNumber(checked, 'th')} จาก ${formatNumber(total, 'th')} ใบ`,
     pickAfterAnswer: 'หมวกซานต้า เลือกหนึ่งใบหลังตอบถูก',
-    pickTurn: 'หมวกซานต้า เลือกหนึ่งใบเมื่อถึงตาของทีมคุณ',
-    revealed: (number, cane) => `เปิดหมวกใบที่ ${number}${cane ? ' พบลูกอมไม้เท้า' : ' ไม่มีลูกอมไม้เท้า'}`,
-    chooseHat: (number) => `เลือกหมวกซานต้าใบที่ ${number}`,
+    pickTurn: (team) => `หมวกซานต้า เลือกหนึ่งใบเมื่อถึงตาของ${team}`,
+    revealed: (number, cane) => `เปิดหมวกใบที่ ${formatHatNumber(number)}${cane ? ' พบลูกอมไม้เท้า' : ' ไม่มีลูกอมไม้เท้า'}`,
+    chooseHat: (number) => `เลือกหมวกซานต้าใบที่ ${formatHatNumber(number)}`,
     correctPick: 'ตอบถูก! เลือกหมวกซานต้าหนึ่งใบ',
     nextTurn: (team) => `${team} ตอบคำถามเพื่อรับสิทธิ์เลือกหมวก`,
     chooseTurn: (team) => `${team} เลือกหมวกซานต้าที่ยังไม่เปิด`,
@@ -187,7 +200,7 @@ const COPY = {
     wrong: (answer) => `คำตอบคือ “${answer}” ถึงตาของทีมถัดไป`,
     foundCane: (team) => `${team} พบลูกอมไม้เท้า!`,
     noCane: 'ไม่มีลูกอมไม้เท้าใต้หมวกใบนี้',
-    foundSeventh: (team) => `${team} พบลูกอมไม้เท้าชิ้นที่เจ็ด!`,
+    foundWinningCane: (team) => `${team} พบลูกอมไม้เท้าชิ้นที่ ${formatNumber(WINNING_SCORE, 'th')} และชนะ!`,
     passing: 'กำลังเปลี่ยนตา…',
     questionTab: 'คำถาม',
     rulesTab: 'กติกา',
@@ -200,41 +213,40 @@ const COPY = {
     pickHint: 'ตอบถูกแล้ว! แตะหมวกใบใดก็ได้ที่ยังไม่เปิด',
     passingHint: 'กำลังเปลี่ยนตา…',
     howToPlay: 'วิธีเล่น',
-    goal: 'ตามหาลูกอมไม้เท้าทั้ง 7 ชิ้น',
+    goal: `ทีมแรกที่พบลูกอมไม้เท้า ${formatNumber(WINNING_SCORE, 'th')} ชิ้นเป็นผู้ชนะ`,
     eslRule: 'ตอบคำถามคริสต์มาสเพื่อรับสิทธิ์เลือกหมวกหนึ่งใบ',
     regularRule: 'ทีมผลัดกันเลือกหมวกซานต้าที่ยังไม่เปิดทีมละหนึ่งใบ',
     findRule: 'พบลูกอมไม้เท้าเพื่อเพิ่มคะแนน หมวกที่ว่างจะถูกนำออกจากกระดาน',
-    winRule: 'ทีมแรกที่พบลูกอมไม้เท้าครบ 7 ชิ้นเป็นผู้ชนะ',
-    keepPlaying: 'หมวกที่ว่างจะถูกนำออกจากเกม ผลัดกันเล่นต่อจนกว่าจะพบครบทั้ง 7 ชิ้น',
-    allFound: 'พบครบทั้งเจ็ดชิ้นแล้ว!',
+    winRule: `ทีมแรกที่พบลูกอมไม้เท้า ${formatNumber(WINNING_SCORE, 'th')} ชิ้นเป็นผู้ชนะ`,
+    keepPlaying: `หมวกที่ว่างจะถูกนำออกจากเกม เล่นต่อจนกว่าทีมหนึ่งจะพบลูกอมไม้เท้า ${formatNumber(WINNING_SCORE, 'th')} ชิ้น`,
+    allFound: 'จบรอบแล้ว!',
     winnerTitle: (team) => `${team} ชนะการตามล่าขุมทรัพย์!`,
-    winnerCopy: (count) => 'ทีมของคุณพบลูกอมไม้เท้าที่ซ่อนอยู่ครบทั้ง ' + count + ' ชิ้น',
+    winnerCopy: (count) => `ทีมของคุณพบลูกอมไม้เท้า ${formatNumber(count, 'th')} ชิ้นและชนะรอบนี้`,
     playAgain: 'เล่นอีกครั้ง',
-    teamName: (number) => `ชื่อทีม ${number}`,
+    teamName: (number) => `ชื่อทีม ${formatNumber(number, 'th')}`,
   },
   zh: {
-    language: '语言',
+    number: (value) => formatNumber(value, 'zh'),
     title: '圣诞老人的隐藏宝藏',
     welcomeEyebrow: '欢乐的团队寻宝游戏',
-    welcomeCopy: '选择游戏模式，帮助团队找到藏在圣诞帽下的七根拐杖糖。',
+    welcomeCopy: `选择游戏模式，找到藏在圣诞帽下的 ${formatNumber(HIDDEN_CANE_COUNT, 'zh')} 根拐杖糖；最先找到 ${formatNumber(WINNING_SCORE, 'zh')} 根的队伍获胜。`,
     chooseMode: '选择游戏模式',
     eslMode: '英语学习模式',
     eslDescription: '每次选择帽子前先回答一道圣诞问题。',
     regularMode: '普通模式',
     regularDescription: '轮流选择帽子，无需回答问题。',
-    team: (number) => `第 ${number} 队`,
+    team: (number) => `第 ${formatNumber(number, 'zh')} 队`,
     start: '开始寻宝',
-    newGame: '新游戏',
     scores: '队伍得分',
     canes: '根',
     turn: (team) => `${team}回合`,
     wins: (team) => `${team}获胜！`,
-    foundCanes: (found, total) => `已找到 ${found} / ${total} 根拐杖糖`,
-    hatsChecked: (checked, total) => `已检查 ${checked} / ${total} 顶帽子`,
+    foundCanes: (found, total) => `已找到 ${formatNumber(found, 'zh')} / ${formatNumber(total, 'zh')} 根拐杖糖`,
+    hatsChecked: (checked, total) => `已检查 ${formatNumber(checked, 'zh')} / ${formatNumber(total, 'zh')} 顶帽子`,
     pickAfterAnswer: '圣诞帽。答对后选择一顶。',
-    pickTurn: '圣诞帽。轮到你们队时选择一顶。',
-    revealed: (number, cane) => `已揭开第 ${number} 顶帽子${cane ? '，找到拐杖糖' : '，里面是空的'}`,
-    chooseHat: (number) => `选择第 ${number} 顶圣诞帽`,
+    pickTurn: (team) => `圣诞帽。轮到${team}时选择一顶。`,
+    revealed: (number, cane) => `已揭开第 ${formatHatNumber(number)} 顶帽子${cane ? '，找到拐杖糖' : '，里面是空的'}`,
+    chooseHat: (number) => `选择第 ${formatHatNumber(number)} 顶圣诞帽`,
     correctPick: '答对了！选择一顶圣诞帽。',
     nextTurn: (team) => `${team}，回答问题即可选择一顶帽子。`,
     chooseTurn: (team) => `${team}，选择一顶未揭开的圣诞帽。`,
@@ -242,7 +254,7 @@ const COPY = {
     wrong: (answer) => `正确答案是“${answer}”。轮到下一队。`,
     foundCane: (team) => `${team}找到了一根拐杖糖！`,
     noCane: '这顶帽子下面没有拐杖糖。',
-    foundSeventh: (team) => `${team}找到了第七根拐杖糖！`,
+    foundWinningCane: (team) => `${team}找到了第${formatNumber(WINNING_SCORE, 'zh')}根拐杖糖并赢得本轮！`,
     passing: '正在轮换回合…',
     questionTab: '问题',
     rulesTab: '规则',
@@ -255,33 +267,19 @@ const COPY = {
     pickHint: '答对了！点击任意一顶未揭开的帽子。',
     passingHint: '正在轮换回合…',
     howToPlay: '玩法说明',
-    goal: '找到全部七根拐杖糖',
+    goal: `最先找到 ${formatNumber(WINNING_SCORE, 'zh')} 根拐杖糖的队伍获胜`,
     eslRule: '回答一道圣诞问题即可获得一次选帽机会。',
     regularRule: '各队轮流选择一顶未揭开的圣诞帽。',
     findRule: '找到拐杖糖即可加分。空帽子会从棋盘上移除。',
-    winRule: '最先找到七根拐杖糖的队伍获胜。',
-    keepPlaying: '空帽子会退出游戏。继续轮流选择，直到找齐七根拐杖糖。',
-    allFound: '七根都找到了！',
+    winRule: `最先找到 ${formatNumber(WINNING_SCORE, 'zh')} 根拐杖糖的队伍获胜。`,
+    keepPlaying: `空帽子会退出游戏。继续轮流选择，直到一支队伍找到 ${formatNumber(WINNING_SCORE, 'zh')} 根拐杖糖。`,
+    allFound: '本轮结束！',
     winnerTitle: (team) => `${team}赢得了寻宝游戏！`,
-    winnerCopy: (count) => `你的队伍找到了全部 ${count} 根隐藏的拐杖糖。`,
+    winnerCopy: (count) => `你的队伍找到了 ${formatNumber(count, 'zh')} 根拐杖糖并赢得本轮。`,
     playAgain: '再玩一次',
-    teamName: (number) => `第 ${number} 队名称`,
+    teamName: (number) => `第 ${formatNumber(number, 'zh')} 队名称`,
   },
 };
-
-function LanguagePicker({ language, onChange, copy }) {
-  return (
-    <label className="sht-language-picker">
-      <span aria-hidden="true">🌐</span>
-      <span>{copy.language}</span>
-      <select aria-label={copy.language} value={language} onChange={(event) => onChange(event.target.value)}>
-        <option value="en">English</option>
-        <option value="th">ภาษาไทย</option>
-        <option value="zh">简体中文</option>
-      </select>
-    </label>
-  );
-}
 
 function shuffle(items) {
   const result = [...items];
@@ -315,7 +313,7 @@ function createQuestionDeck() {
 }
 
 function createHatBoard() {
-  const caneIds = new Set(shuffle(Array.from({ length: HAT_COUNT }, (_, index) => index)).slice(0, CANE_COUNT));
+  const caneIds = new Set(shuffle(Array.from({ length: HAT_COUNT }, (_, index) => index)).slice(0, HIDDEN_CANE_COUNT));
   return Array.from({ length: HAT_COUNT }, (_, index) => ({
     id: index,
     hasCane: caneIds.has(index),
@@ -332,7 +330,7 @@ function SantaHat({ revealed, hasCane, hatId }) {
     return <span className="sht-empty-hat" aria-hidden="true">✦</span>;
   }
 
-  const hatSprite = `/assets/games/santa-hidden-treasure/santa-hat-${(hatId % 3) + 1}.webp`;
+  const hatSprite = `/assets/games/santa-hidden-treasure/santa-hat-${(hatId % 3) + 1}.webp?v=2`;
   return (
     <img className="sht-hat-art" src={hatSprite} alt="" draggable="false" />
   );
@@ -345,9 +343,8 @@ function CandyCaneIcon({ className = '', hatId = 0 }) {
   );
 }
 
-export default function SantasHiddenTreasure({ onComplete }) {
+export default function SantasHiddenTreasure({ onComplete, language = 'en' }) {
   const [screen, setScreen] = useState('welcome');
-  const [language, setLanguage] = useState('en');
   const [playMode, setPlayMode] = useState('esl');
   const [teamNames, setTeamNames] = useState(TEAM_DEFAULTS);
   const [teams, setTeams] = useState(TEAM_DEFAULTS.map((name) => ({ name, score: 0 })));
@@ -364,6 +361,7 @@ export default function SantasHiddenTreasure({ onComplete }) {
   const [answeredQuestions, setAnsweredQuestions] = useState(0);
   const timerRef = useRef(null);
   const completionSentRef = useRef(false);
+  const previousLanguageRef = useRef(language);
 
   const currentQuestion = questionDeck[questionIndex];
   const copy = COPY[language];
@@ -383,10 +381,45 @@ export default function SantasHiddenTreasure({ onComplete }) {
   useEffect(() => () => window.clearTimeout(timerRef.current), []);
 
   useEffect(() => {
+    const handleNewGame = () => {
+      window.clearTimeout(timerRef.current);
+      setScreen('welcome');
+    };
+    window.addEventListener('santa-hidden-treasure:new-game', handleNewGame);
+    return () => window.removeEventListener('santa-hidden-treasure:new-game', handleNewGame);
+  }, []);
+
+  useEffect(() => {
+    if (previousLanguageRef.current === language) return;
+    previousLanguageRef.current = language;
+    if (screen !== 'game') return;
+
+    const nextCopy = COPY[language];
+    const localizeTeamName = (teamIndex) => {
+      const team = teams[teamIndex];
+      if (!team) return '';
+      return Object.values(COPY).some((locale) => locale.team(teamIndex + 1) === team.name)
+        ? nextCopy.team(teamIndex + 1)
+        : team.name;
+    };
+
+    if (phase === 'question') {
+      setFeedback(nextCopy.answerHint);
+    } else if (phase === 'pick') {
+      const currentTeam = localizeTeamName(activeTeam);
+      setFeedback(playMode === 'esl' ? nextCopy.pickHint : nextCopy.chooseTurn(currentTeam));
+    } else if (phase === 'waiting') {
+      setFeedback(nextCopy.passingHint);
+    } else if (phase === 'won' && winner !== null) {
+      setFeedback(nextCopy.foundWinningCane(localizeTeamName(winner)));
+    }
+  }, [activeTeam, language, phase, playMode, screen, teams, winner]);
+
+  useEffect(() => {
     if (winner === null || completionSentRef.current) return;
     completionSentRef.current = true;
     const accuracy = answeredQuestions > 0 ? Math.round((correctAnswers / answeredQuestions) * 100) : 0;
-    onComplete?.(teams[winner]?.score ?? CANE_COUNT, accuracy);
+    onComplete?.(teams[winner]?.score ?? WINNING_SCORE, accuracy);
   }, [answeredQuestions, correctAnswers, onComplete, teams, winner]);
 
   function startGame() {
@@ -459,10 +492,10 @@ export default function SantasHiddenTreasure({ onComplete }) {
     )));
     setSelectedAnswer(null);
 
-    if (hasCane && nextScore === CANE_COUNT) {
+    if (hasCane && nextScore === WINNING_SCORE) {
       setWinner(activeTeam);
       setPhase('won');
-      setFeedback(copy.foundSeventh(getTeamName(teams[activeTeam], activeTeam)));
+      setFeedback(copy.foundWinningCane(getTeamName(teams[activeTeam], activeTeam)));
       return;
     }
 
@@ -473,11 +506,6 @@ export default function SantasHiddenTreasure({ onComplete }) {
 
   function editName(index, value) {
     setTeamNames((current) => current.map((name, teamIndex) => teamIndex === index ? value : name));
-  }
-
-  function returnToWelcome() {
-    window.clearTimeout(timerRef.current);
-    setScreen('welcome');
   }
 
   return (
@@ -493,16 +521,15 @@ export default function SantasHiddenTreasure({ onComplete }) {
 
       {screen === 'welcome' ? (
         <section className="sht-welcome sht-glass-panel" aria-labelledby="sht-title">
-          <LanguagePicker language={language} onChange={setLanguage} copy={copy} />
           <div className="sht-eyebrow">{copy.welcomeEyebrow}</div>
           <h1 id="sht-title">{copy.title}</h1>
           <p className="sht-welcome-copy">
             {copy.welcomeCopy}
           </p>
           <div className="sht-welcome-hats" aria-hidden="true">
-            <img src="/assets/games/santa-hidden-treasure/santa-hat-1.webp" alt="" />
+            <img src="/assets/games/santa-hidden-treasure/santa-hat-1.webp?v=2" alt="" />
             <img src="/assets/games/santa-hidden-treasure/candy-cane-1.webp" alt="" />
-            <img src="/assets/games/santa-hidden-treasure/santa-hat-3.webp" alt="" />
+            <img src="/assets/games/santa-hidden-treasure/santa-hat-3.webp?v=2" alt="" />
           </div>
           <div className="sht-mode-picker" role="group" aria-label={copy.chooseMode}>
             <button type="button" className={`sht-mode-card${playMode === 'esl' ? ' is-selected' : ''}`} aria-pressed={playMode === 'esl'} onClick={() => setPlayMode('esl')}>
@@ -529,16 +556,6 @@ export default function SantasHiddenTreasure({ onComplete }) {
         </section>
       ) : (
         <div className="sht-game-layout">
-          <header className="sht-header">
-            <div className="sht-header-title">
-              <h1>{copy.title}</h1>
-            </div>
-            <div className="sht-header-actions">
-              <LanguagePicker language={language} onChange={setLanguage} copy={copy} />
-              <button className="sht-reset-button" type="button" onClick={returnToWelcome}>{copy.newGame}</button>
-            </div>
-          </header>
-
           <section className="sht-scoreboard" aria-label={copy.scores}>
             {teams.map((team, index) => (
               <article
@@ -549,7 +566,7 @@ export default function SantasHiddenTreasure({ onComplete }) {
               >
                 <div className="sht-team-title">{copy.team(index + 1)}</div>
                 <div className="sht-team-name">{getTeamName(team, index)}</div>
-                <div className="sht-team-score"><CandyCaneIcon className="sht-score-cane" /> {team.score}</div>
+                <div className="sht-team-score"><CandyCaneIcon className="sht-score-cane" /> {copy.number(team.score)}</div>
                 <div className="sht-team-goal">{copy.canes}</div>
               </article>
             ))}
@@ -560,9 +577,9 @@ export default function SantasHiddenTreasure({ onComplete }) {
               {winner === null ? <><span className="sht-turn-dot" style={{ '--team-color': TEAM_COLORS[activeTeam] }} />{copy.turn(getTeamName(teams[activeTeam], activeTeam))}</> : copy.wins(getTeamName(teams[winner], winner))}
             </div>
             <div className="sht-cane-progress">
-              <span>{copy.foundCanes(foundCanes, CANE_COUNT)}</span>
-              <div className="sht-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax={CANE_COUNT} aria-valuenow={foundCanes}>
-                <span style={{ width: `${(foundCanes / CANE_COUNT) * 100}%` }} />
+              <span>{copy.foundCanes(foundCanes, HIDDEN_CANE_COUNT)}</span>
+              <div className="sht-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax={HIDDEN_CANE_COUNT} aria-valuenow={foundCanes}>
+                <span style={{ width: `${(foundCanes / HIDDEN_CANE_COUNT) * 100}%` }} />
               </div>
               <small>{copy.hatsChecked(revealedCount, HAT_COUNT)}</small>
             </div>
@@ -574,7 +591,6 @@ export default function SantasHiddenTreasure({ onComplete }) {
                 className={`sht-hat-button${hat.revealed ? ' is-revealed' : ''}${phase === 'pick' && !hat.revealed ? ' can-pick' : ''}`}
                 type="button"
                 key={hat.id}
-                style={{ '--hat-index': index, '--hat-tilt': `${((index % 5) - 2) * 2}deg` }}
                 onClick={() => revealHat(hat)}
                 disabled={hat.revealed || phase !== 'pick' || winner !== null}
                 aria-label={hat.revealed ? copy.revealed(index + 1, hat.hasCane) : copy.chooseHat(index + 1)}
@@ -599,7 +615,16 @@ export default function SantasHiddenTreasure({ onComplete }) {
                 <>
                   <div className="sht-panel-kicker">{copy.yourTurn(getTeamName(teams[activeTeam], activeTeam))}</div>
                   <h2>{copy.answerForPick}</h2>
-                  {currentQuestion && <p className="sht-question-text">{currentQuestion.translations[language]?.prompt ?? currentQuestion.prompt}</p>}
+                  {currentQuestion && (
+                    <p className="sht-question-text">
+                      <span>{currentQuestion.prompt}</span>
+                      {language !== 'en' && (
+                        <span className="sht-secondary-translation" lang={language}>
+                          {currentQuestion.translations[language]?.prompt ?? currentQuestion.prompt}
+                        </span>
+                      )}
+                    </p>
+                  )}
                   <div className="sht-answer-list">
                     {currentQuestion?.answers.map((answer, index) => (
                       <button
@@ -609,7 +634,15 @@ export default function SantasHiddenTreasure({ onComplete }) {
                         onClick={() => chooseAnswer(index)}
                         disabled={phase !== 'question'}
                       >
-                        <span>{String.fromCharCode(65 + index)}</span>{getAnswerText(answer)}
+                        <span className="sht-answer-letter">{String.fromCharCode(65 + index)}</span>
+                        <span className="sht-answer-text">
+                          <span>{answer.en}</span>
+                          {language !== 'en' && (
+                            <span className="sht-secondary-translation" lang={language}>
+                              {getAnswerText(answer)}
+                            </span>
+                          )}
+                        </span>
                       </button>
                     ))}
                   </div>
@@ -640,7 +673,7 @@ export default function SantasHiddenTreasure({ onComplete }) {
                 </div>
                 <div className="sht-eyebrow">{copy.allFound}</div>
                 <h2 id="sht-winner-title">{copy.winnerTitle(getTeamName(teams[winner], winner))}</h2>
-                <p>{copy.winnerCopy(CANE_COUNT)}</p>
+                <p>{copy.winnerCopy(WINNING_SCORE)}</p>
                 <button className="sht-start-button" type="button" onClick={startGame}>{copy.playAgain} <span aria-hidden="true">↻</span></button>
               </section>
             </div>

@@ -4818,6 +4818,27 @@ a { color: inherit; }
   border: 1px solid rgb(255 255 255 / 0.28); border-radius: 10px; background: rgb(255 255 255 / 0.12);
   color: var(--game-shell-nav-text); font: inherit; font-size: 0.86rem; font-weight: 800; cursor: pointer; text-decoration: none;
 }
+.game-shell--santashiddentreasure .sht-navbar-language {
+  position: relative;
+  justify-content: center;
+  width: 42px;
+  min-width: 42px;
+  padding: 8px;
+}
+.game-shell--santashiddentreasure .sht-navbar-language > svg,
+.game-shell--santashiddentreasure .sht-navbar-icon-action > svg { width: 20px; height: 20px; }
+.game-shell--santashiddentreasure .sht-navbar-language > select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.game-shell--santashiddentreasure .sht-navbar-language:focus-within { outline: 2px solid #facc15; outline-offset: 2px; }
+.game-shell--santashiddentreasure .sht-navbar-icon-action { justify-content: center; width: 42px; min-width: 42px; padding: 8px; }
+.game-shell--santashiddentreasure .sht-navbar-controls-inner { display: inline-flex; flex: 0 0 auto; align-items: center; gap: 5px; }
 .game-shell-header-action > [aria-hidden="true"] { line-height: 1; }
 .game-shell .game-header-actions .game-shell-mobile-menu-toggle {
   justify-content: center;

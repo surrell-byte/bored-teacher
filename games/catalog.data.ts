@@ -1336,7 +1336,7 @@ export const GAME_CATALOG: Record<string, GameCatalogEntry> = {
   santashiddentreasure: {
     name: "Santa’s Hidden Treasure",
     icon: "🎅",
-    desc: "Answer English questions and help your team find seven candy canes hidden beneath Santa hats.",
+    desc: "Answer English questions and search 30 Santa hats for seven candy canes; the first team to find three wins.",
     cover: "/assets/covers/santa-run-cover.webp",
     tag: { label: "Vocabulary", color: "tag-vocab" },
     badge: "3 Teams",

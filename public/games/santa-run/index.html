@@ -47,6 +47,41 @@ body.on-splash #muteBtn{opacity:0;pointer-events:none}
 .menu-avatar{display:block;width:58px;height:68px;object-fit:contain;margin:0 auto 6px;filter:drop-shadow(0 8px 22px rgba(120,180,255,.3))}
 .pills{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:16px 0 20px}
 .pill{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;background:rgba(255,213,79,.1);border:1px solid rgba(255,213,79,.3);color:var(--gold);font:700 13px var(--mono);letter-spacing:.08em}
+.menu-panel{max-width:460px;max-height:calc(100dvh - 28px);overflow-y:auto}
+.menu-modes{display:grid;gap:9px;margin:0 0 12px}
+.mode-btn{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:70px;padding:12px 15px;border:1.5px solid rgba(150,190,235,.3);border-radius:15px;background:rgba(120,160,215,.12);color:#e8f2ff;text-align:left;letter-spacing:normal}
+.mode-btn-primary{border-color:rgba(255,213,79,.52);background:linear-gradient(180deg,rgba(239,68,68,.96),rgba(185,28,28,.96));box-shadow:0 6px 18px rgba(185,28,28,.3)}
+.mode-btn-copy{display:grid;gap:4px}
+.mode-btn-copy strong{font-size:15px;letter-spacing:.04em}
+.mode-btn-copy small{color:#d7e6fa;font-size:12px;font-weight:550;line-height:1.35}
+.mode-btn-arrow{font-size:24px;line-height:1}
+.duel-setup-panel{width:100%;max-width:820px;max-height:calc(100dvh - 28px);overflow-y:auto}
+.duel-player-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:18px 0}
+.duel-player-setup{min-width:0;padding:16px;border:1px solid rgba(150,190,235,.24);border-radius:18px;background:rgba(120,160,215,.08)}
+.duel-player-setup h3{margin-bottom:10px;font-size:16px}
+.duel-player-setup input{width:100%;margin:0 0 12px;padding:11px 12px;border-radius:12px;background:rgba(120,160,215,.1);border:1.5px solid rgba(150,190,235,.28);color:#fff;font:600 15px system-ui;text-align:center;outline:none}
+.duel-avatar-options{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+.duel-avatar-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;height:68px;padding:4px 2px;border-radius:10px;background:rgba(120,160,215,.1);border:1.5px solid rgba(150,190,235,.22);color:#d7e6fa;cursor:pointer}
+.duel-avatar-btn img{width:28px;height:39px;object-fit:contain}
+.duel-avatar-btn span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:8px}
+.duel-avatar-btn.selected{border-color:var(--gold);background:rgba(255,213,79,.14);box-shadow:0 0 0 2px rgba(255,213,79,.14)}
+.duel-actions{display:flex;justify-content:center;gap:10px}
+.duel-actions .btn{width:auto;min-width:180px}
+#duelControls{position:fixed;inset:0;z-index:6;display:none;pointer-events:none}
+body.duel-on #duelControls{display:block}
+body.duel-on #touch{display:none!important}
+.duel-control-lane{position:absolute;left:0;right:0;display:flex;align-items:flex-end;justify-content:flex-end;gap:8px;height:50%;padding:8px 12px}
+#duelPlayer1Controls{top:0}
+#duelPlayer2Controls{bottom:0}
+body.duel-side-by-side .duel-control-lane{top:0;bottom:auto;width:50%;height:100%;padding:8px}
+body.duel-side-by-side #duelPlayer1Controls{left:0;right:auto}
+body.duel-side-by-side #duelPlayer2Controls{left:50%;right:0}
+.duel-control-label{padding:7px 10px;border-radius:9px;background:rgba(8,16,31,.78);color:#e8f2ff;font:700 11px var(--mono);letter-spacing:.03em}
+.duel-control-buttons{display:flex;gap:7px;pointer-events:auto}
+.duel-control-button{min-width:64px;height:38px;padding:7px 10px;border:1px solid rgba(190,220,255,.5);border-radius:10px;background:rgba(8,16,31,.82);color:#fff;font:800 11px system-ui;cursor:pointer;touch-action:none}
+.duel-control-button:active{background:rgba(55,105,155,.92)}
+.duel-sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.duel-winner-avatar{display:block;width:82px;height:96px;object-fit:contain;margin:0 auto 8px;filter:drop-shadow(0 8px 20px rgba(120,180,255,.32))}
 .menu-row{display:flex;gap:10px;margin-top:10px}
 .menu-row .btn{margin-top:0;padding:13px 10px;font-size:12px}
 .hint{margin-top:18px;color:rgba(140,175,215,.6);font:500 11.5px var(--mono);letter-spacing:.04em;line-height:1.6}
@@ -73,6 +108,18 @@ body.touch-on.in-game #touch{display:flex}
 #touch button{pointer-events:auto;width:92px;height:66px;border-radius:20px;border:2px solid rgba(190,220,255,.32);background:rgba(130,175,230,.16);color:rgba(230,242,255,.92);font:700 14px/1 system-ui,sans-serif;letter-spacing:.1em;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);touch-action:none}
 #touch button:active{background:rgba(140,185,240,.42)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(max-width:620px){
+  .duel-player-grid{grid-template-columns:1fr;gap:10px;margin:12px 0}
+  .duel-player-setup{padding:12px}
+  .duel-avatar-btn{height:60px}
+  .duel-avatar-btn img{width:24px;height:34px}
+  .duel-actions{flex-direction:column}
+  .duel-actions .btn{width:100%;min-width:0}
+  .duel-control-label{display:none}
+  .duel-control-lane{padding:5px 7px}
+  .duel-control-buttons{gap:5px}
+  .duel-control-button{min-width:52px;height:34px;padding:6px 7px;font-size:10px}
+}
 </style>
 </head>
 <body>
@@ -117,19 +164,62 @@ body.touch-on.in-game #touch{display:flex}
 </section>
 
 <section class="screen" id="menuScreen">
-  <div class="panel">
+  <div class="panel menu-panel">
     <img class="menu-avatar" id="menuAvatar" src="/assets/games/santa-run/santa-run-player-run-1.webp" alt="">
     <h2 id="menuGreeting">Ho ho ho!</h2>
     <div class="pills">
       <div class="pill">🏆 BEST <span id="menuBest">00000</span></div>
       <div class="pill">🪙 <span id="menuCoins">0</span></div>
     </div>
-    <button class="btn btn-primary" id="playBtn">PLAY</button>
+    <div class="menu-modes" aria-label="Choose a game mode">
+      <button class="btn mode-btn mode-btn-primary" id="normalModeBtn" type="button">
+        <span class="mode-btn-copy"><strong>Normal Run</strong><small>Endless running. See how far you can go.</small></span><span class="mode-btn-arrow" aria-hidden="true">›</span>
+      </button>
+      <button class="btn mode-btn" id="eslModeBtn" type="button">
+        <span class="mode-btn-copy"><strong>ESL Run</strong><small>Answer Christmas questions at checkpoints.</small></span><span class="mode-btn-arrow" aria-hidden="true">›</span>
+      </button>
+      <button class="btn mode-btn" id="duelModeBtn" type="button">
+        <span class="mode-btn-copy">        <strong>2-Player Race</strong><small>Run together and dodge obstacles to reach the finish.</small></span><span class="mode-btn-arrow" aria-hidden="true">›</span>
+      </button>
+    </div>
     <div class="menu-row">
       <button class="btn btn-ghost" id="menuSound">🔊 SOUND</button>
       <button class="btn btn-ghost" id="editProfile">✏️ PROFILE</button>
     </div>
-    <p class="hint">SPACE / ↑ jump · ↓ duck · P pause · M mute<br>🛡️ shield · 🧲 magnet · ×2 double score</p>
+    <p class="hint">SPACE / ↑ jump · ↓ duck · P pause · M mute<br>2P: W/S vs ↑/↓ · 🛡️ shield · 🧲 magnet · ×2 double score</p>
+  </div>
+</section>
+
+<section class="screen" id="duelSetupScreen">
+  <div class="panel duel-setup-panel">
+    <h2>2-Player Race</h2>
+    <p class="sub">Choose each racer. P1 uses W/S; P2 uses ↑/↓ to jump and duck.</p>
+    <div class="duel-player-grid">
+      <section class="duel-player-setup" aria-labelledby="duelPlayer1Title">
+        <h3 id="duelPlayer1Title">Player 1</h3>
+        <input id="duelName1" maxlength="16" aria-label="Player 1 name" autocomplete="off" spellcheck="false">
+        <div class="duel-avatar-options" id="duelAvatarRow1" aria-label="Player 1 character"></div>
+      </section>
+      <section class="duel-player-setup" aria-labelledby="duelPlayer2Title">
+        <h3 id="duelPlayer2Title">Player 2</h3>
+        <input id="duelName2" maxlength="16" aria-label="Player 2 name" autocomplete="off" spellcheck="false">
+        <div class="duel-avatar-options" id="duelAvatarRow2" aria-label="Player 2 character"></div>
+      </section>
+    </div>
+    <div class="duel-actions">
+      <button class="btn btn-primary" id="duelStartBtn" type="button">START THE RACE</button>
+      <button class="btn btn-ghost" id="duelSetupBackBtn" type="button">BACK TO MODES</button>
+    </div>
+  </div>
+</section>
+
+<section class="screen" id="duelOverScreen">
+  <div class="panel">
+    <img class="duel-winner-avatar" id="duelWinnerAvatar" alt="">
+    <h2 id="duelWinnerTitle">Race complete!</h2>
+    <p class="sub" id="duelWinnerSummary"></p>
+    <button class="btn btn-primary" id="duelAgainBtn" style="margin-top:20px">RACE AGAIN</button>
+    <button class="btn btn-ghost" id="duelOverMenuBtn">MAIN MENU</button>
   </div>
 </section>
 
@@ -174,6 +264,26 @@ body.touch-on.in-game #touch{display:flex}
   <button id="btnJump" aria-label="Jump">JUMP</button>
 </div>
 
+<div id="duelControls">
+  <div id="duelRaceStatus" class="duel-sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+  <div id="duelP1Progress" class="duel-sr-only" role="progressbar" aria-label="Player 1 race progress" aria-valuemin="0" aria-valuemax="1200" aria-valuenow="0"></div>
+  <div id="duelP2Progress" class="duel-sr-only" role="progressbar" aria-label="Player 2 race progress" aria-valuemin="0" aria-valuemax="1200" aria-valuenow="0"></div>
+  <div class="duel-control-lane" id="duelPlayer1Controls">
+    <span class="duel-control-label">P1 · W jump / S duck</span>
+    <div class="duel-control-buttons">
+      <button class="duel-control-button" id="duelP1Duck" type="button" aria-label="Player 1 duck">DUCK</button>
+      <button class="duel-control-button" id="duelP1Jump" type="button" aria-label="Player 1 jump">JUMP</button>
+    </div>
+  </div>
+  <div class="duel-control-lane" id="duelPlayer2Controls">
+    <span class="duel-control-label">P2 · ↑ jump / ↓ duck</span>
+    <div class="duel-control-buttons">
+      <button class="duel-control-button" id="duelP2Duck" type="button" aria-label="Player 2 duck">DUCK</button>
+      <button class="duel-control-button" id="duelP2Jump" type="button" aria-label="Player 2 jump">JUMP</button>
+    </div>
+  </div>
+</div>
+
 <script>
 (function () {
   'use strict';
@@ -192,6 +302,9 @@ body.touch-on.in-game #touch{display:flex}
     reindeer: '/assets/games/santa-run/santa-run-reindeer-run-1.webp',
     snowman: '/assets/games/santa-run/santa-run-snowman-run-1.webp'
   };
+  const avatarNames = { santa: 'Santa', 'mrs-claus': 'Mrs. Claus', tanya: 'Tanya', reindeer: 'Reindeer', snowman: 'Snowman' };
+  const DUEL_GOAL = 1200;
+  const DUEL_STAGE_DISTANCE = 4000;
   const normalizeAvatar = avatar => {
     if (avatar === 'mrs-claus' || avatar === '👩‍🎄') return 'mrs-claus';
     if (avatar === 'tanya') return 'tanya';
@@ -259,34 +372,34 @@ body.touch-on.in-game #touch{display:flex}
   const STAGE_LENGTH = 1000, RUN_LENGTH = 5000, QUIZ_INTERVAL = 250, ESL_POINTS = 100;
   const ESL_QUESTIONS = [
     [
-      { q: 'Choose the correct sentence.', a: ['She walks to school.', 'She walk to school.', 'She walking to school.'], correct: 0 },
-      { q: 'What is the opposite of “hot”?', a: ['Warm', 'Cold', 'Dry'], correct: 1 },
-      { q: 'Complete: “I ___ a red scarf.”', a: ['has', 'having', 'have'], correct: 2 },
-      { q: 'Which word is a noun?', a: ['Quickly', 'Reindeer', 'Run'], correct: 1 },
+      { q: 'Santa puts the presents ___ the tree.', a: ['under', 'between of', 'at to'], correct: 0 },
+      { q: 'What do people often hang by the fireplace at Christmas?', a: ['Stockings', 'Sunglasses', 'Backpacks'], correct: 0 },
+      { q: 'Which animal pulls Santa’s sleigh?', a: ['A camel', 'A reindeer', 'A penguin'], correct: 1 },
+      { q: 'Which one is a Christmas decoration?', a: ['A wreath', 'A ruler', 'A lunchbox'], correct: 0 },
     ],
     [
-      { q: 'Complete: “Yesterday, we ___ a snowman.”', a: ['built', 'build', 'building'], correct: 0 },
-      { q: 'Choose the correct sentence.', a: ['They is happy.', 'They are happy.', 'They am happy.'], correct: 1 },
-      { q: 'What does “enormous” mean?', a: ['Very small', 'Very cold', 'Very large'], correct: 2 },
-      { q: 'Complete: “The gifts are ___ the tree.”', a: ['under', 'between of', 'at to'], correct: 0 },
+      { q: 'Yesterday, we ___ cookies for Santa.', a: ['baked', 'bake', 'baking'], correct: 0 },
+      { q: 'There ___ a star on top of the Christmas tree.', a: ['are', 'is', 'be'], correct: 1 },
+      { q: 'The snowman is ___ than the reindeer.', a: ['big', 'bigger', 'biggest'], correct: 1 },
+      { q: 'Which word means a present?', a: ['A gift', 'A mitten', 'A sleigh'], correct: 0 },
     ],
     [
-      { q: 'Complete: “If it snows, we ___ inside.”', a: ['stayed', 'will stay', 'staying'], correct: 1 },
-      { q: 'Which word means “to look for”?', a: ['Search', 'Shout', 'Share'], correct: 0 },
-      { q: 'Choose the correct sentence.', a: ['He has eaten lunch.', 'He have eaten lunch.', 'He eating lunch.'], correct: 0 },
-      { q: 'Complete: “This path is ___ than that one.”', a: ['narrow', 'narrower', 'narrowest'], correct: 1 },
+      { q: 'If it snows on Christmas Eve, we ___ inside.', a: ['stayed', 'will stay', 'staying'], correct: 1 },
+      { q: 'The children ___ the lights on the tree yesterday.', a: ['hung', 'hang', 'hanging'], correct: 0 },
+      { q: 'What does “generous” mean at Christmas?', a: ['Willing to give and share', 'Easy to frighten', 'Often late'], correct: 0 },
+      { q: 'This is the ___ present I have ever received.', a: ['more wonderful', 'most wonderful', 'wonderfulest'], correct: 1 },
     ],
     [
-      { q: 'Complete: “The parcel ___ before noon.”', a: ['was delivered', 'delivered by', 'is deliver'], correct: 0 },
-      { q: 'Which word is closest to “delighted”?', a: ['Pleased', 'Worried', 'Tired'], correct: 0 },
-      { q: 'Choose the correct sentence.', a: ['There are less presents.', 'There are fewer presents.', 'There is fewer presents.'], correct: 1 },
-      { q: 'Complete: “Although it was cold, ___.”', a: ['but we went out', 'we went out', 'and because went out'], correct: 1 },
+      { q: 'The Christmas parcel ___ before noon.', a: ['was delivered', 'delivered by', 'is deliver'], correct: 0 },
+      { q: 'Which word is closest in meaning to “delighted” on Christmas morning?', a: ['Pleased', 'Worried', 'Tired'], correct: 0 },
+      { q: 'Choose the correct sentence about the presents.', a: ['There are less presents.', 'There are fewer presents.', 'There is fewer presents.'], correct: 1 },
+      { q: 'Although it was cold on Christmas Eve, ___.', a: ['but we sang carols', 'we sang carols', 'and because sang carols'], correct: 1 },
     ],
     [
-      { q: 'Complete: “By the time Santa arrived, we ___ asleep.”', a: ['had fallen', 'have fell', 'were fall'], correct: 0 },
-      { q: 'Which phrase is a polite request?', a: ['Give me that.', 'Could you please help me?', 'You must help now.'], correct: 1 },
-      { q: 'What does “generous” mean?', a: ['Willing to give and share', 'Easy to frighten', 'Often late'], correct: 0 },
-      { q: 'Choose the correct sentence.', a: ['If I had more time, I would read.', 'If I have more time, I would read yesterday.', 'If I had more time, I will read.'], correct: 0 },
+      { q: 'By the time the guests arrived, Mum ___ Christmas dinner.', a: ['had cooked', 'has cook', 'was cook'], correct: 0 },
+      { q: 'Complete: “If I ___ Santa, I would deliver the presents.”', a: ['am', 'were', 'was being'], correct: 1 },
+      { q: 'What does “festive” mean?', a: ['Joyful and celebratory', 'Quiet and sleepy', 'Late and hurried'], correct: 0 },
+      { q: 'The more decorations we put up, the ___ the house looked.', a: ['bright', 'brighter', 'brightest'], correct: 1 },
     ]
   ];
 
@@ -303,7 +416,7 @@ body.touch-on.in-game #touch{display:flex}
 
   /* ---------- state ---------- */
   let W = 0, H = 0, groundY = 0, dpr = 1;
-  let screen = 'splash';          // splash | user | menu | game | pause | over
+  let screen = 'splash';          // splash | user | menu | duelSetup | duelOver | game | pause | over
   let gameState = 'idle';         // idle | playing | quiz | paused | over
   let santa, obstacles = [], items = [], parts = [], flakes = [], stars = [];
   let elapsed = 0, distance = 0, score = 0, scoreAcc = 0, bonus = 0, runCoins = 0, phase = 0;
@@ -313,6 +426,10 @@ body.touch-on.in-game #touch{display:flex}
   let groundOffset = 0, farOffset = 0, nearOffset = 0;
   let runPhase = 0, nextSpawnDist = 0, overAt = 0, snowTime = 0, lastTime = 0;
   let pendingAvatar = profile.avatar;
+  let runMode = 'normal';
+  let duelSetupAvatars = [];
+  let duelPlayers = [];
+  let duelElapsed = 0, duelStatusAt = 0;
 
   /* ---------- audio ---------- */
   let audioCtx = null;
@@ -378,6 +495,8 @@ body.touch-on.in-game #touch{display:flex}
     document.body.classList.toggle('in-game', name === 'game' || name === 'pause' || name === 'quiz');
     document.body.classList.toggle('quiz-open', name === 'quiz');
     document.body.classList.toggle('on-splash', name === 'splash');
+    document.body.classList.toggle('duel-on', name === 'game' && runMode === 'duel');
+    document.body.classList.toggle('duel-side-by-side', runMode === 'duel' && duelUsesSideBySide());
   }
 
   function updateMuteButton() {
@@ -393,10 +512,23 @@ body.touch-on.in-game #touch{display:flex}
   }
 
   /* ---------- resize / scene ---------- */
+  function duelUsesSideBySide(width = W, height = H) {
+    return width > height * 1.65;
+  }
+  function duelLaneRect(index, width = W, height = H) {
+    if (duelUsesSideBySide(width, height)) {
+      return { left: index * width / 2, top: 0, width: width / 2, height };
+    }
+    return { left: 0, top: index * height / 2, width, height: height / 2 };
+  }
+  function duelFloorFor(laneHeight) {
+    return Math.max(96, Math.min(laneHeight * 0.84, laneHeight - 22));
+  }
   function resize() {
     dpr = Math.min(window.devicePixelRatio || 1, 2);
     const r = canvas.getBoundingClientRect();
     W = Math.max(320, r.width); H = Math.max(240, r.height);
+    document.body.classList.toggle('duel-side-by-side', runMode === 'duel' && duelUsesSideBySide());
     canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     groundY = Math.max(160, Math.min(H * 0.80, H - 70));
@@ -405,6 +537,23 @@ body.touch-on.in-game #touch{display:flex}
       santa.x = Math.min(80, Math.max(34, W * 0.10));
       if (santa.onGround) santa.feetY = groundY;
       else if (santa.feetY > groundY) { santa.feetY = groundY; santa.onGround = true; santa.vy = 0; }
+    }
+    if (duelPlayers.length) {
+      duelPlayers.forEach((player, index) => {
+        const lane = duelLaneRect(index);
+        player.laneWidth = lane.width;
+        player.groundY = duelFloorFor(lane.height);
+        player.runner.x = Math.min(80, Math.max(34, lane.width * 0.10));
+        if (player.runner.onGround) player.runner.feetY = player.groundY;
+        else if (player.runner.feetY > player.groundY) {
+          player.runner.feetY = player.groundY;
+          player.runner.vy = 0;
+          player.runner.onGround = true;
+        }
+        player.obstacles.forEach(obstacle => {
+          obstacle.y = obstacle.type === 'fly' ? player.groundY - 88 : player.groundY - obstacle.h;
+        });
+      });
     }
   }
   function makeStars() {
@@ -420,10 +569,12 @@ body.touch-on.in-game #touch{display:flex}
 
   /* ---------- game flow ---------- */
   function reset() {
+    duelPlayers = [];
+    duelElapsed = 0;
     santa = { x: Math.min(80, Math.max(34, W * 0.10)), feetY: groundY, vy: 0, onGround: true, ducking: false };
     obstacles = []; items = []; parts = [];
     elapsed = distance = score = scoreAcc = bonus = runCoins = phase = 0;
-    nextQuizMeter = QUIZ_INTERVAL; currentQuestion = null; quizWasAnswered = false; runComplete = false;
+    nextQuizMeter = runMode === 'esl' ? QUIZ_INTERVAL : Infinity; currentQuestion = null; quizWasAnswered = false; runComplete = false;
     questionOrder = ESL_QUESTIONS.map(group => group.map((_, index) => index));
     questionOrder.forEach(order => {
       for (let i = order.length - 1; i > 0; i--) {
@@ -436,7 +587,8 @@ body.touch-on.in-game #touch{display:flex}
     groundOffset = farOffset = nearOffset = runPhase = 0;
     nextSpawnDist = 400;
   }
-  function startGame() {
+  function startGame(mode = runMode) {
+    runMode = mode;
     reset();
     gameState = 'playing';
     toScreen('game');
@@ -449,9 +601,7 @@ body.touch-on.in-game #touch{display:flex}
     const isBest = score > best;
     if (isBest) { best = score; try { localStorage.setItem('santaRunBest', String(best)); } catch (e) {} }
     saveCoins();
-    if (window.parent !== window) {
-      window.parent.postMessage({ type: 'santa-run:complete', score }, window.location.origin);
-    }
+    reportCompletion(score);
     burst(santa.x + SANTA_W / 2, santa.feetY - 30, '#ffffff', 18);
     sfxDead();
     setTimeout(() => {
@@ -464,6 +614,11 @@ body.touch-on.in-game #touch{display:flex}
       $('newBest').classList.toggle('show', isBest);
       toScreen('over');
     }, 620);
+  }
+  function reportCompletion(finalScore) {
+    if (window.parent !== window) {
+      window.parent.postMessage({ type: 'santa-run:complete', score: finalScore }, window.location.origin);
+    }
   }
   function openQuiz(meter) {
     const stageIndex = Math.min(ESL_QUESTIONS.length - 1, Math.floor((meter - 1) / STAGE_LENGTH));
@@ -542,7 +697,8 @@ body.touch-on.in-game #touch{display:flex}
   function pauseGame() {
     if (screen !== 'game' || gameState !== 'playing') return;
     gameState = 'paused';
-    santa.ducking = false;
+    if (runMode === 'duel') duelPlayers.forEach(player => { player.runner.ducking = false; });
+    else santa.ducking = false;
     saveCoins();
     $('pauseScore').textContent = pad5(score);
     pauseBtn.textContent = '▶️'; pauseBtn.setAttribute('aria-label', 'Resume');
@@ -559,6 +715,7 @@ body.touch-on.in-game #touch{display:flex}
     saveCoins();
     gameState = 'idle';
     obstacles = []; items = []; parts = [];
+    duelPlayers = [];
     pauseBtn.textContent = '⏸️';
     if (santa) { santa.ducking = false; santa.onGround = true; santa.vy = 0; santa.feetY = groundY; }
     refreshMenu();
@@ -588,6 +745,89 @@ body.touch-on.in-game #touch{display:flex}
     refreshMenu(); toScreen('menu');
     beep(760, 0.09, 'sine', 0.05, 980);
   }
+  function renderDuelAvatarChoices() {
+    [0, 1].forEach(playerIndex => {
+      const row = $('duelAvatarRow' + (playerIndex + 1));
+      row.replaceChildren();
+      Object.entries(runnerPortraits).forEach(([avatar, src]) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'duel-avatar-btn' + (duelSetupAvatars[playerIndex] === avatar ? ' selected' : '');
+        button.setAttribute('aria-label', `Player ${playerIndex + 1}: ${avatarNames[avatar]}`);
+        button.setAttribute('aria-pressed', String(duelSetupAvatars[playerIndex] === avatar));
+        const image = document.createElement('img');
+        image.src = src;
+        image.alt = '';
+        const label = document.createElement('span');
+        label.textContent = avatarNames[avatar];
+        button.append(image, label);
+        button.addEventListener('click', () => {
+          const previousAvatar = duelSetupAvatars[playerIndex];
+          if (duelSetupAvatars[1 - playerIndex] === avatar) duelSetupAvatars[1 - playerIndex] = previousAvatar;
+          duelSetupAvatars[playerIndex] = avatar;
+          renderDuelAvatarChoices();
+        });
+        row.append(button);
+      });
+    });
+  }
+  function openDuelSetup() {
+    duelSetupAvatars = [profile.avatar, profile.avatar === 'reindeer' ? 'snowman' : 'reindeer'];
+    $('duelName1').value = profile.name;
+    $('duelName2').value = 'Player 2';
+    renderDuelAvatarChoices();
+    toScreen('duelSetup');
+  }
+  function startDuelRace() {
+    runMode = 'duel';
+    reset();
+    duelPlayers = [0, 1].map(index => {
+      const lane = duelLaneRect(index);
+      const ground = duelFloorFor(lane.height);
+      return {
+        name: $('duelName' + (index + 1)).value.trim().slice(0, 16) || 'Player ' + (index + 1),
+        avatar: duelSetupAvatars[index],
+        runner: { x: Math.min(80, Math.max(34, lane.width * 0.10)), feetY: ground, vy: 0, onGround: true, ducking: false },
+        laneWidth: lane.width,
+        groundY: ground,
+        distance: 0,
+        lives: 3,
+        invuln: 0,
+        stun: 0,
+        obstacles: [],
+        nextSpawnDist: 600,
+        out: false
+      };
+    });
+    duelElapsed = 0;
+    duelStatusAt = performance.now();
+    duelPlayers.forEach((player, index) => {
+      const progress = $('duelP' + (index + 1) + 'Progress');
+      progress.setAttribute('aria-valuenow', '0');
+      progress.setAttribute('aria-valuetext', '0 of 1,200 meters');
+    });
+    $('duelRaceStatus').textContent = duelPlayers.map((player, index) =>
+      'Player ' + (index + 1) + ', ' + player.name + ', starts with 3 lives.'
+    ).join(' ');
+    gameState = 'playing';
+    toScreen('game');
+    lastTime = performance.now();
+    beep(660, 0.09, 'sine', 0.05, 990);
+  }
+  function finishDuelRace(winnerIndex, reason) {
+    if (gameState === 'over') return;
+    gameState = 'over';
+    duelPlayers.forEach(player => { player.runner.ducking = false; });
+    const winner = duelPlayers[winnerIndex];
+    $('duelWinnerAvatar').src = runnerPortraits[winner.avatar];
+    $('duelWinnerAvatar').alt = avatarNames[winner.avatar];
+    $('duelWinnerTitle').textContent = winner.name + ' wins!';
+    $('duelWinnerSummary').textContent = reason === 'finish'
+      ? 'Reached the 1,200 m finish line with ' + winner.lives + ' lives left.'
+      : 'Last runner standing at ' + Math.floor(winner.distance / 10) + ' m.';
+    reportCompletion(Math.floor(winner.distance / 10));
+    toScreen('duelOver');
+  }
   const splashReadyAt = performance.now() + 450;
   function advanceFromSplash() {
     if (screen !== 'splash' || performance.now() < splashReadyAt) return;
@@ -595,12 +835,27 @@ body.touch-on.in-game #touch{display:flex}
   }
 
   /* ---------- input ---------- */
-  function pressJump() {
+  function pressJump(playerIndex = 0) {
     if (screen !== 'game' || gameState !== 'playing') return;
+    if (runMode === 'duel') {
+      const player = duelPlayers[playerIndex];
+      if (player && !player.out && player.runner.onGround) {
+        player.runner.vy = JUMP_V;
+        player.runner.onGround = false;
+        player.runner.ducking = false;
+        sfxJump();
+      }
+      return;
+    }
     if (santa.onGround) { santa.vy = JUMP_V; santa.onGround = false; santa.ducking = false; sfxJump(); }
   }
-  function setDuck(v) {
+  function setDuck(v, playerIndex = 0) {
     if (screen !== 'game' || gameState !== 'playing') { if (santa) santa.ducking = false; return; }
+    if (runMode === 'duel') {
+      const player = duelPlayers[playerIndex];
+      if (player && !player.out) player.runner.ducking = v;
+      return;
+    }
     santa.ducking = v;
   }
 
@@ -618,10 +873,14 @@ body.touch-on.in-game #touch{display:flex}
     if (e.repeat) return;
     if (k === 'KeyM') { toggleMute(); return; }
     if (screen === 'splash') { advanceFromSplash(); return; }
-    if (screen === 'menu') { if (k === 'Space' || k === 'Enter') { e.preventDefault(); startGame(); } return; }
+    if (screen === 'menu') { if (k === 'Space' || k === 'Enter') { e.preventDefault(); startGame('normal'); } return; }
+    if (screen === 'duelSetup' || screen === 'duelOver') {
+      if (k === 'Escape') { e.preventDefault(); quitToMenu(); }
+      return;
+    }
     if (screen === 'over') {
       if (performance.now() - overAt < 600) return;
-      if (k === 'Space' || k === 'Enter') { e.preventDefault(); startGame(); }
+      if (k === 'Space' || k === 'Enter') { e.preventDefault(); startGame(runMode); }
       else if (k === 'Escape') quitToMenu();
       return;
     }
@@ -631,6 +890,13 @@ body.touch-on.in-game #touch{display:flex}
     }
     if (screen === 'game') {
       if (k === 'Escape' || k === 'KeyP') { pauseGame(); return; }
+      if (runMode === 'duel') {
+        if (k === 'KeyW') pressJump(0);
+        else if (k === 'KeyS') setDuck(true, 0);
+        else if (k === 'ArrowUp') pressJump(1);
+        else if (k === 'ArrowDown') setDuck(true, 1);
+        return;
+      }
       if (k === 'Space' || k === 'ArrowUp' || k === 'KeyW') pressJump();
       else if (k === 'ArrowDown' || k === 'KeyS') setDuck(true);
     }
@@ -639,10 +905,20 @@ body.touch-on.in-game #touch{display:flex}
   window.addEventListener('keyup', (e) => {
     const tag = (e.target.tagName || '').toLowerCase();
     if (tag === 'input' || tag === 'textarea') return;
-    if (e.code === 'ArrowDown' || e.code === 'KeyS') setDuck(false);
+    if (runMode === 'duel') {
+      if (e.code === 'KeyS') setDuck(false, 0);
+      else if (e.code === 'ArrowDown') setDuck(false, 1);
+    } else if (e.code === 'ArrowDown' || e.code === 'KeyS') setDuck(false);
   });
 
-  canvas.addEventListener('pointerdown', (e) => { e.preventDefault(); pressJump(); }, { passive: false });
+  canvas.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    const bounds = canvas.getBoundingClientRect();
+    const playerIndex = runMode === 'duel' && (duelUsesSideBySide()
+      ? e.clientX >= bounds.left + W / 2
+      : e.clientY >= bounds.top + H / 2) ? 1 : 0;
+    pressJump(playerIndex);
+  }, { passive: false });
 
   const btnJump = $('btnJump'), btnDuck = $('btnDuck');
   btnJump.addEventListener('pointerdown', (e) => { e.preventDefault(); pressJump(); });
@@ -654,6 +930,19 @@ body.touch-on.in-game #touch{display:flex}
   ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(ev =>
     btnDuck.addEventListener(ev, (e) => { e.preventDefault(); setDuck(false); })
   );
+  [0, 1].forEach(playerIndex => {
+    const jumpButton = $('duelP' + (playerIndex + 1) + 'Jump');
+    const duckButton = $('duelP' + (playerIndex + 1) + 'Duck');
+    jumpButton.addEventListener('pointerdown', event => { event.preventDefault(); pressJump(playerIndex); });
+    duckButton.addEventListener('pointerdown', event => {
+      event.preventDefault();
+      try { duckButton.setPointerCapture(event.pointerId); } catch (error) {}
+      setDuck(true, playerIndex);
+    });
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(eventName =>
+      duckButton.addEventListener(eventName, event => { event.preventDefault(); setDuck(false, playerIndex); })
+    );
+  });
 
   muteBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); toggleMute(); });
   homeBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); quitToMenu(); });
@@ -673,14 +962,20 @@ body.touch-on.in-game #touch{display:flex}
       x.setAttribute('aria-pressed', String(selected));
     });
   }));
-  $('playBtn').addEventListener('click', startGame);
+  $('normalModeBtn').addEventListener('click', () => startGame('normal'));
+  $('eslModeBtn').addEventListener('click', () => startGame('esl'));
+  $('duelModeBtn').addEventListener('click', openDuelSetup);
   $('menuSound').addEventListener('click', toggleMute);
   $('editProfile').addEventListener('click', () => { openUserScreen(); toScreen('user'); });
-  $('againBtn').addEventListener('click', startGame);
+  $('againBtn').addEventListener('click', () => startGame(runMode));
   $('toMenuBtn').addEventListener('click', quitToMenu);
   $('resumeBtn').addEventListener('click', resumeGame);
   $('quizContinue').addEventListener('click', continueAfterQuiz);
   $('pauseMenuBtn').addEventListener('click', quitToMenu);
+  $('duelStartBtn').addEventListener('click', startDuelRace);
+  $('duelSetupBackBtn').addEventListener('click', () => toScreen('menu'));
+  $('duelAgainBtn').addEventListener('click', startDuelRace);
+  $('duelOverMenuBtn').addEventListener('click', quitToMenu);
 
   // auto-pause when the tab is hidden; reset the frame clock when it returns
   document.addEventListener('visibilitychange', () => {
@@ -690,14 +985,14 @@ body.touch-on.in-game #touch{display:flex}
   if (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) document.body.classList.add('touch-on');
 
   /* ---------- spawning ---------- */
-  function addObs(t, x) {
-    if (t === 'f') obstacles.push({ type: 'fly', x, y: groundY - 88, w: 42, h: 38 });
-    else if (t === 's') obstacles.push({ type: 'snowman', x, y: groundY - 78, w: 42, h: 78 });
-    else if (t === 'c') obstacles.push({ type: 'candy', x, y: groundY - 76, w: 30, h: 76 });
+  function addObs(t, x, target = obstacles, floorY = groundY) {
+    if (t === 'f') target.push({ type: 'fly', x, y: floorY - 88, w: 42, h: 38 });
+    else if (t === 's') target.push({ type: 'snowman', x, y: floorY - 78, w: 42, h: 78 });
+    else if (t === 'c') target.push({ type: 'candy', x, y: floorY - 76, w: 30, h: 76 });
     else {
       const h = 38 + Math.round(Math.random() * 16);
-      obstacles.push({ type: 'present', x, y: groundY - h, w: 40, h, green: Math.random() < 0.45 });
-      if (t === 'gg') obstacles.push({ type: 'present', x: x + 51, y: groundY - h, w: 40, h, green: Math.random() < 0.45 });
+      target.push({ type: 'present', x, y: floorY - h, w: 40, h, green: Math.random() < 0.45 });
+      if (t === 'gg') target.push({ type: 'present', x: x + 51, y: floorY - h, w: 40, h, green: Math.random() < 0.45 });
     }
   }
   function coinRow(cx) {
@@ -722,6 +1017,25 @@ body.touch-on.in-game #touch{display:flex}
     const cx = x0 + span + rest * 0.5, r = Math.random();
     if (r < 0.16 && distance / 10 > 150) items.push({ kind: POWERS[Math.random() * 3 | 0], x: cx, y: groundY - 70, ph: 0 });
     else if (r < 0.85) coinRow(cx);
+  }
+
+  function spawnDuelPattern(player) {
+    const stage = Math.min(PATS.length - 1, Math.floor(player.distance / DUEL_STAGE_DISTANCE));
+    const pool = [];
+    for (let index = 0; index <= stage; index++) {
+      PATS[index].forEach(pattern => {
+        pool.push(pattern);
+        if (index === stage) pool.push(pattern);
+      });
+    }
+    const pattern = pool[Math.random() * pool.length | 0];
+    const startX = player.laneWidth + 44;
+    let span = 0;
+    pattern.forEach(([type, gap], index) => {
+      if (index) span += gameSpeed * gap;
+      addObs(type, startX + span, player.obstacles, player.groundY);
+    });
+    player.nextSpawnDist = span + gameSpeed * (1.2 + Math.random() * 0.45);
   }
 
   /* ---------- particles ---------- */
@@ -766,11 +1080,15 @@ body.touch-on.in-game #touch{display:flex}
       if (p.life <= 0) parts.splice(i, 1);
     }
     if (screen !== 'game' || gameState !== 'playing') return;
+    if (runMode === 'duel') {
+      updateDuel(dt);
+      return;
+    }
 
     elapsed += dt;
     gameSpeed = Math.min(BASE_SPEED + elapsed * 11, MAX_SPEED);
     const previousDistance = distance;
-    distance = Math.min(RUN_LENGTH * 10, distance + gameSpeed * dt);
+    distance = runMode === 'esl' ? Math.min(RUN_LENGTH * 10, distance + gameSpeed * dt) : distance + gameSpeed * dt;
     const distanceDelta = distance - previousDistance;
     scoreAcc += distanceDelta / 10 * (dbl > 0 ? 2 : 1);
     score = Math.floor(scoreAcc) + bonus;
@@ -830,7 +1148,93 @@ body.touch-on.in-game #touch{display:flex}
         gameOver(); break;
       }
     }
-    if (gameState === 'playing' && distance / 10 >= nextQuizMeter) openQuiz(nextQuizMeter);
+    if (runMode === 'esl' && gameState === 'playing' && distance / 10 >= nextQuizMeter) openQuiz(nextQuizMeter);
+  }
+
+  function updateDuel(dt) {
+    duelElapsed += dt;
+    gameSpeed = Math.min(BASE_SPEED + duelElapsed * 11, MAX_SPEED);
+    groundOffset += gameSpeed * dt;
+    farOffset += gameSpeed * dt * 0.12;
+    nearOffset += gameSpeed * dt * 0.35;
+    runPhase += dt * (gameSpeed / 38);
+
+    duelPlayers.forEach((player, index) => {
+      if (player.out) return;
+      player.invuln = Math.max(0, player.invuln - dt);
+      player.stun = Math.max(0, player.stun - dt);
+      const runner = player.runner;
+      if (!runner.onGround) {
+        runner.vy += GRAVITY * dt;
+        runner.feetY += runner.vy * dt;
+        if (runner.feetY >= player.groundY) {
+          runner.feetY = player.groundY;
+          runner.vy = 0;
+          runner.onGround = true;
+        }
+      }
+
+      const laneSpeed = gameSpeed * (player.stun > 0 ? 0.62 : 1);
+      player.distance += laneSpeed * dt;
+      player.obstacles.forEach(obstacle => { obstacle.x -= gameSpeed * dt; });
+      player.obstacles = player.obstacles.filter(obstacle => obstacle.x + obstacle.w > -70);
+      player.nextSpawnDist -= gameSpeed * dt;
+      if (player.nextSpawnDist <= 0) spawnDuelPattern(player);
+
+      const playerHeight = runner.ducking && runner.onGround ? DUCK_H : SANTA_H;
+      const bounds = {
+        x: runner.x + 9,
+        y: runner.feetY - playerHeight + 3,
+        w: SANTA_W - 18,
+        h: playerHeight - 5
+      };
+      for (const obstacle of player.obstacles) {
+        if (player.invuln > 0 || !overlaps(bounds, {
+          x: obstacle.x + 4,
+          y: obstacle.y + 4,
+          w: obstacle.w - 8,
+          h: obstacle.h - 8
+        })) continue;
+        obstacle.x = -999;
+        player.lives--;
+        player.invuln = 1.1;
+        player.stun = 0.75;
+        runner.ducking = false;
+        const lane = duelLaneRect(index);
+        burst(runner.x + SANTA_W / 2 + lane.left, runner.feetY - 28 + lane.top, '#ff9c9c', 14);
+        sfxDead();
+        $('duelRaceStatus').textContent = player.name + ' hit an obstacle. ' + player.lives + ' lives remain.';
+        if (player.lives <= 0) player.out = true;
+        break;
+      }
+    });
+    const now = performance.now();
+    if (now - duelStatusAt >= 250) {
+      duelStatusAt = now;
+      duelPlayers.forEach((player, index) => {
+        const meters = Math.min(DUEL_GOAL, Math.floor(player.distance / 10));
+        const progress = $('duelP' + (index + 1) + 'Progress');
+        progress.setAttribute('aria-valuenow', String(meters));
+        progress.setAttribute('aria-valuetext', meters + ' of 1,200 meters, ' + player.lives + ' lives');
+      });
+    }
+
+    const finishers = duelPlayers
+      .map((player, index) => ({ player, index }))
+      .filter(({ player }) => player.distance / 10 >= DUEL_GOAL);
+    if (finishers.length) {
+      finishers.sort((left, right) => right.player.distance - left.player.distance);
+      finishDuelRace(finishers[0].index, 'finish');
+      return;
+    }
+    const remaining = duelPlayers
+      .map((player, index) => ({ player, index }))
+      .filter(({ player }) => !player.out);
+    if (remaining.length === 1) finishDuelRace(remaining[0].index, 'last');
+    else if (remaining.length === 0) {
+      const winnerIndex = duelPlayers[0].distance >= duelPlayers[1].distance ? 0 : 1;
+      finishDuelRace(winnerIndex, 'last');
+    }
   }
 
   /* ---------- background render ---------- */
@@ -839,12 +1243,12 @@ body.touch-on.in-game #touch{display:flex}
     g.addColorStop(0, '#070f1d'); g.addColorStop(0.55, '#132a4a'); g.addColorStop(1, '#2b4d72');
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, groundY + 1);
   }
-  function drawStars(t) {
+  function drawStars(t, yScale = 1, xScale = 1) {
     ctx.fillStyle = '#dfeaff';
     for (let i = 0; i < stars.length; i++) {
       const s = stars[i];
       ctx.globalAlpha = 0.30 + 0.55 * Math.abs(Math.sin(t * s.sp + s.ph));
-      ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 6.283); ctx.fill();
+      ctx.beginPath(); ctx.arc(s.x * xScale, s.y * yScale, s.r, 0, 6.283); ctx.fill();
     }
     ctx.globalAlpha = 1;
   }
@@ -876,37 +1280,39 @@ body.touch-on.in-game #touch{display:flex}
       ctx.beginPath(); ctx.ellipse(px + sp * 0.52, groundY, 19, 4, 0, Math.PI, 6.283); ctx.fill();
     }
   }
-  function drawFlakes() {
+  function drawFlakes(yScale = 1, xScale = 1) {
     ctx.fillStyle = '#ffffff';
     for (let i = 0; i < flakes.length; i++) {
       const f = flakes[i];
-      ctx.globalAlpha = f.a; ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 6.283); ctx.fill();
+      ctx.globalAlpha = f.a; ctx.beginPath(); ctx.arc(f.x * xScale, f.y * yScale, f.r, 0, 6.283); ctx.fill();
     }
     ctx.globalAlpha = 1;
   }
 
   /* ---------- santa ---------- */
   function drawSanta(t) {
-    const ducking = santa.ducking && santa.onGround && gameState === 'playing';
+    return drawRunner(t, santa, profile.avatar, groundY, invuln, gameState === 'over', shield);
+  }
+  function drawRunner(t, runnerState, avatar, floorY, runnerInvuln = 0, crashed = false, runnerShield = false) {
+    const ducking = runnerState.ducking && runnerState.onGround && gameState === 'playing';
     const h = ducking ? DUCK_H : SANTA_H;
-    const crashed = gameState === 'over';
-    const airH = Math.max(0, groundY - santa.feetY), k = Math.max(0.32, 1 - airH / 210);
+    const airH = Math.max(0, floorY - runnerState.feetY), k = Math.max(0.32, 1 - airH / 210);
     ctx.save();
     ctx.globalAlpha = 0.20 * k; ctx.fillStyle = '#12253d';
-    ctx.beginPath(); ctx.ellipse(santa.x + SANTA_W / 2, groundY + 3, 20 * k, 5 * k, 0, 0, 6.283); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(runnerState.x + SANTA_W / 2, floorY + 3, 20 * k, 5 * k, 0, 0, 6.283); ctx.fill();
     ctx.restore();
 
     ctx.save();
-    if (invuln > 0 && Math.floor(t * 18) % 2) ctx.globalAlpha = 0.45;   // flicker after a shield hit
-    ctx.translate(santa.x + SANTA_W / 2, santa.feetY);
+    if (runnerInvuln > 0 && Math.floor(t * 18) % 2) ctx.globalAlpha = 0.45;
+    ctx.translate(runnerState.x + SANTA_W / 2, runnerState.feetY);
     if (crashed) ctx.rotate(-0.35);
-    const runner = runnerAnimations[profile.avatar];
-    const runningFrames = runner ? runner.run : sprites.run;
+    const animation = runnerAnimations[avatar];
+    const runningFrames = animation ? animation.run : sprites.run;
     const runningFrame = reduced ? 0 : Math.floor(t * 12) % runningFrames.length;
     let image = runningFrames[runningFrame];
-    if (ducking) image = runner ? runner.duck : sprites.duck;
-    else if (!santa.onGround) image = runner ? runner.jump : sprites.jump;
-    const spriteDrawn = runner && ducking
+    if (ducking) image = animation ? animation.duck : sprites.duck;
+    else if (!runnerState.onGround) image = animation ? animation.jump : sprites.jump;
+    const spriteDrawn = animation && ducking
       ? drawSpriteGround(image, 0, 0, SANTA_W, h)
       : drawSpriteFit(image, 0, -h / 2, SANTA_W, h);
     if (!spriteDrawn) {
@@ -916,12 +1322,12 @@ body.touch-on.in-game #touch{display:flex}
         ctx.scale(1.10, h / SANTA_H);
         ctx.translate(-SANTA_W / 2, -SANTA_H);
       }
-      drawSantaBody(t);
+      drawSantaBody(t, runnerState);
     }
     ctx.restore();
 
-    if (shield && gameState !== 'over') {
-      const cx = santa.x + SANTA_W / 2, cy = santa.feetY - h / 2;
+    if (runnerShield && !crashed) {
+      const cx = runnerState.x + SANTA_W / 2, cy = runnerState.feetY - h / 2;
       ctx.save();
       ctx.strokeStyle = 'rgba(155,231,255,' + (0.6 + 0.25 * Math.sin(t * 6)) + ')';
       ctx.fillStyle = 'rgba(155,231,255,0.12)'; ctx.lineWidth = 3;
@@ -930,8 +1336,8 @@ body.touch-on.in-game #touch{display:flex}
     }
   }
 
-  function drawSantaBody(t) {
-    const running = gameState === 'playing' && santa.onGround && !santa.ducking;
+  function drawSantaBody(t, runnerState = santa) {
+    const running = gameState === 'playing' && runnerState.onGround && !runnerState.ducking;
     const swing = running ? Math.sin(runPhase) * 5 : 0;
     const bob = running ? -Math.abs(Math.sin(runPhase)) * 1.6 : Math.sin(t * 2) * 1.0;
     ctx.save(); ctx.translate(0, bob);
@@ -1080,9 +1486,9 @@ body.touch-on.in-game #touch{display:flex}
     // difficulty + progress to next phase
     const ds = distance / 10, cur = PHASES[phase], nxt = PHASES[phase + 1];
     ctx.font = '700 11px ' + F; ctx.fillStyle = 'rgba(190,215,245,0.85)';
-    ctx.fillText('DIST ' + Math.min(RUN_LENGTH, Math.floor(ds)) + ' / ' + RUN_LENGTH + ' M', W - 20, 88);
+    ctx.fillText(runMode === 'esl' ? 'DIST ' + Math.min(RUN_LENGTH, Math.floor(ds)) + ' / ' + RUN_LENGTH + ' M' : 'DIST ' + Math.floor(ds) + ' M', W - 20, 88);
     ctx.fillText('STAGE ' + (phase + 1) + ' · ' + cur[1], W - 20, 105);
-    const bw = 96, bx = W - 20 - bw, by = 122, pr = nxt ? Math.min(1, (ds - cur[0]) / (nxt[0] - cur[0])) : Math.min(1, ds / RUN_LENGTH);
+    const bw = 96, bx = W - 20 - bw, by = 122, pr = nxt ? Math.min(1, (ds - cur[0]) / (nxt[0] - cur[0])) : runMode === 'esl' ? Math.min(1, ds / RUN_LENGTH) : 1;
     ctx.fillStyle = 'rgba(150,185,225,0.25)'; rr(bx, by, bw, 5, 2.5); ctx.fill();
     ctx.fillStyle = phase >= 3 ? '#ff7043' : '#7fb2ef'; rr(bx, by, Math.max(5, bw * pr), 5, 2.5); ctx.fill();
 
@@ -1100,8 +1506,78 @@ body.touch-on.in-game #touch{display:flex}
     ctx.restore();
   }
 
+  function drawDuelHud(player, index) {
+    ctx.save();
+    ctx.textBaseline = 'top';
+    const cardX = 12, cardY = index === 0 ? 58 : 10, cardW = W - 24;
+    ctx.fillStyle = 'rgba(5,12,24,.76)';
+    rr(cardX, cardY, cardW, 42, 9); ctx.fill();
+    ctx.fillStyle = index === 0 ? '#ffd54f' : '#9be7ff';
+    ctx.font = '800 11px ui-monospace,monospace';
+    ctx.textAlign = 'left';
+    const label = 'P' + (index + 1) + ' · ' + (player.name.length > 12 ? player.name.slice(0, 11) + '…' : player.name);
+    ctx.fillText(label, cardX + 9, cardY + 6);
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#e8f2ff';
+    const distanceMeters = Math.floor(player.distance / 10);
+    const hearts = '♥'.repeat(Math.max(0, player.lives)) + '♡'.repeat(Math.max(0, 3 - player.lives));
+    ctx.fillText(distanceMeters.toLocaleString() + ' / 1,200 m  ' + hearts, cardX + cardW - 9, cardY + 6);
+    ctx.fillStyle = 'rgba(232,242,255,.22)';
+    rr(cardX + 9, cardY + 27, cardW - 18, 5, 2.5); ctx.fill();
+    ctx.fillStyle = index === 0 ? '#ffd54f' : '#59c7ef';
+    rr(cardX + 9, cardY + 27, (cardW - 18) * Math.min(1, distanceMeters / DUEL_GOAL), 5, 2.5); ctx.fill();
+    ctx.restore();
+  }
+
+  function drawDuelRun(t) {
+    const fullWidth = W, fullHeight = H, fullGroundY = groundY;
+    const sideBySide = duelUsesSideBySide(fullWidth, fullHeight);
+    duelPlayers.forEach((player, index) => {
+      const lane = duelLaneRect(index, fullWidth, fullHeight);
+      ctx.save();
+      ctx.beginPath(); ctx.rect(lane.left, lane.top, lane.width, lane.height); ctx.clip();
+      ctx.translate(lane.left, lane.top);
+      W = lane.width;
+      H = lane.height;
+      groundY = player.groundY;
+      drawSky();
+      drawStars(t, groundY / fullGroundY, W / fullWidth);
+      drawMoon();
+      drawHillLayer(farOffset, groundY - 64, 26, '#33577f', 215);
+      drawHillLayer(nearOffset, groundY - 24, 18, '#1e3a5c', 132);
+      drawGround();
+      drawFlakes(H / fullHeight, W / fullWidth);
+      player.obstacles.forEach(obstacle => drawObstacle(obstacle, t));
+      drawRunner(t, player.runner, player.avatar, groundY, player.invuln, player.out);
+      drawDuelHud(player, index);
+      W = fullWidth;
+      H = fullHeight;
+      groundY = fullGroundY;
+      ctx.restore();
+    });
+    ctx.save();
+    ctx.strokeStyle = 'rgba(220,237,255,.62)';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([12, 9]);
+    ctx.beginPath();
+    if (sideBySide) {
+      ctx.moveTo(fullWidth / 2, 0);
+      ctx.lineTo(fullWidth / 2, fullHeight);
+    } else {
+      ctx.moveTo(0, fullHeight / 2);
+      ctx.lineTo(fullWidth, fullHeight / 2);
+    }
+    ctx.stroke();
+    ctx.restore();
+  }
+
   /* ---------- render ---------- */
   function render(t) {
+    if (runMode === 'duel' && (screen === 'game' || screen === 'pause' || screen === 'duelOver')) {
+      drawDuelRun(t);
+      drawParts();
+      return;
+    }
     drawSky(); drawStars(t); drawMoon();
     drawHillLayer(farOffset, groundY - 64, 26, '#33577f', 215);
     drawHillLayer(nearOffset, groundY - 24, 18, '#1e3a5c', 132);

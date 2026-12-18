@@ -18,6 +18,14 @@ const BurgerSprite = lazy(() => import('@/games/burger-run/BurgerSprite').then(m
 const Connect4HeaderActions = lazy(() => import('@/components/ui/controls/Connect4HeaderActions').then(module => ({ default: module.default })));
 
 // ── Types ─────────────────────────────────────────────────────
+type SantaHiddenTreasureLanguage = 'en' | 'th' | 'zh';
+
+const SANTA_HIDDEN_TREASURE_NAV_COPY: Record<SantaHiddenTreasureLanguage, { language: string; newGame: string }> = {
+  en: { language: 'Choose game language', newGame: 'New game' },
+  th: { language: 'เลือกภาษาเกม', newGame: 'เกมใหม่' },
+  zh: { language: '选择游戏语言', newGame: '新游戏' },
+};
+
 interface GameResult {
   score: number;
   accuracy: number;
@@ -116,14 +124,16 @@ const GAMES_WITH_WELCOME = new Set([
   'duelofthevoid',
   'spellcheckersofasgard',
 ]);
-const HARARE_RUN_REWARD_MILESTONES = [5, 10, 25, 50, 100];
+const RUN_GAME_REWARD_MILESTONES = [5, 10, 25, 50, 100];
 
 // ── Page ──────────────────────────────────────────────────────
 export default function GamePage() {
   const params  = useParams();
   const gameId  = (params?.game as string) ?? '';
+  const isSantaHiddenTreasure = gameId === 'santashiddentreasure';
   const { state, setState, updateGameStats, addXP } = useGame();
 
+  const [santaLanguage, setSantaLanguage] = useState<SantaHiddenTreasureLanguage>('en');
   const [result, setResult]   = useState<GameResult | null>(null);
   const [gameSession, setGameSession] = useState(0);
   const [burgerRunStartAtMenu, setBurgerRunStartAtMenu] = useState(false);
@@ -164,6 +174,7 @@ export default function GamePage() {
   const [mathRacingHud, setMathRacingHud] = useState<any>(null);
   const [colourClashHud, setColourClashHud] = useState<ColourClashHud | null>(null);
   const [sentenceBuilderHud, setSentenceBuilderHud] = useState<{ level: number; score: number }>({ level: 1, score: 0 });
+  const santaNavbarCopy = SANTA_HIDDEN_TREASURE_NAV_COPY[santaLanguage];
 
   useEffect(() => {
     const assets: Record<string, string[]> = {
@@ -413,9 +424,10 @@ export default function GamePage() {
     if (currentUser && state.classId) {
       saveStudentScore(currentUser.uid, state.classId, state.name, updatedGames).catch(() => {});
     }
-    const showResultToast = gameId !== 'hararerun'
+    const milestoneRewardGame = gameId === 'hararerun' || gameId === 'santarun';
+    const showResultToast = !milestoneRewardGame
       || updatedRecord.completions === 1
-      || HARARE_RUN_REWARD_MILESTONES.includes(updatedRecord.completions);
+      || RUN_GAME_REWARD_MILESTONES.includes(updatedRecord.completions);
     if (showResultToast) {
       window.dispatchEvent(new CustomEvent('esl-game-reward', {
         detail: {
@@ -649,6 +661,47 @@ export default function GamePage() {
         onThemeChange={isTicTacRoll ? themeId => setTicTheme(TIC_TAC_ROLL_THEMES.find(theme => theme.id === themeId) ?? TIC_TAC_ROLL_THEMES[0]) : isAlphabetHunt ? setAlphabetTheme : isWordFusion ? setWordFusionTheme : isZooGame ? setZooTheme : isWhatsMissing ? setWhatsMissingTheme : isMoneyBlocks ? setMoneyBlocksTheme : isFindMyFood || isEmojiMatch ? setFindMyFoodTheme : undefined}
         headerExtra={
           <>
+            {isSantaHiddenTreasure && (
+              <span className="game-shell-topbar-stats sht-navbar-controls">
+                <span className="sht-navbar-controls-inner">
+                <label className="game-shell-header-action sht-navbar-language" title={santaNavbarCopy.language}>
+                  <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <circle cx="12" cy="12" r="10" />
+                    <path d="M2 12h20M12 2a15.3 15.3 0 0 1 0 20M12 2a15.3 15.3 0 0 0 0 20" />
+                  </svg>
+                  <select
+                    value={santaLanguage}
+                    onChange={event => {
+                      const language = event.target.value;
+                      if (language === 'en' || language === 'th' || language === 'zh') setSantaLanguage(language);
+                    }}
+                    aria-label={santaNavbarCopy.language}
+                    title={santaNavbarCopy.language}
+                  >
+                    <option value="en">English</option>
+                    <option value="th">ภาษาไทย</option>
+                    <option value="zh">简体中文</option>
+                  </select>
+                </label>
+                {!showRouteWelcome && (
+                  <button
+                    type="button"
+                    className="game-shell-header-action sht-navbar-icon-action"
+                    onClick={() => window.dispatchEvent(new Event('santa-hidden-treasure:new-game'))}
+                    aria-label={santaNavbarCopy.newGame}
+                    title={santaNavbarCopy.newGame}
+                  >
+                    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M20 11a8.1 8.1 0 0 0-14.9-4L3 10" />
+                      <path d="M3 4v6h6" />
+                      <path d="M4 13a8.1 8.1 0 0 0 14.9 4L21 14" />
+                      <path d="M21 20v-6h-6" />
+                    </svg>
+                  </button>
+                )}
+                </span>
+              </span>
+            )}
             {isTracingTrials && tracingTrialsHud?.screen === 'game' && (
               <span className="game-shell-topbar-stats" aria-label="Tracing Trials controls">
                 <span className="game-shell-topbar-stat">
@@ -821,6 +874,36 @@ export default function GamePage() {
         }
         mobileMenuExtra={
           <>
+            {isSantaHiddenTreasure && (
+              <>
+                <label className="game-shell-mobile-menu-theme">
+                  <span aria-hidden="true">🌐</span>
+                  <span>{santaNavbarCopy.language}</span>
+                  <select
+                    value={santaLanguage}
+                    onChange={event => {
+                      const language = event.target.value;
+                      if (language === 'en' || language === 'th' || language === 'zh') setSantaLanguage(language);
+                    }}
+                    aria-label={santaNavbarCopy.language}
+                  >
+                    <option value="en">English</option>
+                    <option value="th">ภาษาไทย</option>
+                    <option value="zh">简体中文</option>
+                  </select>
+                </label>
+                {!showRouteWelcome && (
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => window.dispatchEvent(new Event('santa-hidden-treasure:new-game'))}
+                  >
+                    <span aria-hidden="true">↻</span>
+                    <span>{santaNavbarCopy.newGame}</span>
+                  </button>
+                )}
+              </>
+            )}
             {isTracingTrials && tracingTrialsHud?.screen === 'game' && (
               <>
                 <button type="button" role="menuitemcheckbox" onClick={() => window.dispatchEvent(new Event('tracing-trials:toggle-guide'))} aria-checked={tracingTrialsHud.showGuide}>
@@ -1012,6 +1095,7 @@ export default function GamePage() {
               onComplete={isBlockFight
                 ? (gameResult: { score: number; accuracy: number }) => handleComplete(gameResult.score, gameResult.accuracy)
                 : handleComplete}
+              {...(isSantaHiddenTreasure ? { language: santaLanguage } : {})}
               {...(gameId === 'burgerrun' ? { startAtMenu: burgerRunStartAtMenu } : {})}
               {...(gameId === 'emojispelling' ? { startAtMenu: emojiSpellingStartAtMenu } : {})}
               profileName={profileName}
