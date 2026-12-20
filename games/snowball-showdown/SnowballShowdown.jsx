@@ -9,10 +9,16 @@ const PLAYERS = [
   {
     label: "Player 1",
     sprite: "/assets/games/santa-run/santa-run-player-run-1.webp",
+    throwSprite: "/assets/games/snowball-showdown/santa-throw.webp",
+    hitSprite: "/assets/games/snowball-showdown/santa-hit.webp",
+    celebrateSprite: "/assets/games/snowball-showdown/santa-celebrate.webp",
   },
   {
     label: "Player 2",
     sprite: "/assets/games/santa-run/santa-run-snowman-run-1.webp",
+    throwSprite: "/assets/games/snowball-showdown/girl-throw.webp",
+    hitSprite: "/assets/games/snowball-showdown/girl-hit.webp",
+    celebrateSprite: "/assets/games/snowball-showdown/girl-celebrate.webp",
   },
 ];
 
@@ -27,6 +33,7 @@ export default function SnowballShowdown({ onComplete, profileName = "" }) {
   const [turn, setTurn] = useState(0);
   const [locked, setLocked] = useState(false);
   const [result, setResult] = useState(null);
+  const [action, setAction] = useState(null);
   const [winner, setWinner] = useState(null);
   const resultTimer = useRef(null);
 
@@ -43,6 +50,7 @@ export default function SnowballShowdown({ onComplete, profileName = "" }) {
     setTurn(0);
     setLocked(false);
     setResult(null);
+    setAction(null);
     setWinner(null);
     setHowToReturn("game");
     setIsFirstHowTo(true);
@@ -84,6 +92,13 @@ export default function SnowballShowdown({ onComplete, profileName = "" }) {
     setHearts(resolution.hearts);
     setRevealed(nextRevealed);
     setResult({ ...resolution, number });
+    setAction(outcome === "cocoa"
+      ? { type: "celebrate", attacker: turn, number }
+      : outcome === "sneak"
+        ? { type: "hit", attacker: 1 - turn, target: turn, number }
+        : outcome === "hit"
+          ? { type: "hit", attacker: turn, target: 1 - turn, number }
+          : { type: "miss", attacker: turn, target: 1 - turn, number });
     setLocked(true);
 
     resultTimer.current = window.setTimeout(() => {
@@ -95,6 +110,7 @@ export default function SnowballShowdown({ onComplete, profileName = "" }) {
 
       setTurn((currentTurn) => 1 - currentTurn);
       setResult(null);
+      setAction(null);
       setLocked(false);
     }, RESULT_HOLD_MS);
   };
@@ -187,7 +203,11 @@ export default function SnowballShowdown({ onComplete, profileName = "" }) {
                 key={player.label}
                 aria-label={`${names[index]}, ${hearts[index]} hearts${turn === index ? ", current turn" : ""}`}
               >
-                <img className="ss-character" src={player.sprite} alt="" aria-hidden="true" />
+                <span
+                  className="ss-character"
+                  style={{ backgroundImage: `url("${player.throwSprite}")` }}
+                  aria-hidden="true"
+                />
                 <div className="ss-player-info">
                   <p className="ss-player-turn">{turn === index ? "YOUR PICK" : player.label.toUpperCase()}</p>
                   <h2>{names[index]}</h2>
@@ -206,6 +226,41 @@ export default function SnowballShowdown({ onComplete, profileName = "" }) {
               ? result.message
               : `${names[turn]}'s turn — choose a number!`}
           </p>
+
+          <div className="ss-arena" aria-hidden="true">
+            {PLAYERS.map((player, index) => {
+              const isHit = action?.type === "hit" && action.target === index;
+              const isThrowing = action?.attacker === index && action.type !== "celebrate";
+              const isCelebrating = action?.attacker === index && action.type === "celebrate";
+              const characterSprite = isHit
+                ? player.hitSprite
+                : isCelebrating ? player.celebrateSprite : player.throwSprite;
+              const animationClass = isHit
+                ? "ss-sprite-hit"
+                : isThrowing ? "ss-sprite-throw"
+                  : isCelebrating ? "ss-sprite-celebrate" : "";
+              return (
+                <div className={`ss-arena-player ss-arena-player-${index + 1}`} key={player.label}>
+                  <div
+                    className={`ss-arena-character ${animationClass}`}
+                    key={`${index}-${action?.number ?? 0}`}
+                    style={{ backgroundImage: `url("${characterSprite}")` }}
+                  />
+                </div>
+              );
+            })}
+            {action && action.type !== "celebrate" && (
+              <>
+                <div className={`ss-projectile ss-projectile-from-${action.attacker + 1} ${action.type === "miss" ? "ss-projectile-miss" : ""}`}>
+                  <span className="ss-projectile-sprite" />
+                </div>
+                {action.type === "hit" && (
+                  <div className={`ss-impact ss-impact-at-${action.target + 1}`} />
+                )}
+              </>
+            )}
+            <div className="ss-arena-ground" />
+          </div>
 
           <div className="ss-tile-board" role="group" aria-label="Choose one of twelve numbered tiles">
             {tiles.map(({ number, outcome }) => {
@@ -247,7 +302,12 @@ export default function SnowballShowdown({ onComplete, profileName = "" }) {
         <section className="ss-panel ss-end" aria-labelledby="ss-end-title">
           <p className="ss-eyebrow">THE SNOW HAS SETTLED</p>
           <div className="ss-winner-sprite" aria-hidden="true">
-            {winner === -1 ? "🤝" : <img src={PLAYERS[winner].sprite} alt="" />}
+            {winner === -1 ? "🤝" : (
+              <span
+                className="ss-sprite-celebrate"
+                style={{ backgroundImage: `url("${PLAYERS[winner].celebrateSprite}")` }}
+              />
+            )}
           </div>
           <h1 id="ss-end-title">{winner === -1 ? "It's a draw!" : `${names[winner]} wins!`}</h1>
           <p className="ss-lead">

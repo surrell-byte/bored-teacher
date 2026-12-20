@@ -42,3 +42,26 @@ test('Snowball Showdown is registered in the Christmas Collection and opens its 
   assert.match(game, /setScreen\("howto"\)/);
   assert.match(game, /How to play/);
 });
+
+test('Snowball Showdown uses character, projectile, and impact sprite sheets in the arena', () => {
+  const game = read('games/snowball-showdown/SnowballShowdown.jsx');
+  const styles = read('games/snowball-showdown/snowball-showdown.css');
+  const spriteFiles = [
+    'santa-throw.webp',
+    'girl-throw.webp',
+    'santa-hit.webp',
+    'girl-hit.webp',
+    'santa-celebrate.webp',
+    'girl-celebrate.webp',
+    'snowball.webp',
+    'impact.webp',
+  ];
+
+  for (const filename of spriteFiles) {
+    assert.ok(fs.existsSync(path.join(root, 'public/assets/games/snowball-showdown', filename)), `${filename} should exist`);
+  }
+  assert.match(game, /className="ss-arena"/);
+  assert.match(game, /ss-projectile-from-/);
+  assert.match(styles, /@keyframes ss-projectile-right/);
+  assert.match(styles, /@keyframes ss-sprite-frames/);
+});

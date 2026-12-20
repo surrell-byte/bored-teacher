@@ -319,11 +319,12 @@
 }
 
 .ss-character {
-  width: auto;
+  width: 72px;
+  flex: 0 0 72px;
   height: 90px;
-  max-width: 36%;
-  object-fit: contain;
-  object-position: center bottom;
+  background-repeat: no-repeat;
+  background-position: 0 50%;
+  background-size: 600% 100%;
 }
 
 .ss-player-info {
@@ -367,6 +368,120 @@
   color: #fff;
   font-size: clamp(.95rem, 2vw, 1.2rem);
   font-weight: 900;
+}
+
+.ss-arena {
+  position: relative;
+  width: min(760px, 100%);
+  height: clamp(140px, 22vh, 185px);
+  flex: 0 0 auto;
+  align-self: center;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, .28);
+  border-radius: 22px;
+  background: linear-gradient(180deg, rgba(7, 37, 76, .38), rgba(11, 58, 99, .82));
+}
+
+.ss-arena-player {
+  position: absolute;
+  z-index: 1;
+  bottom: 8px;
+  width: clamp(112px, 23%, 170px);
+  height: calc(100% - 14px);
+}
+
+.ss-arena-player-1 { left: 3%; }
+.ss-arena-player-2 { right: 3%; transform: scaleX(-1); }
+
+.ss-arena-character {
+  width: 100%;
+  height: 100%;
+  background-repeat: no-repeat;
+  background-position: 0 50%;
+  background-size: 600% 100%;
+}
+
+.ss-sprite-throw { animation: ss-sprite-frames .9s steps(5, end) forwards; }
+.ss-sprite-hit { animation: ss-sprite-frames 1.15s steps(5, end) forwards; }
+.ss-sprite-celebrate { animation: ss-sprite-frames 1.1s steps(5, end) forwards; }
+
+.ss-projectile {
+  position: absolute;
+  z-index: 2;
+  top: 38%;
+  width: 76px;
+  height: 50px;
+  animation: ss-projectile-right 1s ease-in .4s forwards;
+}
+
+.ss-projectile-from-1 { left: 22%; }
+.ss-projectile-from-2 { right: 22%; animation-name: ss-projectile-left; }
+.ss-projectile-from-1.ss-projectile-miss { animation-name: ss-projectile-miss-right; }
+.ss-projectile-from-2.ss-projectile-miss { animation-name: ss-projectile-miss-left; }
+
+.ss-projectile-sprite {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: url("/assets/games/snowball-showdown/snowball.webp") 0 50% / 600% 100% no-repeat;
+  animation: ss-snowball-frames .8s steps(5, end) infinite;
+}
+
+.ss-projectile-from-2 .ss-projectile-sprite { transform: scaleX(-1); }
+
+.ss-impact {
+  position: absolute;
+  z-index: 2;
+  top: 22%;
+  width: 92px;
+  height: 92px;
+  opacity: 0;
+  background: url("/assets/games/snowball-showdown/impact.webp") 0 50% / 600% 100% no-repeat;
+  animation: ss-impact-frames .65s steps(5, end) .85s forwards;
+}
+
+.ss-impact-at-1 { left: 12%; }
+.ss-impact-at-2 { right: 12%; }
+
+.ss-arena-ground {
+  position: absolute;
+  right: 5%;
+  bottom: 7px;
+  left: 5%;
+  height: 9px;
+  border-radius: 50%;
+  background: #e8f7ff;
+  box-shadow: 0 3px 0 rgba(132, 203, 240, .65);
+}
+
+@keyframes ss-sprite-frames {
+  to { background-position: 100% 50%; }
+}
+
+@keyframes ss-snowball-frames {
+  to { background-position: 100% 50%; }
+}
+
+@keyframes ss-impact-frames {
+  0% { background-position: 0 50%; opacity: 0; transform: scale(.65); }
+  15% { opacity: 1; transform: scale(1); }
+  100% { background-position: 100% 50%; opacity: 0; transform: scale(1.08); }
+}
+
+@keyframes ss-projectile-right {
+  to { left: 68%; top: 34%; }
+}
+
+@keyframes ss-projectile-left {
+  to { right: 68%; top: 34%; }
+}
+
+@keyframes ss-projectile-miss-right {
+  to { left: 74%; top: 2%; opacity: 0; }
+}
+
+@keyframes ss-projectile-miss-left {
+  to { right: 74%; top: 2%; opacity: 0; }
 }
 
 .ss-tile-board {
@@ -490,6 +605,15 @@
   height: 125px;
   max-width: 100%;
   object-fit: contain;
+}
+
+.ss-winner-sprite > span {
+  display: block;
+  width: 145px;
+  height: 160px;
+  background-repeat: no-repeat;
+  background-position: 0 50%;
+  background-size: 600% 100%;
 }
 
 .ss-final-score {
@@ -622,9 +746,15 @@
   }
 
   .ss-character {
+    width: 52px;
+    flex-basis: 52px;
     height: 62px;
-    max-width: 35%;
   }
+
+  .ss-arena { height: 145px; }
+  .ss-arena-player { width: clamp(100px, 31%, 128px); }
+  .ss-projectile { width: 60px; height: 40px; }
+  .ss-impact { width: 70px; height: 70px; }
 
   .ss-player-turn {
     font-size: .52rem;
@@ -682,6 +812,8 @@
   }
 
   .ss-character {
+    width: 46px;
+    flex-basis: 46px;
     height: 54px;
   }
 
@@ -703,4 +835,22 @@
   .ss-react-warm-cocoa .ss-character {
     animation: none;
   }
+
+  .ss-sprite-throw,
+  .ss-sprite-hit,
+  .ss-sprite-celebrate,
+  .ss-projectile,
+  .ss-projectile-sprite,
+  .ss-impact {
+    animation: none;
+  }
+
+  .ss-projectile { display: none; }
+  .ss-sprite-throw,
+  .ss-sprite-hit,
+  .ss-sprite-celebrate,
+  .ss-impact {
+    background-position: 100% 50%;
+  }
+  .ss-impact { opacity: 1; }
 }
