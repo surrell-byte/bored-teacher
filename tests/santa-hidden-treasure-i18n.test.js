@@ -75,12 +75,15 @@ test('Santa’s Hidden Treasure uses 30 hats, the requested prize mix, and a por
   const logic = fs.readFileSync(path.join(root, 'games/santa-hidden-treasure/santaHiddenTreasureLogic.mjs'), 'utf8');
 
   assert.match(logic, /export const HAT_COUNT = 30;/);
-  assert.match(logic, /export const HIDDEN_CANE_COUNT = 15;/);
+  assert.match(logic, /export const HIDDEN_CANE_COUNT = 12;/);
+  assert.match(logic, /export const HIDDEN_BOMB_COUNT = 7;/);
+  assert.match(logic, /export const HIDDEN_EMPTY_COUNT = 5;/);
+  assert.match(logic, /export const HIDDEN_STEAL_COUNT = 6;/);
   assert.match(logic, /export const WINNING_SCORE = 3;/);
   assert.ok(logic.includes("...Array.from({ length: HIDDEN_CANE_COUNT }, () => 'cane')"));
-  for (const prize of ['bomb', 'empty', 'steal']) {
-    assert.ok(logic.includes(`...Array.from({ length: 5 }, () => '${prize}')`));
-  }
+  assert.ok(logic.includes("...Array.from({ length: HIDDEN_BOMB_COUNT }, () => 'bomb')"));
+  assert.ok(logic.includes("...Array.from({ length: HIDDEN_EMPTY_COUNT }, () => 'empty')"));
+  assert.ok(logic.includes("...Array.from({ length: HIDDEN_STEAL_COUNT }, () => 'steal')"));
   assert.match(component, /if \(result\.winner !== null\)/);
   assert.match(component, /copy\.foundBomb\(currentTeamName, teams\[activeTeam\]\.score > 0\)/);
   assert.match(component, /copy\.stoleCane\(currentTeamName/);
@@ -88,6 +91,7 @@ test('Santa’s Hidden Treasure uses 30 hats, the requested prize mix, and a por
   assert.match(component, /phase === 'answer-correct'/);
   assert.match(component, /setPhase\('answer-correct'\)/);
   assert.match(component, /selectedAnswer === index \? \(index === currentQuestion\.correct \? ' is-correct' : ' is-wrong'\)/);
+  assert.match(component, /getTeamName\(team, index\) !== copy\.team\(index \+ 1\)/);
   assert.match(component, /onClick=\{advanceTurn\}/);
   assert.match(component, /onClick=\{continueToPick\}/);
   assert.match(component, /seenInstructionModes\.includes\(playMode\)/);

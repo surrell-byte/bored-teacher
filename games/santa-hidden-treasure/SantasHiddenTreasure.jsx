@@ -2,7 +2,16 @@
 
 import Image from 'next/image';
 import { useEffect, useRef, useState } from 'react';
-import { createHatBoard, HIDDEN_CANE_COUNT, WINNING_SCORE, resolveHatPick } from './santaHiddenTreasureLogic.mjs';
+import {
+  createHatBoard,
+  HAT_COUNT,
+  HIDDEN_BOMB_COUNT,
+  HIDDEN_CANE_COUNT,
+  HIDDEN_EMPTY_COUNT,
+  HIDDEN_STEAL_COUNT,
+  WINNING_SCORE,
+  resolveHatPick,
+} from './santaHiddenTreasureLogic.mjs';
 import './santasHiddenTreasure.css';
 
 const TEAM_COLORS = ['#15ad5b', '#f4ad00', '#08a9e0'];
@@ -120,7 +129,7 @@ const COPY = {
     number: (value) => formatNumber(value, 'en'),
     title: 'Santa’s Hidden Treasure',
     welcomeEyebrow: 'A festive team treasure hunt',
-    welcomeCopy: `Find ${formatNumber(WINNING_SCORE, 'en')} candy canes to win. Across 30 hats, there are ${formatNumber(HIDDEN_CANE_COUNT, 'en')} candy canes, 5 bombs, 5 empty hats, and 5 ninja steals.`,
+    welcomeCopy: `Find ${formatNumber(WINNING_SCORE, 'en')} candy canes to win. Across ${formatNumber(HAT_COUNT, 'en')} hats, there are ${formatNumber(HIDDEN_CANE_COUNT, 'en')} candy canes, ${formatNumber(HIDDEN_BOMB_COUNT, 'en')} bombs, ${formatNumber(HIDDEN_EMPTY_COUNT, 'en')} empty hats, and ${formatNumber(HIDDEN_STEAL_COUNT, 'en')} ninja steals.`,
     play: 'Play',
     chooseMode: 'Choose game mode',
     eslMode: 'ESL mode',
@@ -167,7 +176,7 @@ const COPY = {
     regularRule: 'Teams take turns picking one covered Santa hat.',
     findRule: 'Candy cane: +1. Bomb: −1. Empty hat: no change. Ninja: steal 1 candy cane from the team with the most.',
     winRule: `The first team to find ${formatNumber(WINNING_SCORE, 'en')} candy canes wins.`,
-    keepPlaying: `There are 15 candy canes, 5 bombs, 5 empty hats, and 5 ninja steals among the 30 hats.`,
+    keepPlaying: `There are ${formatNumber(HIDDEN_CANE_COUNT, 'en')} candy canes, ${formatNumber(HIDDEN_BOMB_COUNT, 'en')} bombs, ${formatNumber(HIDDEN_EMPTY_COUNT, 'en')} empty hats, and ${formatNumber(HIDDEN_STEAL_COUNT, 'en')} ninja steals among the ${formatNumber(HAT_COUNT, 'en')} hats.`,
     allFound: 'Round complete!',
     winnerTitle: (team) => `${team} wins the treasure hunt!`,
     winnerCopy: (count) => `Your team found ${formatNumber(count, 'en')} candy canes and won the round.`,
@@ -178,7 +187,7 @@ const COPY = {
     number: (value) => formatNumber(value, 'th'),
     title: 'ขุมทรัพย์ที่ซ่อนอยู่ของซานต้า',
     welcomeEyebrow: 'เกมตามล่าขุมทรัพย์แสนสนุกเป็นทีม',
-    welcomeCopy: `หาลูกอมไม้เท้า ${formatNumber(WINNING_SCORE, 'th')} ชิ้นเพื่อชนะ ในหมวก 30 ใบมีลูกอมไม้เท้า ${formatNumber(HIDDEN_CANE_COUNT, 'th')} ชิ้น ระเบิด 5 ลูก หมวกว่าง 5 ใบ และนินจาขโมย 5 ตัว`,
+    welcomeCopy: `หาลูกอมไม้เท้า ${formatNumber(WINNING_SCORE, 'th')} ชิ้นเพื่อชนะ ในหมวก ${formatNumber(HAT_COUNT, 'th')} ใบมีลูกอมไม้เท้า ${formatNumber(HIDDEN_CANE_COUNT, 'th')} ชิ้น ระเบิด ${formatNumber(HIDDEN_BOMB_COUNT, 'th')} ลูก หมวกว่าง ${formatNumber(HIDDEN_EMPTY_COUNT, 'th')} ใบ และนินจาขโมย ${formatNumber(HIDDEN_STEAL_COUNT, 'th')} ตัว`,
     play: 'เริ่มเกม',
     chooseMode: 'เลือกโหมดเกม',
     eslMode: 'โหมดภาษาอังกฤษ',
@@ -225,7 +234,7 @@ const COPY = {
     regularRule: 'ทีมผลัดกันเลือกหมวกซานต้าที่ยังไม่เปิดทีมละหนึ่งใบ',
     findRule: 'ลูกอมไม้เท้า: +1 ระเบิด: −1 หมวกว่าง: ไม่เปลี่ยนแปลง นินจา: ขโมยลูกอม 1 ชิ้นจากทีมที่มีมากที่สุด',
     winRule: `ทีมแรกที่พบลูกอมไม้เท้า ${formatNumber(WINNING_SCORE, 'th')} ชิ้นเป็นผู้ชนะ`,
-    keepPlaying: 'ในหมวก 30 ใบมีลูกอมไม้เท้า 15 ชิ้น ระเบิด 5 ลูก หมวกว่าง 5 ใบ และนินจาขโมย 5 ตัว',
+    keepPlaying: `ในหมวก ${formatNumber(HAT_COUNT, 'th')} ใบมีลูกอมไม้เท้า ${formatNumber(HIDDEN_CANE_COUNT, 'th')} ชิ้น ระเบิด ${formatNumber(HIDDEN_BOMB_COUNT, 'th')} ลูก หมวกว่าง ${formatNumber(HIDDEN_EMPTY_COUNT, 'th')} ใบ และนินจาขโมย ${formatNumber(HIDDEN_STEAL_COUNT, 'th')} ตัว`,
     allFound: 'จบรอบแล้ว!',
     winnerTitle: (team) => `${team} ชนะการตามล่าขุมทรัพย์!`,
     winnerCopy: (count) => `ทีมของคุณพบลูกอมไม้เท้า ${formatNumber(count, 'th')} ชิ้นและชนะรอบนี้`,
@@ -236,7 +245,7 @@ const COPY = {
     number: (value) => formatNumber(value, 'zh'),
     title: '圣诞老人的隐藏宝藏',
     welcomeEyebrow: '欢乐的团队寻宝游戏',
-    welcomeCopy: `找到 ${formatNumber(WINNING_SCORE, 'zh')} 根拐杖糖即可获胜。30 顶帽子里有 ${formatNumber(HIDDEN_CANE_COUNT, 'zh')} 根拐杖糖、5 个炸弹、5 顶空帽子和 5 个忍者偷糖。`,
+    welcomeCopy: `找到 ${formatNumber(WINNING_SCORE, 'zh')} 根拐杖糖即可获胜。${formatNumber(HAT_COUNT, 'zh')} 顶帽子里有 ${formatNumber(HIDDEN_CANE_COUNT, 'zh')} 根拐杖糖、${formatNumber(HIDDEN_BOMB_COUNT, 'zh')} 个炸弹、${formatNumber(HIDDEN_EMPTY_COUNT, 'zh')} 顶空帽子和 ${formatNumber(HIDDEN_STEAL_COUNT, 'zh')} 个忍者偷糖。`,
     play: '开始游戏',
     chooseMode: '选择游戏模式',
     eslMode: '英语学习模式',
@@ -283,7 +292,7 @@ const COPY = {
     regularRule: '各队轮流选择一顶未揭开的圣诞帽。',
     findRule: '拐杖糖：+1。炸弹：−1。空帽子：不变。忍者：从糖果最多的队伍偷走 1 根。',
     winRule: `最先找到 ${formatNumber(WINNING_SCORE, 'zh')} 根拐杖糖的队伍获胜。`,
-    keepPlaying: '30 顶帽子中有 15 根拐杖糖、5 个炸弹、5 顶空帽子和 5 个忍者偷糖。',
+    keepPlaying: `${formatNumber(HAT_COUNT, 'zh')} 顶帽子中有 ${formatNumber(HIDDEN_CANE_COUNT, 'zh')} 根拐杖糖、${formatNumber(HIDDEN_BOMB_COUNT, 'zh')} 个炸弹、${formatNumber(HIDDEN_EMPTY_COUNT, 'zh')} 顶空帽子和 ${formatNumber(HIDDEN_STEAL_COUNT, 'zh')} 个忍者偷糖。`,
     allFound: '本轮结束！',
     winnerTitle: (team) => `${team}赢得了寻宝游戏！`,
     winnerCopy: (count) => `你的队伍找到了 ${formatNumber(count, 'zh')} 根拐杖糖并赢得本轮。`,
@@ -661,7 +670,9 @@ export default function SantasHiddenTreasure({ onComplete, language = 'en', star
                 aria-current={activeTeam === index && winner === null ? 'step' : undefined}
               >
                 <div className="sht-team-title">{copy.team(index + 1)}</div>
-                <div className="sht-team-name">{getTeamName(team, index)}</div>
+                {getTeamName(team, index) !== copy.team(index + 1) && (
+                  <div className="sht-team-name">{getTeamName(team, index)}</div>
+                )}
                 <div className="sht-team-score"><CandyCaneIcon className="sht-score-cane" /> {copy.number(team.score)}</div>
                 <div className="sht-team-goal">{copy.canes}</div>
               </article>

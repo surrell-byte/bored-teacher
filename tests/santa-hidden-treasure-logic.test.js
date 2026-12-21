@@ -2,7 +2,14 @@ const assert = require('node:assert/strict');
 const test = require('node:test');
 
 test('Santa’s Hidden Treasure shuffles the requested 30-prize mix', async () => {
-  const { createHatBoard, HAT_COUNT } = await import('../games/santa-hidden-treasure/santaHiddenTreasureLogic.mjs');
+  const {
+    createHatBoard,
+    HAT_COUNT,
+    HIDDEN_BOMB_COUNT,
+    HIDDEN_CANE_COUNT,
+    HIDDEN_EMPTY_COUNT,
+    HIDDEN_STEAL_COUNT,
+  } = await import('../games/santa-hidden-treasure/santaHiddenTreasureLogic.mjs');
   const board = createHatBoard(() => 0.5);
   const counts = board.reduce((result, { prize }) => ({
     ...result,
@@ -11,10 +18,14 @@ test('Santa’s Hidden Treasure shuffles the requested 30-prize mix', async () =
 
   assert.equal(board.length, HAT_COUNT);
   assert.equal(new Set(board.map(({ id }) => id)).size, HAT_COUNT);
-  assert.equal(counts.cane, 15);
-  assert.equal(counts.bomb, 5);
+  assert.equal(counts.cane, HIDDEN_CANE_COUNT);
+  assert.equal(counts.bomb, HIDDEN_BOMB_COUNT);
+  assert.equal(counts.empty, HIDDEN_EMPTY_COUNT);
+  assert.equal(counts.steal, HIDDEN_STEAL_COUNT);
+  assert.equal(counts.cane, 12);
+  assert.equal(counts.bomb, 7);
   assert.equal(counts.empty, 5);
-  assert.equal(counts.steal, 5);
+  assert.equal(counts.steal, 6);
   assert.ok(board.every(({ revealed }) => !revealed));
 });
 

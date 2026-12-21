@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { resolveESLAnswerAttempt } from './grinchGoldenGiftLogic.mjs';
 import './grinchGoldenGift.css';
 
 type Prize = 'cane' | 'empty' | 'grinch';
@@ -56,7 +57,8 @@ export default function GrinchGoldenGift({ onComplete }: { onComplete?: (score: 
   const [questionOpen, setQuestionOpen] = useState(false);
   const [questionUnlocked, setQuestionUnlocked] = useState(false);
   const [nextQuestionPending, setNextQuestionPending] = useState(false);
-  const [questionFeedback, setQuestionFeedback] = useState<'correct' | 'wrong' | null>(null);
+  const [questionFeedback, setQuestionFeedback] = useState<'correct' | 'retry' | 'reveal' | null>(null);
+  const [wrongAttemptCount, setWrongAttemptCount] = useState(0);
   const [wrongAnswers, setWrongAnswers] = useState<number[]>([]);
 
   const question = ESL_QUESTIONS[questionIndex % ESL_QUESTIONS.length];
@@ -100,25 +102,30 @@ export default function GrinchGoldenGift({ onComplete }: { onComplete?: (score: 
     setQuestionOpen(gameMode === 'esl');
     setNextQuestionPending(false);
     setQuestionFeedback(null);
+    setWrongAttemptCount(0);
     setWrongAnswers([]);
     setMessage('');
     setSetupStep(null);
   }
 
   function answerESLQuestion(answerIndex: number) {
-    if (questionFeedback === 'correct') return;
-    if (answerIndex === question.answer) {
+    if (questionFeedback === 'correct' || questionFeedback === 'reveal') return;
+    const attempt = resolveESLAnswerAttempt(answerIndex, question.answer, wrongAttemptCount);
+    setWrongAttemptCount(attempt.wrongAttemptCount);
+    if (attempt.outcome === 'correct') {
       setQuestionUnlocked(true);
       setQuestionFeedback('correct');
     } else {
-      setQuestionFeedback('wrong');
+      setQuestionFeedback(attempt.outcome);
       setWrongAnswers((current) => current.includes(answerIndex) ? current : [...current, answerIndex]);
+      if (attempt.outcome === 'reveal') setQuestionUnlocked(true);
     }
   }
 
   function continueToBoard() {
     setQuestionOpen(false);
     setQuestionFeedback(null);
+    setWrongAttemptCount(0);
     setWrongAnswers([]);
   }
 
@@ -157,6 +164,7 @@ export default function GrinchGoldenGift({ onComplete }: { onComplete?: (score: 
       setQuestionIndex((index) => (index + 1) % ESL_QUESTIONS.length);
       setQuestionUnlocked(false);
       setQuestionFeedback(null);
+      setWrongAttemptCount(0);
       setWrongAnswers([]);
       setNextQuestionPending(true);
     }
@@ -181,6 +189,7 @@ export default function GrinchGoldenGift({ onComplete }: { onComplete?: (score: 
     setQuestionOpen(gameMode === 'esl');
     setNextQuestionPending(false);
     setQuestionFeedback(null);
+    setWrongAttemptCount(0);
     setWrongAnswers([]);
     setMessage('');
   }
@@ -328,15 +337,21 @@ export default function GrinchGoldenGift({ onComplete }: { onComplete?: (score: 
                 <button
                   type="button"
                   key={option}
-                  className={questionFeedback !== null && index === question.answer ? 'is-correct' : wrongAnswers.includes(index) ? 'is-wrong' : ''}
+                  className={(questionFeedback === 'correct' || questionFeedback === 'reveal') && index === question.answer ? 'is-correct' : wrongAnswers.includes(index) ? 'is-wrong' : ''}
                   onClick={() => answerESLQuestion(index)}
-                  disabled={questionFeedback === 'correct'}
+                  disabled={questionFeedback === 'correct' || questionFeedback === 'reveal'}
                 >
                   <span>{String.fromCharCode(65 + index)}</span>{option}
                 </button>
               ))}
             </div>
-            {questionFeedback === 'wrong' && <p className="ggg-question-feedback is-wrong">Not quite. Try another answer.</p>}
+            {questionFeedback === 'retry' && <p className="ggg-question-feedback is-wrong">Not quite. Try another answer.</p>}
+            {questionFeedback === 'reveal' && (
+              <div className="ggg-question-feedback is-wrong">
+                <p>Not quite. The correct answer is {question.options[question.answer]}.</p>
+                <button type="button" className="ggg-modal-start" onClick={continueToBoard}>Choose a stocking</button>
+              </div>
+            )}
             {questionFeedback === 'correct' && (
               <div className="ggg-question-feedback is-correct">
                 <p>Correct! Now choose a stocking.</p>

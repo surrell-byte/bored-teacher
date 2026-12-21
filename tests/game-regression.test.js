@@ -165,7 +165,7 @@ test('selected games are restricted to creator access', () => {
 
   assert.ok(teacherProIds, 'Teacher Pro game IDs should be configured');
   assert.ok(creatorOnlyIds, 'Creator-only game IDs should be configured');
-  for (const gameId of ['cannonclash', 'volcanoescape', 'doordash', 'basketballshoot', 'miniracer']) {
+  for (const gameId of ['cannonclash', 'volcanoescape', 'doordash', 'basketballshoot', 'miniracer', 'snowballshowdown']) {
     assert.doesNotMatch(teacherProIds[1], new RegExp(`'${gameId}'`), `${gameId} should not require Teacher Pro`);
     assert.match(creatorOnlyIds[1], new RegExp(`'${gameId}'`), `${gameId} should require creator access`);
   }
@@ -189,12 +189,32 @@ test('Santa Run handles mobile swipes as soon as the gesture threshold is crosse
   assert.match(santaRunFrame, /if \(gesture\.actionTriggered\) \{[\s\S]*?if \(gesture\.action === 'duck'\) duckFromSwipe\(gesture\.playerIndex\);[\s\S]*?return;/);
 });
 
-test('Grinch Golden Gift highlights the correct and selected ESL answers separately', () => {
+test('Santa Run enlarges its two-player card duel controls', () => {
+  const santaRunFrame = read('public/games/santa-run/index.html');
+  const component = read('games/santa-run/SantaRun.tsx');
+
+  assert.match(santaRunFrame, /const width = Math\.min\(560, Math\.max\(0, W - 24\)\)/);
+  assert.match(santaRunFrame, /\.card-duel-option\{[^}]*min-height:clamp\(72px,11vh,104px\)/);
+  assert.match(santaRunFrame, /\.card-duel-card-back strong\{font-size:clamp\(28px,3vw,36px\)/);
+  assert.match(component, /index\.html\?v=13/);
+});
+
+test('Grinch Golden Gift highlights ESL answers and allows one retry before reveal', async () => {
   const component = read('games/grinch-golden-gift/GrinchGoldenGift.tsx');
   const styles = read('games/grinch-golden-gift/grinchGoldenGift.css');
+  const { resolveESLAnswerAttempt } = await import('../games/grinch-golden-gift/grinchGoldenGiftLogic.mjs');
+  const firstWrong = resolveESLAnswerAttempt(2, 0, 0);
+  const secondWrong = resolveESLAnswerAttempt(2, 0, firstWrong.wrongAttemptCount);
+  const correct = resolveESLAnswerAttempt(0, 0, 0);
 
+  assert.deepEqual(firstWrong, { outcome: 'retry', wrongAttemptCount: 1 });
+  assert.deepEqual(secondWrong, { outcome: 'reveal', wrongAttemptCount: 2 });
+  assert.deepEqual(correct, { outcome: 'correct', wrongAttemptCount: 0 });
   assert.match(component, /const \[wrongAnswers, setWrongAnswers\] = useState<number\[\]>\(\[\]\)/);
-  assert.match(component, /index === question\.answer \? 'is-correct' : wrongAnswers\.includes\(index\) \? 'is-wrong'/);
+  assert.match(component, /resolveESLAnswerAttempt\(answerIndex, question\.answer, wrongAttemptCount\)/);
+  assert.match(component, /questionFeedback === 'retry'/);
+  assert.match(component, /questionFeedback === 'reveal'[\s\S]*?question\.options\[question\.answer\][\s\S]*?Choose a stocking/);
+  assert.match(component, /\(questionFeedback === 'correct' \|\| questionFeedback === 'reveal'\) && index === question\.answer \? 'is-correct'/);
   assert.match(styles, /\.ggg-question-options button\.is-correct\s*\{[^}]*background:\s*#e7f9ef/);
   assert.match(styles, /\.ggg-question-options button\.is-wrong\s*\{[^}]*background:\s*#fff0f0/);
 });
@@ -880,7 +900,7 @@ test('Santa Run is registered and reports validated iframe completions', async (
   assert.match(route, /'santarun'/);
   assert.match(component, /event\.origin !== window\.location\.origin/);
   assert.match(component, /event\.source !== frameRef\.current\?\.contentWindow/);
-  assert.match(component, /src="\/games\/santa-run\/index\.html\?v=12"/);
+  assert.match(component, /src="\/games\/santa-run\/index\.html\?v=13"/);
   assert.match(component, /window\.addEventListener\('esl-game-session', handleGameSession\)/);
   assert.match(component, /detail\.event === 'paused' \? 'santa-run:pause' : 'santa-run:resume'/);
   assert.match(route, /santarun:\s*\['\/assets\/games\/santa-run\/santa-run-splash-desktop\.webp\?v=9',\s*'\/assets\/games\/santa-run\/santa-run-splash-phone\.webp\?v=9'\]/);
@@ -1564,13 +1584,16 @@ test('Tile Lanes is registered as a Teacher Pro game', () => {
   assert.match(component, /tilelanes/);
 });
 
-test('Snowball Showdown is registered as a Teacher Pro game', () => {
+test('Snowball Showdown is restricted to the creator while in development', () => {
   const access = read('config/game-access.ts');
   const teacherProIds = access.match(/export const TEACHER_PRO_GAME_IDS = new Set\(\[([\s\S]*?)\]\);/);
+  const creatorOnlyIds = access.match(/export const CREATOR_ONLY_GAME_IDS = new Set\(\[([\s\S]*?)\]\);/);
   const catalog = read('games/catalog.data.ts');
 
   assert.ok(teacherProIds, 'Teacher Pro game IDs should be configured');
-  assert.match(teacherProIds[1], /'snowballshowdown'/);
+  assert.ok(creatorOnlyIds, 'Creator-only game IDs should be configured');
+  assert.doesNotMatch(teacherProIds[1], /'snowballshowdown'/);
+  assert.match(creatorOnlyIds[1], /'snowballshowdown'/);
   assert.match(catalog, /snowballshowdown:\s*\{/);
 });
 

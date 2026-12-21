@@ -1,12 +1,15 @@
 export const HAT_COUNT = 30;
-export const HIDDEN_CANE_COUNT = 15;
+export const HIDDEN_CANE_COUNT = 12;
+export const HIDDEN_BOMB_COUNT = 7;
+export const HIDDEN_EMPTY_COUNT = 5;
+export const HIDDEN_STEAL_COUNT = 6;
 export const WINNING_SCORE = 3;
 
 const HAT_PRIZES = [
   ...Array.from({ length: HIDDEN_CANE_COUNT }, () => 'cane'),
-  ...Array.from({ length: 5 }, () => 'bomb'),
-  ...Array.from({ length: 5 }, () => 'empty'),
-  ...Array.from({ length: 5 }, () => 'steal'),
+  ...Array.from({ length: HIDDEN_BOMB_COUNT }, () => 'bomb'),
+  ...Array.from({ length: HIDDEN_EMPTY_COUNT }, () => 'empty'),
+  ...Array.from({ length: HIDDEN_STEAL_COUNT }, () => 'steal'),
 ];
 
 export function createHatBoard(random = Math.random) {
