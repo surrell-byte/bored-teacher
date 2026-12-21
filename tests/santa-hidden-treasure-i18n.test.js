@@ -69,14 +69,27 @@ test('Santa’s Hidden Treasure shows English with the selected question and ans
   assert.match(component, /<span className="sht-secondary-translation" lang=\{language\}>\s*\{getAnswerText\(answer\)\}/);
 });
 
-test('Santa’s Hidden Treasure uses 30 hats, three hidden canes, and a portrait regular-mode 4-by-8 layout', () => {
+test('Santa’s Hidden Treasure uses 30 hats, the requested prize mix, and a portrait regular-mode 4-by-8 layout', () => {
   const component = fs.readFileSync(componentPath, 'utf8');
   const styles = fs.readFileSync(stylesPath, 'utf8');
+  const logic = fs.readFileSync(path.join(root, 'games/santa-hidden-treasure/santaHiddenTreasureLogic.mjs'), 'utf8');
 
-  assert.match(component, /const HAT_COUNT = 30;/);
-  assert.match(component, /const HIDDEN_CANE_COUNT = 3;/);
-  assert.match(component, /const WINNING_SCORE = 3;/);
-  assert.match(component, /if \(hasCane && nextScore === WINNING_SCORE\)/);
+  assert.match(logic, /export const HAT_COUNT = 30;/);
+  assert.match(logic, /export const HIDDEN_CANE_COUNT = 15;/);
+  assert.match(logic, /export const WINNING_SCORE = 3;/);
+  assert.ok(logic.includes("...Array.from({ length: HIDDEN_CANE_COUNT }, () => 'cane')"));
+  for (const prize of ['bomb', 'empty', 'steal']) {
+    assert.ok(logic.includes(`...Array.from({ length: 5 }, () => '${prize}')`));
+  }
+  assert.match(component, /if \(result\.winner !== null\)/);
+  assert.match(component, /copy\.foundBomb\(currentTeamName, teams\[activeTeam\]\.score > 0\)/);
+  assert.match(component, /copy\.stoleCane\(currentTeamName/);
+  assert.match(component, /phase === 'answer-wrong'/);
+  assert.match(component, /phase === 'answer-correct'/);
+  assert.match(component, /setPhase\('answer-correct'\)/);
+  assert.match(component, /selectedAnswer === index \? \(index === currentQuestion\.correct \? ' is-correct' : ' is-wrong'\)/);
+  assert.match(component, /onClick=\{advanceTurn\}/);
+  assert.match(component, /onClick=\{continueToPick\}/);
   assert.match(component, /seenInstructionModes\.includes\(playMode\)/);
   assert.match(component, /className="sht-how-to-play-button"/);
   assert.match(component, /className="sht-how-to-play-backdrop"[\s\S]*?role="dialog" aria-modal="true"/);

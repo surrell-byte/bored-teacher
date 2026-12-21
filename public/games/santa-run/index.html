@@ -10,7 +10,7 @@
 html,body{width:100%;height:100%;overflow:hidden;background:#060d18}
 body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:none;color:#e8f2ff}
 :root{--muted:#9db8d8;--gold:#ffd54f;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
-#game{display:block;position:fixed;inset:0;width:100%;height:100%;z-index:1}
+#game{display:block;position:fixed;inset:0;width:100%;height:100%;z-index:1;touch-action:none}
 .screen{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:22px;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .32s ease,visibility 0s linear .32s}
 .screen.active{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .32s ease,visibility 0s linear 0s}
 #splashScreen{padding:0;background:#061b50}
@@ -1205,7 +1205,7 @@ body.card-duel-on #cardDuelControls{display:block}
     } else if (e.code === 'ArrowDown' || e.code === 'KeyS') setDuck(false);
   });
 
-  const SWIPE_THRESHOLD = 38;
+  const SWIPE_THRESHOLD = 22;
   const canvasGestures = new Map();
   const duckSwipeTimers = new Map();
   function duckFromSwipe(playerIndex) {
@@ -1223,14 +1223,30 @@ body.card-duel-on #cardDuelControls{display:block}
     const playerIndex = runMode === 'duel' && (duelUsesSideBySide()
       ? event.clientX >= bounds.left + W / 2
       : event.clientY >= bounds.top + H / 2) ? 1 : 0;
-    canvasGestures.set(event.pointerId, { x: event.clientX, y: event.clientY, playerIndex });
+    canvasGestures.set(event.pointerId, { x: event.clientX, y: event.clientY, playerIndex, actionTriggered: false });
     try { canvas.setPointerCapture(event.pointerId); } catch (error) {}
+  }, { passive: false });
+  canvas.addEventListener('pointermove', (event) => {
+    event.preventDefault();
+    const gesture = canvasGestures.get(event.pointerId);
+    if (!gesture || gesture.actionTriggered) return;
+    const deltaX = event.clientX - gesture.x;
+    const deltaY = event.clientY - gesture.y;
+    if (Math.abs(deltaY) < SWIPE_THRESHOLD || Math.abs(deltaY) <= Math.abs(deltaX)) return;
+    gesture.actionTriggered = true;
+    gesture.action = deltaY < 0 ? 'jump' : 'duck';
+    if (gesture.action === 'jump') pressJump(gesture.playerIndex);
+    else setDuck(true, gesture.playerIndex);
   }, { passive: false });
   canvas.addEventListener('pointerup', (event) => {
     event.preventDefault();
     const gesture = canvasGestures.get(event.pointerId);
     if (!gesture) return;
     canvasGestures.delete(event.pointerId);
+    if (gesture.actionTriggered) {
+      if (gesture.action === 'duck') duckFromSwipe(gesture.playerIndex);
+      return;
+    }
     const deltaX = event.clientX - gesture.x;
     const deltaY = event.clientY - gesture.y;
     if (Math.abs(deltaY) >= SWIPE_THRESHOLD && Math.abs(deltaY) > Math.abs(deltaX)) {
@@ -1241,6 +1257,8 @@ body.card-duel-on #cardDuelControls{display:block}
     }
   }, { passive: false });
   canvas.addEventListener('pointercancel', (event) => {
+    const gesture = canvasGestures.get(event.pointerId);
+    if (gesture && gesture.action === 'duck') setDuck(false, gesture.playerIndex);
     canvasGestures.delete(event.pointerId);
   });
 

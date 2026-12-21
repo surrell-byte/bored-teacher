@@ -57,6 +57,7 @@ export default function GrinchGoldenGift({ onComplete }: { onComplete?: (score: 
   const [questionUnlocked, setQuestionUnlocked] = useState(false);
   const [nextQuestionPending, setNextQuestionPending] = useState(false);
   const [questionFeedback, setQuestionFeedback] = useState<'correct' | 'wrong' | null>(null);
+  const [wrongAnswers, setWrongAnswers] = useState<number[]>([]);
 
   const question = ESL_QUESTIONS[questionIndex % ESL_QUESTIONS.length];
 
@@ -99,6 +100,7 @@ export default function GrinchGoldenGift({ onComplete }: { onComplete?: (score: 
     setQuestionOpen(gameMode === 'esl');
     setNextQuestionPending(false);
     setQuestionFeedback(null);
+    setWrongAnswers([]);
     setMessage('');
     setSetupStep(null);
   }
@@ -110,12 +112,14 @@ export default function GrinchGoldenGift({ onComplete }: { onComplete?: (score: 
       setQuestionFeedback('correct');
     } else {
       setQuestionFeedback('wrong');
+      setWrongAnswers((current) => current.includes(answerIndex) ? current : [...current, answerIndex]);
     }
   }
 
   function continueToBoard() {
     setQuestionOpen(false);
     setQuestionFeedback(null);
+    setWrongAnswers([]);
   }
 
   function pickStocking(id: number) {
@@ -153,6 +157,7 @@ export default function GrinchGoldenGift({ onComplete }: { onComplete?: (score: 
       setQuestionIndex((index) => (index + 1) % ESL_QUESTIONS.length);
       setQuestionUnlocked(false);
       setQuestionFeedback(null);
+      setWrongAnswers([]);
       setNextQuestionPending(true);
     }
 
@@ -176,6 +181,7 @@ export default function GrinchGoldenGift({ onComplete }: { onComplete?: (score: 
     setQuestionOpen(gameMode === 'esl');
     setNextQuestionPending(false);
     setQuestionFeedback(null);
+    setWrongAnswers([]);
     setMessage('');
   }
 
@@ -322,7 +328,7 @@ export default function GrinchGoldenGift({ onComplete }: { onComplete?: (score: 
                 <button
                   type="button"
                   key={option}
-                  className={questionFeedback === 'wrong' ? 'is-wrong' : ''}
+                  className={questionFeedback !== null && index === question.answer ? 'is-correct' : wrongAnswers.includes(index) ? 'is-wrong' : ''}
                   onClick={() => answerESLQuestion(index)}
                   disabled={questionFeedback === 'correct'}
                 >

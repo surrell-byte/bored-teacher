@@ -5,28 +5,44 @@ import { createSnowballTiles, MAX_HEARTS, resolveSnowballOutcome } from "./game-
 
 const TILE_COUNT = 12;
 const RESULT_HOLD_MS = 1500;
-const PLAYERS = [
-  {
-    label: "Player 1",
-    sprite: "/assets/games/santa-run/santa-run-player-run-1.webp",
+const PLAYER_LABELS = ["Player 1", "Player 2"];
+const CHARACTER_BY_ID = {
+  santa: {
+    id: "santa",
+    name: "Santa",
+    sprite: "/assets/games/snowball-showdown/santa-idle.webp",
     throwSprite: "/assets/games/snowball-showdown/santa-throw.webp",
     hitSprite: "/assets/games/snowball-showdown/santa-hit.webp",
     celebrateSprite: "/assets/games/snowball-showdown/santa-celebrate.webp",
+    actionStyle: "sheet",
   },
-  {
-    label: "Player 2",
-    sprite: "/assets/games/santa-run/santa-run-snowman-run-1.webp",
+  mrsClaus: {
+    id: "mrsClaus",
+    name: "Mrs. Claus",
+    sprite: "/assets/games/santa-run/santa-run-mrs-claus-run-1.webp",
+    throwSprite: "/assets/games/santa-run/santa-run-mrs-claus-run-1.webp",
+    hitSprite: "/assets/games/santa-run/santa-run-mrs-claus-duck.webp",
+    celebrateSprite: "/assets/games/santa-run/santa-run-mrs-claus-jump.webp",
+    actionStyle: "single",
+  },
+  snowballer: {
+    id: "snowballer",
+    name: "Snowballer",
+    sprite: "/assets/games/snowball-showdown/girl-idle.webp",
     throwSprite: "/assets/games/snowball-showdown/girl-throw.webp",
     hitSprite: "/assets/games/snowball-showdown/girl-hit.webp",
     celebrateSprite: "/assets/games/snowball-showdown/girl-celebrate.webp",
+    actionStyle: "sheet",
   },
-];
+};
+const CHARACTER_OPTIONS = Object.values(CHARACTER_BY_ID);
 
 export default function SnowballShowdown({ onComplete, profileName = "" }) {
   const [screen, setScreen] = useState("setup");
   const [howToReturn, setHowToReturn] = useState("setup");
   const [isFirstHowTo, setIsFirstHowTo] = useState(false);
   const [names, setNames] = useState([profileName.trim() || "Player 1", "Player 2"]);
+  const [characterIds, setCharacterIds] = useState(["santa", "mrsClaus"]);
   const [hearts, setHearts] = useState([MAX_HEARTS, MAX_HEARTS]);
   const [tiles, setTiles] = useState([]);
   const [revealed, setRevealed] = useState(() => new Set());
@@ -92,11 +108,11 @@ export default function SnowballShowdown({ onComplete, profileName = "" }) {
     setHearts(resolution.hearts);
     setRevealed(nextRevealed);
     setResult({ ...resolution, number });
-    setAction(outcome === "cocoa"
+    setAction(tile.outcome === "cocoa"
       ? { type: "celebrate", attacker: turn, number }
-      : outcome === "sneak"
+      : tile.outcome === "sneak"
         ? { type: "hit", attacker: 1 - turn, target: turn, number }
-        : outcome === "hit"
+        : tile.outcome === "hit"
           ? { type: "hit", attacker: turn, target: 1 - turn, number }
           : { type: "miss", attacker: turn, target: 1 - turn, number });
     setLocked(true);
@@ -121,6 +137,12 @@ export default function SnowballShowdown({ onComplete, profileName = "" }) {
     ));
   };
 
+  const updateCharacter = (playerIndex, characterId) => {
+    setCharacterIds((currentIds) => currentIds.map((id, index) =>
+      index === playerIndex ? characterId : id,
+    ));
+  };
+
   return (
     <main className="snowball-showdown" aria-label="Snowball Showdown two-player game">
       {screen === "setup" && (
@@ -130,17 +152,36 @@ export default function SnowballShowdown({ onComplete, profileName = "" }) {
           <p className="ss-lead">Pick a number. Find out what the winter throws your way.</p>
 
           <div className="ss-setup-players">
-            {PLAYERS.map((player, index) => (
-              <label className={`ss-setup-player ss-player-${index + 1}`} key={player.label}>
-                <img src={player.sprite} alt="" aria-hidden="true" />
-                <span>{player.label} name</span>
+            {PLAYER_LABELS.map((playerLabel, index) => (
+              <div className={`ss-setup-player ss-player-${index + 1}`} key={playerLabel}>
+                <div className="ss-character-options" role="group" aria-label={`${playerLabel} character`}>
+                  {CHARACTER_OPTIONS.map((character) => (
+                    <button
+                      aria-label={`${playerLabel}: ${character.name}`}
+                      aria-pressed={characterIds[index] === character.id}
+                      className={`ss-character-option ${characterIds[index] === character.id ? "is-selected" : ""}`}
+                      key={character.id}
+                      onClick={() => updateCharacter(index, character.id)}
+                      type="button"
+                    >
+                      <span
+                        className="ss-character-option-art"
+                        style={{ backgroundImage: `url("${character.sprite}")` }}
+                        aria-hidden="true"
+                      />
+                      <span>{character.name}</span>
+                    </button>
+                  ))}
+                </div>
+                <label htmlFor={`ss-player-name-${index + 1}`}>{playerLabel} name</label>
                 <input
                   autoComplete="off"
+                  id={`ss-player-name-${index + 1}`}
                   maxLength={18}
                   onChange={(event) => updateName(index, event.target.value)}
                   value={names[index]}
                 />
-              </label>
+              </div>
             ))}
           </div>
 
@@ -197,28 +238,31 @@ export default function SnowballShowdown({ onComplete, profileName = "" }) {
           </header>
 
           <div className="ss-player-status">
-            {PLAYERS.map((player, index) => (
-              <article
-                className={`ss-player-card ss-player-${index + 1} ${turn === index ? "is-active" : ""} ${result?.affectedPlayer === index ? `ss-react-${result.label.toLowerCase().replaceAll(" ", "-")}` : ""}`}
-                key={player.label}
-                aria-label={`${names[index]}, ${hearts[index]} hearts${turn === index ? ", current turn" : ""}`}
-              >
-                <span
-                  className="ss-character"
-                  style={{ backgroundImage: `url("${player.throwSprite}")` }}
-                  aria-hidden="true"
-                />
-                <div className="ss-player-info">
-                  <p className="ss-player-turn">{turn === index ? "YOUR PICK" : player.label.toUpperCase()}</p>
-                  <h2>{names[index]}</h2>
-                  <div className="ss-hearts" aria-label={`${hearts[index]} of ${MAX_HEARTS} hearts`}>
-                    {Array.from({ length: MAX_HEARTS }, (_, heartIndex) => (
-                      <span key={heartIndex} aria-hidden="true">{heartIndex < hearts[index] ? "♥" : "♡"}</span>
-                    ))}
+            {PLAYER_LABELS.map((playerLabel, index) => {
+              const character = CHARACTER_BY_ID[characterIds[index]];
+              return (
+                <article
+                  className={`ss-player-card ss-player-${index + 1} ${turn === index ? "is-active" : ""} ${result?.affectedPlayer === index ? `ss-react-${result.label.toLowerCase().replaceAll(" ", "-")}` : ""}`}
+                  key={playerLabel}
+                  aria-label={`${names[index]}, ${hearts[index]} hearts${turn === index ? ", current turn" : ""}`}
+                >
+                  <span
+                    className="ss-character"
+                    style={{ backgroundImage: `url("${character.sprite}")` }}
+                    aria-hidden="true"
+                  />
+                  <div className="ss-player-info">
+                    <p className="ss-player-turn">{turn === index ? "YOUR PICK" : playerLabel.toUpperCase()}</p>
+                    <h2>{names[index]}</h2>
+                    <div className="ss-hearts" aria-label={`${hearts[index]} of ${MAX_HEARTS} hearts`}>
+                      {Array.from({ length: MAX_HEARTS }, (_, heartIndex) => (
+                        <span key={heartIndex} aria-hidden="true">{heartIndex < hearts[index] ? "♥" : "♡"}</span>
+                      ))}
+                    </div>
                   </div>
-                </div>
-              </article>
-            ))}
+                </article>
+              );
+            })}
           </div>
 
           <p className="ss-turn-prompt" aria-live="polite">
@@ -226,41 +270,6 @@ export default function SnowballShowdown({ onComplete, profileName = "" }) {
               ? result.message
               : `${names[turn]}'s turn — choose a number!`}
           </p>
-
-          <div className="ss-arena" aria-hidden="true">
-            {PLAYERS.map((player, index) => {
-              const isHit = action?.type === "hit" && action.target === index;
-              const isThrowing = action?.attacker === index && action.type !== "celebrate";
-              const isCelebrating = action?.attacker === index && action.type === "celebrate";
-              const characterSprite = isHit
-                ? player.hitSprite
-                : isCelebrating ? player.celebrateSprite : player.throwSprite;
-              const animationClass = isHit
-                ? "ss-sprite-hit"
-                : isThrowing ? "ss-sprite-throw"
-                  : isCelebrating ? "ss-sprite-celebrate" : "";
-              return (
-                <div className={`ss-arena-player ss-arena-player-${index + 1}`} key={player.label}>
-                  <div
-                    className={`ss-arena-character ${animationClass}`}
-                    key={`${index}-${action?.number ?? 0}`}
-                    style={{ backgroundImage: `url("${characterSprite}")` }}
-                  />
-                </div>
-              );
-            })}
-            {action && action.type !== "celebrate" && (
-              <>
-                <div className={`ss-projectile ss-projectile-from-${action.attacker + 1} ${action.type === "miss" ? "ss-projectile-miss" : ""}`}>
-                  <span className="ss-projectile-sprite" />
-                </div>
-                {action.type === "hit" && (
-                  <div className={`ss-impact ss-impact-at-${action.target + 1}`} />
-                )}
-              </>
-            )}
-            <div className="ss-arena-ground" />
-          </div>
 
           <div className="ss-tile-board" role="group" aria-label="Choose one of twelve numbered tiles">
             {tiles.map(({ number, outcome }) => {
@@ -293,7 +302,54 @@ export default function SnowballShowdown({ onComplete, profileName = "" }) {
             })}
           </div>
 
-          <div className="ss-snow-ground" aria-hidden="true" />
+          <div className="ss-arena" aria-hidden="true">
+            {PLAYER_LABELS.map((playerLabel, index) => {
+              const character = CHARACTER_BY_ID[characterIds[index]];
+              const isHit = action?.type === "hit" && action.target === index;
+              const isThrowing = action?.attacker === index && action.type !== "celebrate";
+              const isCelebrating = action?.attacker === index && action.type === "celebrate";
+              const characterSprite = isHit
+                ? character.hitSprite
+                : isCelebrating ? character.celebrateSprite : character.throwSprite;
+              const animationClass = isHit
+                ? "ss-sprite-hit"
+                : isThrowing ? "ss-sprite-throw"
+                  : isCelebrating ? "ss-sprite-celebrate" : "";
+              return (
+                <div className={`ss-arena-player ss-arena-player-${index + 1}`} key={playerLabel}>
+                  {animationClass ? (
+                    <div
+                      className={`ss-arena-character ${animationClass} ${character.actionStyle === "single" ? "ss-single-frame-action" : ""}`}
+                      key={`${index}-${action?.number ?? 0}`}
+                      style={{
+                        backgroundImage: `url("${characterSprite}")`,
+                        ...(character.actionStyle === "single"
+                          ? { backgroundSize: "contain", backgroundPosition: "center bottom" }
+                          : {}),
+                      }}
+                    />
+                  ) : (
+                    <div
+                      className="ss-arena-still"
+                      style={{ backgroundImage: `url("${character.sprite}")` }}
+                    />
+                  )}
+                </div>
+              );
+            })}
+            {action && action.type !== "celebrate" && (
+              <>
+                <div className={`ss-projectile ss-projectile-from-${action.attacker + 1} ${action.type === "miss" ? "ss-projectile-miss" : ""}`}>
+                  <span className="ss-projectile-sprite" />
+                </div>
+                {action.type === "hit" && (
+                  <div className={`ss-impact ss-impact-at-${action.target + 1}`} />
+                )}
+              </>
+            )}
+            <div className="ss-snow-ground" />
+          </div>
+
           <p className="ss-tiles-left">{TILE_COUNT - revealed.size} tiles left</p>
         </section>
       )}
@@ -304,8 +360,13 @@ export default function SnowballShowdown({ onComplete, profileName = "" }) {
           <div className="ss-winner-sprite" aria-hidden="true">
             {winner === -1 ? "🤝" : (
               <span
-                className="ss-sprite-celebrate"
-                style={{ backgroundImage: `url("${PLAYERS[winner].celebrateSprite}")` }}
+                className={CHARACTER_BY_ID[characterIds[winner]].actionStyle === "sheet" ? "ss-sprite-celebrate" : "ss-winner-single"}
+                style={{
+                  backgroundImage: `url("${CHARACTER_BY_ID[characterIds[winner]].celebrateSprite}")`,
+                  ...(CHARACTER_BY_ID[characterIds[winner]].actionStyle === "single"
+                    ? { backgroundSize: "contain", backgroundPosition: "center bottom" }
+                    : {}),
+                }}
               />
             )}
           </div>

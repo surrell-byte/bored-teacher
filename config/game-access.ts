@@ -50,6 +50,7 @@ export const TEACHER_PRO_GAME_IDS = new Set([
   'vocabvalley',
   'tilelanes',
   'snowyslopes',
+  'snowballshowdown',
 ]);
 
 export const CREATOR_ONLY_GAME_IDS = new Set([

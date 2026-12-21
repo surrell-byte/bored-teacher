@@ -1,5 +1,5 @@
-@import '../games/snowball-showdown/snowball-showdown.css';
 @import url('https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500;600;700&display=swap');
+@import '../games/snowball-showdown/snowball-showdown.css';
 @import "tailwindcss";
 /* ── ESL Game Hub — globals.css ──────────────────────────────── */
 
@@ -256,7 +256,7 @@ body {
 ══════════════════════════════════════════════════════════════ */
 :root {
   --font-display: 'Syne', sans-serif;
-  --font-body:    var(--font-dm-sans), 'DM Sans', sans-serif;
+  --font-body:    'DM Sans', sans-serif;
 
   /* Palette */
   --gold:   #f5c842;

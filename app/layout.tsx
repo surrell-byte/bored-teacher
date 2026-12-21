@@ -1,6 +1,5 @@
 // app/layout.tsx
 import type { Metadata, Viewport } from 'next';
-import { DM_Sans } from 'next/font/google';
 import { type ReactNode } from 'react';
 import './globals.css';
 import { GameProvider } from '@/providers/GameProvider';
@@ -8,13 +7,6 @@ import PageTransition from '@/components/PageTransition';
 import AppShell from '@/components/AppShell';
 import AppBackground from '@/components/AppBackground';
 import ServiceWorkerRegistration from '@/components/ServiceWorkerRegistration';
-
-const dmSans = DM_Sans({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700', '800', '900'],
-  variable: '--font-dm-sans',
-  display: 'swap',
-});
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://www.boredteacher.online'),
@@ -71,7 +63,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={dmSans.variable}>
+    <html lang="en">
       <body>
         <script
           type="application/ld+json"

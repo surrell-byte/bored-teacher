@@ -12,7 +12,7 @@
   overflow: auto;
   padding: clamp(12px, 2.4vw, 30px);
   color: #fff;
-  background: linear-gradient(180deg, #082552 0%, #14508a 56%, #4f9bd0 100%);
+  background: linear-gradient(180deg, #070f1d 0%, #132a4a 55%, #2b4d72 100%);
   font-family: var(--font-body, system-ui, sans-serif);
 }
 
@@ -56,16 +56,20 @@
 .ss-game-header h1 {
   margin: 0;
   color: #fff;
-  font-family: var(--font-display, system-ui, sans-serif);
+  font-family: var(--font-body, system-ui, sans-serif);
   font-size: clamp(2rem, 5vw, 3.6rem);
-  font-weight: 950;
-  letter-spacing: -.045em;
+  font-weight: 800;
+  letter-spacing: -.03em;
   line-height: 1;
   text-shadow: 0 3px 0 #09264d, 0 8px 20px rgba(1, 13, 30, .3);
 }
 
 .ss-setup h1 span {
   color: var(--ss-gold);
+}
+
+.ss-setup h1 {
+  font-size: clamp(2rem, 4vw, 2.5rem);
 }
 
 .ss-lead {
@@ -97,12 +101,53 @@
   font-weight: 800;
 }
 
-.ss-setup-player img {
-  width: auto;
-  height: 100px;
-  max-width: 100%;
-  object-fit: contain;
-  object-position: center bottom;
+.ss-character-options {
+  display: grid;
+  width: 100%;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.ss-character-option {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 7px 4px;
+  border: 1px solid rgba(255, 255, 255, .25);
+  border-radius: 12px;
+  background: rgba(3, 25, 52, .45);
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  font-size: .68rem;
+  transition: border-color .16s ease, background .16s ease, transform .16s ease;
+}
+
+.ss-character-option:hover {
+  transform: translateY(-2px);
+}
+
+.ss-character-option.is-selected {
+  border-color: var(--ss-gold);
+  background: rgba(255, 209, 102, .16);
+  box-shadow: 0 0 0 2px rgba(255, 209, 102, .14);
+}
+
+.ss-character-option:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+
+.ss-character-option-art {
+  display: block;
+  width: 100%;
+  height: 72px;
+  background-position: center bottom;
+  background-repeat: no-repeat;
+  background-size: contain;
 }
 
 .ss-setup-player input {
@@ -319,12 +364,13 @@
 }
 
 .ss-character {
+  display: block;
   width: 72px;
   flex: 0 0 72px;
   height: 90px;
   background-repeat: no-repeat;
-  background-position: 0 50%;
-  background-size: 600% 100%;
+  background-position: center bottom;
+  background-size: contain;
 }
 
 .ss-player-info {
@@ -372,22 +418,41 @@
 
 .ss-arena {
   position: relative;
-  width: min(760px, 100%);
-  height: clamp(140px, 22vh, 185px);
+  width: min(900px, 100%);
+  height: clamp(190px, 27vh, 230px);
   flex: 0 0 auto;
   align-self: center;
   overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, .28);
-  border-radius: 22px;
-  background: linear-gradient(180deg, rgba(7, 37, 76, .38), rgba(11, 58, 99, .82));
+  background-color: #132a4a;
+  background-image:
+    url("/assets/games/santa-run/santa-run-clouds.webp"),
+    url("/assets/games/santa-run/santa-run-clouds.webp"),
+    url("/assets/games/santa-run/santa-run-moon.webp"),
+    radial-gradient(circle, rgba(223, 234, 255, .8) 1px, transparent 1.6px),
+    linear-gradient(180deg, #070f1d 0%, #132a4a 68%, #2b4d72 100%);
+  background-repeat: no-repeat, no-repeat, no-repeat, repeat, no-repeat;
+  background-position: 38% 4%, 62% 4%, 50% 8%, 8px 11px, center;
+  background-size: 78px 60px, 72px 54px, 48px 48px, 67px 67px, 100% 100%;
+}
+
+.ss-arena::before {
+  position: absolute;
+  z-index: 0;
+  right: 0;
+  bottom: 20px;
+  left: 0;
+  height: 43%;
+  background: linear-gradient(180deg, #456b91, #284666);
+  clip-path: polygon(0 62%, 12% 24%, 24% 65%, 41% 15%, 56% 61%, 73% 27%, 89% 64%, 100% 20%, 100% 100%, 0 100%);
+  content: "";
 }
 
 .ss-arena-player {
   position: absolute;
-  z-index: 1;
-  bottom: 8px;
-  width: clamp(112px, 23%, 170px);
-  height: calc(100% - 14px);
+  z-index: 2;
+  bottom: 21px;
+  width: clamp(130px, 20%, 185px);
+  height: calc(100% - 42px);
 }
 
 .ss-arena-player-1 { left: 3%; }
@@ -399,6 +464,32 @@
   background-repeat: no-repeat;
   background-position: 0 50%;
   background-size: 600% 100%;
+}
+
+.ss-single-frame-action {
+  background-position: center bottom;
+  background-size: contain;
+}
+
+.ss-single-frame-action.ss-sprite-throw {
+  animation: ss-single-throw .9s ease-in-out forwards;
+}
+
+.ss-single-frame-action.ss-sprite-hit {
+  animation: ss-bonk .45s ease-in-out;
+}
+
+.ss-single-frame-action.ss-sprite-celebrate {
+  animation: ss-cozy .55s ease-in-out;
+}
+
+.ss-arena-still {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background-repeat: no-repeat;
+  background-position: center bottom;
+  background-size: contain;
 }
 
 .ss-sprite-throw { animation: ss-sprite-frames .9s steps(5, end) forwards; }
@@ -442,17 +533,6 @@
 
 .ss-impact-at-1 { left: 12%; }
 .ss-impact-at-2 { right: 12%; }
-
-.ss-arena-ground {
-  position: absolute;
-  right: 5%;
-  bottom: 7px;
-  left: 5%;
-  height: 9px;
-  border-radius: 50%;
-  background: #e8f7ff;
-  box-shadow: 0 3px 0 rgba(132, 203, 240, .65);
-}
 
 @keyframes ss-sprite-frames {
   to { background-position: 100% 50%; }
@@ -531,9 +611,9 @@
 }
 
 .ss-tile-number {
-  font-family: var(--font-display, system-ui, sans-serif);
+  font-family: var(--font-body, system-ui, sans-serif);
   font-size: clamp(1.8rem, 4.5vh, 2.8rem);
-  font-weight: 950;
+  font-weight: 800;
   line-height: 1;
 }
 
@@ -569,10 +649,12 @@
 }
 
 .ss-snow-ground {
-  width: min(700px, 92%);
-  height: 30px;
-  align-self: center;
-  margin-top: -6px;
+  position: absolute;
+  z-index: 1;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 36px;
   background: url("/assets/games/santa-run/santa-run-snow-ground.webp") center / 100% 100% no-repeat;
 }
 
@@ -616,6 +698,11 @@
   background-size: 600% 100%;
 }
 
+.ss-winner-single {
+  background-repeat: no-repeat;
+  background-size: contain !important;
+}
+
 .ss-final-score {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -649,6 +736,11 @@
   50% { transform: translateY(-9px) scale(1.06); }
 }
 
+@keyframes ss-single-throw {
+  0%, 100% { transform: translate(0, 0) rotate(0); }
+  50% { transform: translate(8px, -4px) rotate(5deg); }
+}
+
 @media (max-width: 600px) {
   .snowball-showdown {
     min-height: 100%;
@@ -673,9 +765,7 @@
     font-size: .75rem;
   }
 
-  .ss-setup-player img {
-    height: 76px;
-  }
+  .ss-character-option-art { height: 54px; }
 
   .ss-setup-actions {
     flex-direction: column-reverse;
@@ -751,7 +841,7 @@
     height: 62px;
   }
 
-  .ss-arena { height: 145px; }
+  .ss-arena { height: 170px; }
   .ss-arena-player { width: clamp(100px, 31%, 128px); }
   .ss-projectile { width: 60px; height: 40px; }
   .ss-impact { width: 70px; height: 70px; }
@@ -799,10 +889,7 @@
     font-size: .58rem;
   }
 
-  .ss-snow-ground {
-    height: 24px;
-    margin-top: -4px;
-  }
+  .ss-snow-ground { height: 30px; }
 }
 
 @media (max-width: 360px) {
@@ -820,6 +907,65 @@
   .ss-player-info h2 {
     max-width: 98px;
     font-size: .78rem;
+  }
+}
+
+@media (max-height: 800px) {
+  .ss-game {
+    min-height: 0;
+    justify-content: flex-start;
+    gap: 8px;
+    padding: 66px 8px 10px;
+  }
+
+  .ss-game-header h1 {
+    font-size: clamp(1.3rem, 3vw, 2rem);
+  }
+
+  .ss-player-card {
+    min-height: 82px;
+    padding: 7px 12px;
+  }
+
+  .ss-character {
+    width: 56px;
+    flex-basis: 56px;
+    height: 70px;
+  }
+
+  .ss-turn-prompt {
+    font-size: .95rem;
+  }
+
+  .ss-tile-board {
+    gap: 6px;
+    padding: 8px;
+    border-radius: 16px;
+  }
+
+  .ss-tile {
+    min-height: clamp(48px, 6.5vh, 58px);
+  }
+
+  .ss-tile-number {
+    font-size: clamp(1.4rem, 3.8vh, 2rem);
+  }
+
+  .ss-arena {
+    height: 140px;
+  }
+
+  .ss-arena-player {
+    bottom: 18px;
+    height: calc(100% - 36px);
+  }
+
+  .ss-snow-ground {
+    height: 28px;
+  }
+
+  .ss-tiles-left {
+    margin-top: -5px;
   }
 }
 
@@ -852,5 +998,6 @@
   .ss-impact {
     background-position: 100% 50%;
   }
+  .ss-single-frame-action { background-position: center bottom; }
   .ss-impact { opacity: 1; }
 }

@@ -180,6 +180,25 @@ test('selected games are restricted to creator access', () => {
   assert.match(games, /games\.sort\(\(a, b\) => \(GAME_NAMES\[a\] \?\? ''\)\.localeCompare\(GAME_NAMES\[b\] \?\? ''\)\)/);
 });
 
+test('Santa Run handles mobile swipes as soon as the gesture threshold is crossed', () => {
+  const santaRunFrame = read('public/games/santa-run/index.html');
+
+  assert.match(santaRunFrame, /#game\{[^}]*touch-action:none/);
+  assert.match(santaRunFrame, /const SWIPE_THRESHOLD = 22;/);
+  assert.match(santaRunFrame, /canvas\.addEventListener\('pointermove', \(event\) => \{[\s\S]*?gesture\.actionTriggered = true;[\s\S]*?pressJump\(gesture\.playerIndex\);[\s\S]*?setDuck\(true, gesture\.playerIndex\);/);
+  assert.match(santaRunFrame, /if \(gesture\.actionTriggered\) \{[\s\S]*?if \(gesture\.action === 'duck'\) duckFromSwipe\(gesture\.playerIndex\);[\s\S]*?return;/);
+});
+
+test('Grinch Golden Gift highlights the correct and selected ESL answers separately', () => {
+  const component = read('games/grinch-golden-gift/GrinchGoldenGift.tsx');
+  const styles = read('games/grinch-golden-gift/grinchGoldenGift.css');
+
+  assert.match(component, /const \[wrongAnswers, setWrongAnswers\] = useState<number\[\]>\(\[\]\)/);
+  assert.match(component, /index === question\.answer \? 'is-correct' : wrongAnswers\.includes\(index\) \? 'is-wrong'/);
+  assert.match(styles, /\.ggg-question-options button\.is-correct\s*\{[^}]*background:\s*#e7f9ef/);
+  assert.match(styles, /\.ggg-question-options button\.is-wrong\s*\{[^}]*background:\s*#fff0f0/);
+});
+
 test('work-in-progress games are marked coming soon and excluded from public listings', () => {
   const access = read('config/game-access.ts');
   const games = read('app/games/page.tsx');
@@ -861,7 +880,7 @@ test('Santa Run is registered and reports validated iframe completions', async (
   assert.match(route, /'santarun'/);
   assert.match(component, /event\.origin !== window\.location\.origin/);
   assert.match(component, /event\.source !== frameRef\.current\?\.contentWindow/);
-  assert.match(component, /src="\/games\/santa-run\/index\.html\?v=11"/);
+  assert.match(component, /src="\/games\/santa-run\/index\.html\?v=12"/);
   assert.match(component, /window\.addEventListener\('esl-game-session', handleGameSession\)/);
   assert.match(component, /detail\.event === 'paused' \? 'santa-run:pause' : 'santa-run:resume'/);
   assert.match(route, /santarun:\s*\['\/assets\/games\/santa-run\/santa-run-splash-desktop\.webp\?v=9',\s*'\/assets\/games\/santa-run\/santa-run-splash-phone\.webp\?v=9'\]/);
@@ -907,7 +926,8 @@ test('Santa Run is registered and reports validated iframe completions', async (
   assert.match(game, /Run together and dodge obstacles to reach the finish\./);
   assert.doesNotMatch(game, /id="(?:btn(?:Duck|Jump)|duelP[12](?:Duck|Jump))"/);
   assert.match(game, /SWIPE ↑ JUMP · SWIPE ↓ DUCK/);
-  assert.match(game, /const SWIPE_THRESHOLD = 38/);
+  assert.match(game, /const SWIPE_THRESHOLD = 22/);
+  assert.match(game, /canvas\.addEventListener\('pointermove'/);
   assert.match(game, /canvas\.addEventListener\('pointerup'/);
   assert.match(game, /if \(deltaY < 0\) pressJump\(gesture\.playerIndex\)/);
   assert.match(game, /else duckFromSwipe\(gesture\.playerIndex\)/);
@@ -1542,6 +1562,16 @@ test('Tile Lanes is registered as a Teacher Pro game', () => {
   assert.match(catalog, /tilelanes/);
   assert.match(access, /tilelanes/);
   assert.match(component, /tilelanes/);
+});
+
+test('Snowball Showdown is registered as a Teacher Pro game', () => {
+  const access = read('config/game-access.ts');
+  const teacherProIds = access.match(/export const TEACHER_PRO_GAME_IDS = new Set\(\[([\s\S]*?)\]\);/);
+  const catalog = read('games/catalog.data.ts');
+
+  assert.ok(teacherProIds, 'Teacher Pro game IDs should be configured');
+  assert.match(teacherProIds[1], /'snowballshowdown'/);
+  assert.match(catalog, /snowballshowdown:\s*\{/);
 });
 
 test('Tile Battle uses in-browser synthesized sound instead of missing MP3 files', () => {

@@ -47,6 +47,8 @@ test('Snowball Showdown uses character, projectile, and impact sprite sheets in 
   const game = read('games/snowball-showdown/SnowballShowdown.jsx');
   const styles = read('games/snowball-showdown/snowball-showdown.css');
   const spriteFiles = [
+    'santa-idle.webp',
+    'girl-idle.webp',
     'santa-throw.webp',
     'girl-throw.webp',
     'santa-hit.webp',
@@ -56,11 +58,25 @@ test('Snowball Showdown uses character, projectile, and impact sprite sheets in 
     'snowball.webp',
     'impact.webp',
   ];
+  const mrsClausSprites = [
+    'santa-run-mrs-claus-run-1.webp',
+    'santa-run-mrs-claus-duck.webp',
+    'santa-run-mrs-claus-jump.webp',
+  ];
 
   for (const filename of spriteFiles) {
     assert.ok(fs.existsSync(path.join(root, 'public/assets/games/snowball-showdown', filename)), `${filename} should exist`);
   }
+  for (const filename of mrsClausSprites) {
+    assert.ok(fs.existsSync(path.join(root, 'public/assets/games/santa-run', filename)), `${filename} should exist`);
+  }
+  assert.match(game, /name: "Mrs\. Claus"/);
+  assert.match(game, /name: "Snowballer"/);
+  assert.match(game, /aria-pressed=\{characterIds\[index\] === character\.id\}/);
   assert.match(game, /className="ss-arena"/);
+  assert.ok(game.indexOf('className="ss-tile-board"') < game.indexOf('className="ss-arena"'));
+  assert.match(game, /className="ss-arena-still"/);
+  assert.match(game, /className="ss-character"/);
   assert.match(game, /ss-projectile-from-/);
   assert.match(styles, /@keyframes ss-projectile-right/);
   assert.match(styles, /@keyframes ss-sprite-frames/);
