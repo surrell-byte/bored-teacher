@@ -215,6 +215,12 @@ test('Grinch Golden Gift highlights ESL answers and allows one retry before reve
   assert.match(component, /questionFeedback === 'retry'/);
   assert.match(component, /questionFeedback === 'reveal'[\s\S]*?question\.options\[question\.answer\][\s\S]*?Choose a stocking/);
   assert.match(component, /\(questionFeedback === 'correct' \|\| questionFeedback === 'reveal'\) && index === question\.answer \? 'is-correct'/);
+  assert.equal([...component.matchAll(/translations:\s*\{/g)].length, 10);
+  assert.match(component, /English \+ Chinese \(简体中文\)/);
+  assert.match(component, /English \+ Thai \(ภาษาไทย\)/);
+  assert.match(component, /questionTranslation\.question/);
+  assert.match(component, /questionTranslation\.options\[index\]/);
+  assert.match(component, /eslCopy\.reveal\(questionTranslation\.options\[question\.answer\]\)/);
   assert.match(styles, /\.ggg-question-options button\.is-correct\s*\{[^}]*background:\s*#e7f9ef/);
   assert.match(styles, /\.ggg-question-options button\.is-wrong\s*\{[^}]*background:\s*#fff0f0/);
 });
@@ -1928,6 +1934,21 @@ test('Tic Tac Roll routes single-player Classic to AI setup and gates ESL moves'
   assert.match(component, /setStatus\(\{ main: `\$\{getName\(winningPlayer\)\} wins!`, hint: "Congratulations!" \}\)/);
   assert.match(component, /English grammar question/);
   assert.equal((component.match(/prompt: "/g) || []).length, 10);
+});
+
+test('Tic Tac Roll defaults the next round to the loser and lets players choose either starter', async () => {
+  const component = read('games/tictacroll/TicTacRoll.tsx');
+  const { getNextRoundStarter } = await import('../games/tictacroll/roundLogic.mjs');
+
+  assert.equal(getNextRoundStarter('X', 'X'), 'O');
+  assert.equal(getNextRoundStarter('O', 'X'), 'X');
+  assert.equal(getNextRoundStarter(null, 'X'), 'O');
+  assert.equal(getNextRoundStarter(null, 'O'), 'X');
+  assert.match(component, /setNextRoundStarter\(getNextRoundStarter\(nextRoundWinner, roundStarter\)\)/);
+  assert.match(component, /aria-label="Choose who starts the next round"/);
+  assert.match(component, /aria-pressed=\{nextRoundStarter === symbol\}/);
+  assert.match(component, /resetGame\(gameMode, nextRoundStarter\)/);
+  assert.match(component, /The loser starts by default\./);
 });
 
 test('game QA runners and release scripts are wired', () => {

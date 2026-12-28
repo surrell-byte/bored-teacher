@@ -2,6 +2,7 @@
 import { useState, useEffect, useCallback, useRef, type CSSProperties } from "react";
 import { TIC_TAC_ROLL_THEMES, type TicTacRollTheme } from "./themes";
 import { GameHelpText } from "@/engine/layout/GameTranslationContext";
+import { getNextRoundStarter } from "./roundLogic.mjs";
 
 const AVATARS = ["🎮","🦁","🐺","🦊","🐸","🐧","🦄","🌟","⚡","🔥","🌙","💎"];
 
@@ -87,6 +88,8 @@ export default function TicTacRoll({ onComplete, themeId = "kalahari", onThemeCh
   const [gameMode, setGameMode] = useState<"classic" | "roll" | "esl">("classic");
   const [aiDiff, setAiDiff] = useState("easy");
   const [playerSymbol, setPlayerSymbol] = useState<"X" | "O">("X");
+  const [roundStarter, setRoundStarter] = useState<"X" | "O">("X");
+  const [nextRoundStarter, setNextRoundStarter] = useState<"X" | "O">("O");
   const [eslQuestionIndex, setEslQuestionIndex] = useState(0);
   const [eslUnlocked, setEslUnlocked] = useState(false);
   const [eslFeedback, setEslFeedback] = useState("");
@@ -211,12 +214,13 @@ export default function TicTacRoll({ onComplete, themeId = "kalahari", onThemeCh
     setBoard(newBoard);
     setWonLine(null);
   }
-  function resetGame(mode: "classic" | "roll" | "esl" = gameMode) {
+  function resetGame(mode: "classic" | "roll" | "esl" = gameMode, starter: "X" | "O" = roundStarter) {
     clearGameTimers();
     setRolling(false);
     const b = Array(totalCells).fill(null);
     setBoard(b);
-    setCurrentPlayer("X");
+    setCurrentPlayer(starter);
+    setRoundStarter(starter);
     setGameActive(true);
     setSkipNext({ X: 0, O: 0 });
     setCanConvert(false);
@@ -227,11 +231,11 @@ export default function TicTacRoll({ onComplete, themeId = "kalahari", onThemeCh
     setEslQuestionIndex(0);
     setEslUnlocked(false);
     setEslFeedback("");
-    if (mode === "roll") { setPhase("roll"); setStatus({ main: "Player X's turn", hint: "Roll the dice to begin" }); }
+    if (mode === "roll") { setPhase("roll"); setStatus({ main: `${getName(starter)}'s turn`, hint: "Roll the dice to begin" }); }
     else {
       setPhase("play");
       const aiGame = playerCount === 1 && (mode === "classic" || mode === "esl");
-      setStatus({ main: aiGame && playerSymbol === "O" ? "AI's turn" : `${getName("X")}'s turn`, hint: "Choose a tile" });
+      setStatus({ main: aiGame && starter !== playerSymbol ? "AI's turn" : `${getName(starter)}'s turn`, hint: "Choose a tile" });
     }
     snd.reset();
   }
@@ -317,6 +321,8 @@ export default function TicTacRoll({ onComplete, themeId = "kalahari", onThemeCh
   }
 
   function endGame(result: "win" | "draw", wl: number[] | null, winner: "X" | "O" | null = null) {
+    const nextRoundWinner = result === "win" ? winner || currentPlayer : null;
+    setNextRoundStarter(getNextRoundStarter(nextRoundWinner, roundStarter));
     if (result === "win") {
       const winningPlayer = winner || currentPlayer;
       const newScores = { ...scores }; newScores[winningPlayer]++; setScores(newScores);
@@ -455,23 +461,27 @@ export default function TicTacRoll({ onComplete, themeId = "kalahari", onThemeCh
     setEslUnlocked(false);
     setEslFeedback("");
     setScores({ X: 0, O: 0, draw: 0 });
+    setRoundStarter("X");
+    setNextRoundStarter("O");
     buildBoard();
     setScreen("game");
-    setTimeout(() => { resetGame(mode); }, 50);
+    setTimeout(() => { resetGame(mode, "X"); }, 50);
   }
 
   function startNewGame() {
     clearGameTimers();
     setRolling(false);
     setScores({ X: 0, O: 0, draw: 0 });
+    setRoundStarter("X");
+    setNextRoundStarter("O");
     buildBoard();
-    setTimeout(() => { resetGame(); }, 50);
+    setTimeout(() => { resetGame(gameMode, "X"); }, 50);
   }
 
   function playAgain() {
     clearGameTimers();
     setRolling(false);
-    setTimeout(() => resetGame(), 0);
+    setTimeout(() => resetGame(gameMode, nextRoundStarter), 0);
   }
 
   function handleESLAnswer(answer: number) {
@@ -711,7 +721,41 @@ export default function TicTacRoll({ onComplete, themeId = "kalahari", onThemeCh
                   <button onClick={startRoll} disabled={rolling} style={{ width: "100%", padding: "0.9rem", borderRadius: 50, border: "none", background: `linear-gradient(160deg, ${theme.accent}, ${theme.accent}dd)`, color: "#fff", fontWeight: 600, fontSize: "0.9rem", cursor: rolling ? "wait" : "pointer", boxShadow: "0 3px 0 rgba(0,0,0,0.15)", opacity: rolling ? 0.72 : 1 }}>{rolling ? "🎲 Rolling…" : "🎲 Roll Dice"}</button>
                 </div>
               )}
-              {phase === "over" && <button type="button" onClick={playAgain} style={{ marginTop: "0.9rem", width: "100%", padding: "0.85rem 2rem", border: "none", borderRadius: 999, background: `linear-gradient(160deg, ${theme.accent}, ${theme.accent2 || theme.accent})`, color: "#fff", fontWeight: 700, cursor: "pointer", boxShadow: `0 4px 15px ${theme.glow}` }}>↻ Play Again</button>}
+              {phase === "over" && (
+                <div style={{ marginTop: "0.9rem" }}>
+                  <div role="group" aria-label="Choose who starts the next round">
+                    <div style={{ marginBottom: "0.55rem", fontSize: "0.8rem", fontWeight: 700 }}>Who starts the next round?</div>
+                    <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: "0.5rem" }}>
+                      {(["X", "O"] as const).map(symbol => (
+                        <button
+                          key={symbol}
+                          type="button"
+                          aria-pressed={nextRoundStarter === symbol}
+                          onClick={() => setNextRoundStarter(symbol)}
+                          style={{
+                            minWidth: 0,
+                            padding: "0.65rem 0.4rem",
+                            borderRadius: 12,
+                            border: nextRoundStarter === symbol ? `2px solid ${theme.accent}` : `1px solid ${theme.border}`,
+                            background: nextRoundStarter === symbol ? theme.glow : theme.surface,
+                            color: theme.text,
+                            font: "inherit",
+                            fontSize: "0.85rem",
+                            fontWeight: 700,
+                            cursor: "pointer",
+                          }}
+                        >
+                          {getName(symbol)} ({symbol})
+                        </button>
+                      ))}
+                    </div>
+                    <div style={{ marginTop: "0.45rem", color: theme.muted, fontSize: "0.7rem" }}>
+                      {status.main === "Draw!" ? "After a draw, the starting player alternates by default." : "The loser starts by default."}
+                    </div>
+                  </div>
+                  <button type="button" onClick={playAgain} style={{ marginTop: "0.75rem", width: "100%", padding: "0.85rem 2rem", border: "none", borderRadius: 999, background: `linear-gradient(160deg, ${theme.accent}, ${theme.accent2 || theme.accent})`, color: "#fff", fontWeight: 700, cursor: "pointer", boxShadow: `0 4px 15px ${theme.glow}` }}>↻ Play Again</button>
+                </div>
+              )}
             </div>
           </div>
 

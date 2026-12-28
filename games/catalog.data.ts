@@ -20,6 +20,18 @@ export interface GameCatalogEntry {
 }
 
 export const GAME_CATALOG: Record<string, GameCatalogEntry> = {
+  trophyclimb: {
+    name: "Trophy Climb",
+    icon: "🏆",
+    desc: "Race to the trophy or take turns choosing hidden movement cards in this two-player climbing challenge.",
+    cover: "/assets/covers/unicorn-trophy-race-cover.webp",
+    tag: { label: "Arcade", color: "tag-bio" },
+    badge: "2 Players",
+    difficulty: "Competitive",
+    barColor: "var(--gold)",
+    isNew: true,
+    hasComponent: true,
+  },
   nathansspacequiz: {
     name: "Nathan's Space Quiz",
     icon: "🚀",

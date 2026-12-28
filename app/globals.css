@@ -2709,7 +2709,7 @@ a { color: inherit; }
   min-height: 100%;
 }
 
-/* When the shell is hidden (auth / game pages) hide header and toast visually
+/* When the shell is intentionally hidden (landing / auth pages) hide header and toast visually
    but keep them in the DOM to avoid remount/layout flashes during navigation. */
 .app-shell-wrap.no-shell .topbar,
 .app-shell-wrap.no-shell .toast {

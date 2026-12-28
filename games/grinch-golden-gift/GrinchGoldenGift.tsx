@@ -9,23 +9,127 @@ type Stocking = { id: number; prize: Prize; opened: boolean };
 type Player = { name: string; canes: number; color: string };
 type GameMode = 'regular' | 'esl';
 type SetupStep = 'mode' | 'how-to-play' | 'players' | null;
-type ESLQuestion = { question: string; options: string[]; answer: number };
+type TranslationLanguage = 'zh-CN' | 'th';
+type ESLTranslation = { question: string; options: [string, string, string] };
+type ESLQuestion = {
+  question: string;
+  options: [string, string, string];
+  answer: number;
+  translations: Record<TranslationLanguage, ESLTranslation>;
+};
 
 const TARGET_CANES = 4;
 const ESL_RESULT_PAUSE_MS = 2500;
 
 const ESL_QUESTIONS: ESLQuestion[] = [
-  { question: 'What do people decorate at Christmas?', options: ['A Christmas tree', 'A beach ball', 'A bicycle'], answer: 0 },
-  { question: 'What do people hang by the fireplace?', options: ['A raincoat', 'A stocking', 'A backpack'], answer: 1 },
-  { question: 'Which treat is shaped like a hook?', options: ['A sandwich', 'A pancake', 'A candy cane'], answer: 2 },
-  { question: 'What do people give to one another at Christmas?', options: ['Presents', 'Homework', 'Tickets'], answer: 0 },
-  { question: 'Which drink is often served hot in winter?', options: ['Lemonade', 'Hot chocolate', 'Iced tea'], answer: 1 },
-  { question: 'What season is Christmas in for many countries?', options: ['Summer', 'Winter', 'Autumn'], answer: 1 },
-  { question: 'Which animal is said to pull Santa’s sleigh?', options: ['A penguin', 'A zebra', 'A reindeer'], answer: 2 },
-  { question: 'What do people sing together at Christmas?', options: ['Football chants', 'Lullabies only', 'Carols'], answer: 2 },
-  { question: 'Which word means “happy and celebratory”?', options: ['Sleepy', 'Festive', 'Empty'], answer: 1 },
-  { question: 'Where does Santa put presents?', options: ['In the fridge', 'Under the tree', 'In the bath'], answer: 1 },
+  {
+    question: 'What do people decorate at Christmas?',
+    options: ['A Christmas tree', 'A beach ball', 'A bicycle'],
+    answer: 0,
+    translations: {
+      'zh-CN': { question: '圣诞节人们会装饰什么？', options: ['圣诞树', '沙滩球', '自行车'] },
+      th: { question: 'ผู้คนตกแต่งอะไรในวันคริสต์มาส?', options: ['ต้นคริสต์มาส', 'ลูกบอลชายหาด', 'จักรยาน'] },
+    },
+  },
+  {
+    question: 'What do people hang by the fireplace?',
+    options: ['A raincoat', 'A stocking', 'A backpack'],
+    answer: 1,
+    translations: {
+      'zh-CN': { question: '人们会在壁炉旁挂什么？', options: ['雨衣', '圣诞袜', '背包'] },
+      th: { question: 'ผู้คนแขวนอะไรไว้ข้างเตาผิง?', options: ['เสื้อกันฝน', 'ถุงเท้าคริสต์มาส', 'กระเป๋าเป้'] },
+    },
+  },
+  {
+    question: 'Which treat is shaped like a hook?',
+    options: ['A sandwich', 'A pancake', 'A candy cane'],
+    answer: 2,
+    translations: {
+      'zh-CN': { question: '哪种甜食的形状像钩子？', options: ['三明治', '煎饼', '拐杖糖'] },
+      th: { question: 'ขนมชนิดใดมีรูปร่างเหมือนตะขอ?', options: ['แซนด์วิช', 'แพนเค้ก', 'ลูกกวาดรูปไม้เท้า'] },
+    },
+  },
+  {
+    question: 'What do people give to one another at Christmas?',
+    options: ['Presents', 'Homework', 'Tickets'],
+    answer: 0,
+    translations: {
+      'zh-CN': { question: '圣诞节人们会互相送什么？', options: ['礼物', '作业', '票'] },
+      th: { question: 'ผู้คนมอบอะไรให้กันในวันคริสต์มาส?', options: ['ของขวัญ', 'การบ้าน', 'ตั๋ว'] },
+    },
+  },
+  {
+    question: 'Which drink is often served hot in winter?',
+    options: ['Lemonade', 'Hot chocolate', 'Iced tea'],
+    answer: 1,
+    translations: {
+      'zh-CN': { question: '冬天常喝哪种热饮？', options: ['柠檬水', '热巧克力', '冰茶'] },
+      th: { question: 'เครื่องดื่มชนิดใดมักเสิร์ฟแบบร้อนในฤดูหนาว?', options: ['น้ำมะนาว', 'ช็อกโกแลตร้อน', 'ชาเย็น'] },
+    },
+  },
+  {
+    question: 'What season is Christmas in for many countries?',
+    options: ['Summer', 'Winter', 'Autumn'],
+    answer: 1,
+    translations: {
+      'zh-CN': { question: '在许多国家，圣诞节处于哪个季节？', options: ['夏天', '冬天', '秋天'] },
+      th: { question: 'ในหลายประเทศ คริสต์มาสอยู่ในฤดูใด?', options: ['ฤดูร้อน', 'ฤดูหนาว', 'ฤดูใบไม้ร่วง'] },
+    },
+  },
+  {
+    question: 'Which animal is said to pull Santa’s sleigh?',
+    options: ['A penguin', 'A zebra', 'A reindeer'],
+    answer: 2,
+    translations: {
+      'zh-CN': { question: '据说哪种动物会拉圣诞老人的雪橇？', options: ['企鹅', '斑马', '驯鹿'] },
+      th: { question: 'สัตว์ชนิดใดที่เชื่อกันว่าลากเลื่อนของซานตาคลอส?', options: ['นกเพนกวิน', 'ม้าลาย', 'กวางเรนเดียร์'] },
+    },
+  },
+  {
+    question: 'What do people sing together at Christmas?',
+    options: ['Football chants', 'Lullabies only', 'Carols'],
+    answer: 2,
+    translations: {
+      'zh-CN': { question: '圣诞节人们会一起唱什么？', options: ['足球助威歌', '只有摇篮曲', '圣诞颂歌'] },
+      th: { question: 'ผู้คนร้องเพลงอะไรร่วมกันในวันคริสต์มาส?', options: ['เพลงเชียร์ฟุตบอล', 'เพลงกล่อมเด็กเท่านั้น', 'เพลงคริสต์มาสแบบดั้งเดิม'] },
+    },
+  },
+  {
+    question: 'Which word means “happy and celebratory”?',
+    options: ['Sleepy', 'Festive', 'Empty'],
+    answer: 1,
+    translations: {
+      'zh-CN': { question: '哪个词的意思是“快乐而喜庆”？', options: ['困倦的', '喜庆的', '空的'] },
+      th: { question: 'คำใดหมายถึง “มีความสุขและเฉลิมฉลอง”?', options: ['ง่วงนอน', 'รื่นเริง', 'ว่างเปล่า'] },
+    },
+  },
+  {
+    question: 'Where does Santa put presents?',
+    options: ['In the fridge', 'Under the tree', 'In the bath'],
+    answer: 1,
+    translations: {
+      'zh-CN': { question: '圣诞老人把礼物放在哪里？', options: ['在冰箱里', '在圣诞树下', '在浴缸里'] },
+      th: { question: 'ซานตาคลอสวางของขวัญไว้ที่ไหน?', options: ['ในตู้เย็น', 'ใต้ต้นคริสต์มาส', 'ในอ่างอาบน้ำ'] },
+    },
+  },
 ];
+
+const ESL_UI_COPY = {
+  'zh-CN': {
+    questionLabel: '圣诞节问题',
+    retry: '不太对，再试一次。',
+    reveal: (answer: string) => `不太对。正确答案是${answer}。`,
+    correct: '答对了！现在选择一只圣诞袜。',
+    chooseStocking: '选择一只圣诞袜',
+  },
+  th: {
+    questionLabel: 'คำถามวันคริสต์มาส',
+    retry: 'ยังไม่ถูก ลองอีกครั้งนะ',
+    reveal: (answer: string) => `ยังไม่ถูก คำตอบที่ถูกต้องคือ${answer}`,
+    correct: 'ถูกต้อง! ตอนนี้เลือกถุงเท้าคริสต์มาสได้เลย',
+    chooseStocking: 'เลือกถุงเท้าคริสต์มาส',
+  },
+};
 
 const makeBoard = (): Stocking[] => {
   const prizes: Prize[] = [
@@ -42,6 +146,7 @@ const makeBoard = (): Stocking[] => {
 export default function GrinchGoldenGift({ onComplete }: { onComplete?: (score: number, accuracy: number) => void }) {
   const [setupStep, setSetupStep] = useState<SetupStep>('mode');
   const [gameMode, setGameMode] = useState<GameMode>('regular');
+  const [translationLanguage, setTranslationLanguage] = useState<TranslationLanguage>('zh-CN');
   const [players, setPlayers] = useState<Player[]>([
     { name: 'Player 1', canes: 0, color: 'mint' },
     { name: 'Player 2', canes: 0, color: 'berry' },
@@ -62,6 +167,8 @@ export default function GrinchGoldenGift({ onComplete }: { onComplete?: (score: 
   const [wrongAnswers, setWrongAnswers] = useState<number[]>([]);
 
   const question = ESL_QUESTIONS[questionIndex % ESL_QUESTIONS.length];
+  const questionTranslation = question.translations[translationLanguage];
+  const eslCopy = ESL_UI_COPY[translationLanguage];
 
   useEffect(() => {
     if (!nextQuestionPending) return;
@@ -212,6 +319,21 @@ export default function GrinchGoldenGift({ onComplete }: { onComplete?: (score: 
           <span><img src="/assets/games/grinch-golden-gift/grinch-stock-top.webp" alt="" />Empty stocking: no change</span>
         </div>
         {gameMode === 'esl' && <p>In ESL mode, answer a Christmas question correctly before each stocking pick. If you miss, try another answer.</p>}
+        {gameMode === 'esl' && (
+          <label className="ggg-language-picker">
+            <span>Question translations</span>
+            <select
+              value={translationLanguage}
+              onChange={(event) => {
+                const language = event.currentTarget.value;
+                if (language === 'zh-CN' || language === 'th') setTranslationLanguage(language);
+              }}
+            >
+              <option value="zh-CN">English + Chinese (简体中文)</option>
+              <option value="th">English + Thai (ภาษาไทย)</option>
+            </select>
+          </label>
+        )}
         <button type="button" className="ggg-modal-start" onClick={continueFromHowToPlay}>
           {setupStep === 'how-to-play' ? 'Continue to players' : 'Back to game'}
         </button>
@@ -330,8 +452,14 @@ export default function GrinchGoldenGift({ onComplete }: { onComplete?: (score: 
       {questionOpen && setupStep === null && gameMode === 'esl' && winner === null && (
         <div className="ggg-modal-backdrop">
           <section className="ggg-modal-card ggg-question-modal" role="dialog" aria-modal="true" aria-labelledby="ggg-question-title">
-            <div className="ggg-modal-kicker">{players[turn].name} · CHRISTMAS QUESTION</div>
-            <h2 id="ggg-question-title">{question.question}</h2>
+            <div className="ggg-modal-kicker">
+              {players[turn].name} · CHRISTMAS QUESTION
+              <span className="ggg-translated-copy" lang={translationLanguage}>{eslCopy.questionLabel}</span>
+            </div>
+            <h2 id="ggg-question-title">
+              <span>{question.question}</span>
+              <span className="ggg-translated-copy" lang={translationLanguage}>{questionTranslation.question}</span>
+            </h2>
             <div className="ggg-question-options">
               {question.options.map((option, index) => (
                 <button
@@ -341,21 +469,42 @@ export default function GrinchGoldenGift({ onComplete }: { onComplete?: (score: 
                   onClick={() => answerESLQuestion(index)}
                   disabled={questionFeedback === 'correct' || questionFeedback === 'reveal'}
                 >
-                  <span>{String.fromCharCode(65 + index)}</span>{option}
+                  <span className="ggg-answer-letter">{String.fromCharCode(65 + index)}</span>
+                  <span className="ggg-answer-copy">
+                    <span>{option}</span>
+                    <span className="ggg-translated-copy" lang={translationLanguage}>{questionTranslation.options[index]}</span>
+                  </span>
                 </button>
               ))}
             </div>
-            {questionFeedback === 'retry' && <p className="ggg-question-feedback is-wrong">Not quite. Try another answer.</p>}
+            {questionFeedback === 'retry' && (
+              <p className="ggg-question-feedback is-wrong">
+                <span>Not quite. Try another answer.</span>
+                <span className="ggg-translated-copy" lang={translationLanguage}>{eslCopy.retry}</span>
+              </p>
+            )}
             {questionFeedback === 'reveal' && (
               <div className="ggg-question-feedback is-wrong">
-                <p>Not quite. The correct answer is {question.options[question.answer]}.</p>
-                <button type="button" className="ggg-modal-start" onClick={continueToBoard}>Choose a stocking</button>
+                <p>
+                  <span>Not quite. The correct answer is {question.options[question.answer]}.</span>
+                  <span className="ggg-translated-copy" lang={translationLanguage}>{eslCopy.reveal(questionTranslation.options[question.answer])}</span>
+                </p>
+                <button type="button" className="ggg-modal-start ggg-bilingual-control" onClick={continueToBoard}>
+                  <span>Choose a stocking</span>
+                  <span lang={translationLanguage}>{eslCopy.chooseStocking}</span>
+                </button>
               </div>
             )}
             {questionFeedback === 'correct' && (
               <div className="ggg-question-feedback is-correct">
-                <p>Correct! Now choose a stocking.</p>
-                <button type="button" className="ggg-modal-start" onClick={continueToBoard}>Choose a stocking</button>
+                <p>
+                  <span>Correct! Now choose a stocking.</span>
+                  <span className="ggg-translated-copy" lang={translationLanguage}>{eslCopy.correct}</span>
+                </p>
+                <button type="button" className="ggg-modal-start ggg-bilingual-control" onClick={continueToBoard}>
+                  <span>Choose a stocking</span>
+                  <span lang={translationLanguage}>{eslCopy.chooseStocking}</span>
+                </button>
               </div>
             )}
           </section>
