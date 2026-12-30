@@ -25,7 +25,8 @@ export default function AppShell({ children }: { children: ReactNode }) {
   const shellStyle = isGameRoute
     ? { '--game-toast-accent': GAME_BAR_COLOR[gameId] ?? 'var(--purple)' } as CSSProperties
     : undefined;
-  const showShell  = !NO_SHELL_PATHS.includes(pathname);
+  const isTrophyClimbRoute = pathname === '/games/trophyclimb' || pathname.startsWith('/games/trophyclimb/');
+  const showShell  = !NO_SHELL_PATHS.includes(pathname) && !isTrophyClimbRoute;
   
   // Safely get game context without throwing
   const gameContext = useContext(GameContext);

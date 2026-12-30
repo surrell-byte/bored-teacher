@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 
 export type TrophyClimbMode = 'race' | 'cards';
-export type TrophyClimbRole = 'red' | 'green';
+export type TrophyClimbRole = 'red' | 'purple' | 'pink' | 'green' | 'blue';
 
 export interface TrophyClimbSetup {
   mode: TrophyClimbMode;
@@ -21,11 +21,30 @@ type Screen = 'splash' | 'menu' | 'players' | 'how-to-play';
 
 const flowCss = `
 .tcf,.tcf *{box-sizing:border-box}
-.tcf{position:relative;isolation:isolate;display:grid;min-height:100dvh;place-items:center;overflow:hidden;padding:max(20px,env(safe-area-inset-top)) 20px max(20px,env(safe-area-inset-bottom));background:linear-gradient(180deg,#87d7f0 0%,#c4eff0 100%);color:#fff;font:700 16px "Trebuchet MS",sans-serif}
+.tcf{position:relative;isolation:isolate;display:grid;grid-template-rows:56px 1fr;min-height:100dvh;place-items:stretch;overflow-x:hidden;overflow-y:auto;padding:0 0 max(20px,env(safe-area-inset-bottom));background:linear-gradient(180deg,#87d7f0 0%,#c4eff0 100%);color:#fff;font:700 16px "Trebuchet MS",sans-serif}
+.tcf.tcf-splash{display:grid;grid-template-rows:1fr;height:100dvh;min-height:100dvh;overflow:hidden;padding:0;background:#20baf2}
+.tcf.tcf-splash::before,.tcf.tcf-splash::after{display:none}
+.tcf.tcf-splash .tc-navbar{display:none}
+.tcf-splash-card{position:relative;align-self:center;width:min(100vw,177.7778dvh);height:min(100dvh,56.25vw);margin:auto;padding:0;border:0;border-radius:0;background:url('/assets/games/trophy-climb/splash-background.webp') center/100% 100% no-repeat;box-shadow:none;pointer-events:none}
+.tcf-splash-start{position:absolute;top:76.5%;left:50%;width:23%;height:15%;min-height:0;padding:0!important;border:0!important;border-radius:24px!important;background:transparent!important;box-shadow:none!important;color:transparent!important;font-size:0!important;transform:translate(-50%,-50%);pointer-events:auto}
+.tcf.tcf-splash .tcf-splash-start:hover{background:transparent!important;box-shadow:none!important;transform:translate(-50%,-50%)}
+.tcf.tcf-splash .tcf-splash-start:focus-visible{outline:4px solid #fff!important;outline-offset:4px}
+.tcf.tcf-splash .tcf-splash-start:active{box-shadow:none!important;transform:translate(-50%,-50%)}
 .tcf::before,.tcf::after{position:absolute;z-index:-1;inset:auto -5% -1px;content:"";clip-path:polygon(0 50%,10% 27%,20% 47%,31% 12%,43% 48%,55% 22%,67% 49%,80% 16%,91% 45%,100% 20%,100% 100%,0 100%)}
 .tcf::before{height:38%;background:#6f9d83}
 .tcf::after{height:25%;background:#477d62;clip-path:polygon(0 32%,12% 13%,25% 38%,38% 6%,52% 34%,66% 11%,80% 38%,91% 15%,100% 34%,100% 100%,0 100%)}
-.tcf-card{position:relative;width:min(100%,620px);display:grid;gap:20px;justify-items:center;padding:clamp(24px,6vw,48px);border:3px solid #ffe58a;border-radius:20px;background:#234b4a;box-shadow:0 8px 0 #173534;text-align:center}
+.tcf .tc-navbar{position:sticky;top:0;left:0;z-index:4;display:flex;grid-row:1;align-self:start;align-items:center;justify-content:space-between;width:100vw;height:56px;padding:0 clamp(12px,2vw,24px);border-bottom:1px solid rgba(255,255,255,.18);background:linear-gradient(110deg,#75444d,#9a5963);box-shadow:0 6px 16px rgba(0,0,0,.2);color:#fff}
+.tcf .tc-navbar-brand{min-width:0;overflow:hidden;color:#fff;font-size:clamp(16px,2.1vw,21px);font-weight:800;text-overflow:ellipsis;white-space:nowrap}
+.tcf .tc-navbar-actions{display:flex;align-items:center;gap:6px}
+.tcf .tc-navbar button{display:grid;place-items:center;width:42px;min-height:42px;padding:8px;border:1px solid rgba(255,255,255,.28);border-radius:10px;background:rgba(255,255,255,.12);box-shadow:none;color:#fff;font:inherit;font-size:20px;cursor:pointer}
+.tcf .tc-navbar button:hover{background:rgba(255,255,255,.24);box-shadow:none;transform:translateY(-1px)}
+.tcf .tc-navbar button:active{box-shadow:none;transform:translateY(1px)}
+.tcf .tc-navbar-actions>button svg{width:20px;height:20px}
+.tcf .tc-options-wrap{position:relative}
+.tcf .tc-options-menu{position:absolute;top:calc(100% + 8px);right:0;z-index:10;display:grid;min-width:190px;gap:6px;padding:8px;border:1px solid rgba(255,255,255,.2);border-radius:12px;background:#693f47;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+.tcf .tc-options-menu[hidden]{display:none}
+.tcf .tc-options-menu button{display:flex;justify-content:flex-start;width:100%;min-height:40px;padding:8px 12px;font-size:14px}
+.tcf-card{position:relative;grid-row:2;align-self:center;width:min(calc(100% - 40px),620px);display:grid;gap:20px;justify-items:center;margin:20px auto;padding:clamp(24px,6vw,48px);border:3px solid #ffe58a;border-radius:20px;background:#234b4a;box-shadow:0 8px 0 #173534;text-align:center}
 .tcf h1{color:#ffe58a;font-size:clamp(36px,8vw,64px)}
 .tcf h2{color:#ffe58a;font-size:clamp(26px,5vw,40px)}
 .tcf p{color:#d9f3dc;line-height:1.55}
@@ -44,6 +63,7 @@ const flowCss = `
 .tcf-error{min-height:1.25em;color:#ffe58a;text-align:center}
 .tcf-actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
 @media(max-width:560px){.tcf-player{grid-template-columns:1fr}}
+@media(orientation:portrait){.tcf-splash-card{width:177.7778dvh;height:100dvh}}
 `;
 
 function isMode(value: unknown): value is TrophyClimbMode {
@@ -51,7 +71,7 @@ function isMode(value: unknown): value is TrophyClimbMode {
 }
 
 function isRole(value: unknown): value is TrophyClimbRole {
-  return value === 'red' || value === 'green';
+  return value === 'red' || value === 'purple' || value === 'pink' || value === 'green' || value === 'blue';
 }
 
 export function readSavedSetup(): TrophyClimbSetup | null {
@@ -84,6 +104,7 @@ export function readSavedSetup(): TrophyClimbSetup | null {
 
 export default function TrophyClimbFlow({ screen }: { screen: Screen }) {
   const router = useRouter();
+  const [navMenuOpen, setNavMenuOpen] = useState(false);
   const [mode, setMode] = useState<TrophyClimbMode>('race');
   const [names, setNames] = useState<[string, string]>(['', '']);
   const [roles, setRoles] = useState<[TrophyClimbRole, TrophyClimbRole]>(['red', 'green']);
@@ -125,19 +146,41 @@ export default function TrophyClimbFlow({ screen }: { screen: Screen }) {
     router.push('/games/trophyclimb/game');
   }
 
+  function restartFlow() {
+    setNavMenuOpen(false);
+    router.push(screen === 'splash' ? '/games/trophyclimb/menu' : '/games/trophyclimb');
+  }
+
   return (
-    <main className="tcf">
+    <main className={`tcf${screen === 'splash' ? ' tcf-splash' : ''}`}>
       <style>{flowCss}</style>
+      <header className="tc-navbar">
+        <div className="tc-navbar-brand">🏆 Trophy Climb</div>
+        <div className="tc-navbar-actions">
+          <button type="button" aria-label="How to play" title="How to play" onClick={() => router.push('/games/trophyclimb/how-to-play')}>
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <circle cx="12" cy="12" r="10" />
+              <path d="M2 12h20M12 2a15.3 15.3 0 0 1 0 20M12 2a15.3 15.3 0 0 0 0 20" />
+            </svg>
+          </button>
+          <button type="button" aria-label="Restart" title="Restart" onClick={restartFlow}>↻</button>
+          <div className="tc-options-wrap">
+            <button type="button" aria-label="More game options" aria-controls="tcf-options" aria-expanded={navMenuOpen} title="More game options" onClick={() => setNavMenuOpen(open => !open)}>⋮</button>
+            <div id="tcf-options" className="tc-options-menu" role="group" aria-label="Game options" hidden={!navMenuOpen}>
+              <button type="button" onClick={() => { setNavMenuOpen(false); router.push('/games/trophyclimb/menu'); }}>Main menu</button>
+              <button type="button" onClick={restartFlow}>Start over</button>
+            </div>
+          </div>
+        </div>
+      </header>
       {screen === 'splash' && (
-        <section className="tcf-card" aria-labelledby="tcf-title">
-          <h1 id="tcf-title">🏆 Trophy Climb</h1>
-          <button type="button" onClick={() => router.push('/games/trophyclimb/menu')}>Start</button>
+        <section className="tcf-splash-card" aria-label="Start Trophy Climb">
+          <button className="tcf-splash-start" type="button" aria-label="Start Trophy Climb" onClick={() => router.push('/games/trophyclimb/menu')}>Start</button>
         </section>
       )}
       {screen === 'menu' && (
         <section className="tcf-card" aria-labelledby="tcf-menu-title">
-          <h1 id="tcf-menu-title">Trophy Climb</h1>
-          <h2>Choose a mode</h2>
+          <h1 id="tcf-menu-title">Choose a mode</h1>
           <div className="tcf-menu-options">
             <button type="button" className="tcf-menu-option" onClick={() => chooseMode('race')}>
               <strong>🏃 Race Mode</strong>
@@ -179,12 +222,16 @@ export default function TrophyClimbFlow({ screen }: { screen: Screen }) {
                     value={roles[index]}
                     onChange={event => setRoles(previous => {
                       const next: [TrophyClimbRole, TrophyClimbRole] = [...previous];
-                      next[index] = event.target.value === 'red' ? 'red' : 'green';
+                      const role = event.target.value;
+                      next[index] = role === 'purple' || role === 'pink' || role === 'green' || role === 'blue' ? role : 'red';
                       return next;
                     })}
                   >
                     <option value="red">Red climber</option>
+                    <option value="purple">Purple climber</option>
+                    <option value="pink">Pink climber</option>
                     <option value="green">Green climber</option>
+                    <option value="blue">Blue climber</option>
                   </select>
                 </label>
               </div>
@@ -202,7 +249,7 @@ export default function TrophyClimbFlow({ screen }: { screen: Screen }) {
           <h1 id="tcf-help-title">How to play</h1>
           <p><strong>Race Mode:</strong> Move and jump up the platforms. Reach the trophy first. Jump on the other climber to stun them.</p>
           <p><strong>Hidden Cards:</strong> Take turns choosing a card to move forward, back, or stay in place. First to platform 20 wins.</p>
-          <p>Red: A/D to move, W to jump. Green: arrow keys. Press M to toggle sound.</p>
+          <p>Red: A/D to move, W to jump. Green: arrow keys. Adjust sound from the game menu.</p>
           <button type="button" onClick={() => router.push('/games/trophyclimb/menu')}>Back to menu</button>
         </section>
       )}

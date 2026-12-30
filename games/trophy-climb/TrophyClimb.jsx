@@ -1,21 +1,17 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import { isSoundEnabled } from '@/lib/sound/beep';
 
 const css = `
 .tc-game,.tc-game *{box-sizing:border-box}
-.tc-game{position:relative;z-index:1;width:100%;height:calc(100dvh - 60px);overflow:hidden;background:#8dd8f3;color:#fff;font:bold 15px "Trebuchet MS",system-ui,sans-serif}
-.tc-game:fullscreen{width:100vw;height:100dvh;min-height:0}
+.tc-game{position:relative;z-index:1;width:100%;height:100%;min-height:0;overflow:hidden;background:#8dd8f3;color:#fff;font:bold 15px "Trebuchet MS",system-ui,sans-serif}
 .tc-game button{min-height:42px;padding:9px 14px;border:2px solid #fff2c2;border-radius:9px;background:#f6c94b;color:#233b3d;font:inherit;cursor:pointer;touch-action:manipulation;box-shadow:0 3px 0 #92612e}
 .tc-game button:hover{background:#ffdf72;transform:translateY(-1px)}
 .tc-game button:active{transform:translateY(2px);box-shadow:0 1px 0 #92612e}
 .tc-game button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .tc-stage{position:absolute;inset:0;width:100%;height:100%}
 .tc-canvas{display:block;width:100%;height:100%;border:0;touch-action:none;image-rendering:pixelated}
-.tc-hud{position:absolute;top:max(12px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));display:flex;align-items:center;gap:4px;max-width:calc(100% - 24px);padding:5px;border:2px solid #fff2c2;border-radius:12px;background:#234b4a;box-shadow:0 5px 0 #173534;z-index:3}
-.tc-actions{display:flex;gap:4px}
-.tc-actions button{width:38px;min-height:36px;padding:4px;font-size:19px}
-.tc-fullscreen-message{max-width:180px;color:#ffe58a;font-size:11px}
 .tc-cards{position:absolute;z-index:2;bottom:max(14px,env(safe-area-inset-bottom));left:50%;display:flex;flex-direction:column;align-items:center;gap:7px;width:min(520px,calc(100% - 24px));max-width:calc(100% - 20px);padding:10px 14px;border:2px solid #ffe58a;border-radius:14px;background:#234b4a;box-shadow:0 5px 0 #173534;transform:translateX(-50%)}
 .tc-turn-label{color:#ffe58a;font-size:13px;text-align:center}
 .tc-turn-message{min-height:1em;color:#d9f3dc;font-size:12px;text-align:center}
@@ -33,11 +29,11 @@ const css = `
 .tc-result-card{display:grid;justify-items:center;gap:14px;width:min(100%,420px);padding:28px;border:3px solid #ffe58a;border-radius:18px;background:#234b4a;box-shadow:0 8px 0 #173534;text-align:center;pointer-events:auto}
 .tc-result-card h1{color:#ffe58a;font-size:clamp(30px,7vw,48px)}
 .tc-result-actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
-.tc-game-loading{display:grid;min-height:calc(100dvh - 60px);place-items:center;background:#1d2b53;color:#fff;font:700 18px "Trebuchet MS",sans-serif}
+.tc-game-loading{display:grid;min-height:100dvh;place-items:center;background:#1d2b53;color:#fff;font:700 18px "Trebuchet MS",sans-serif}
 @media(hover:hover) and (pointer:fine){.tc-controls{display:none}}
 @media(min-width:1001px){.tc-cards{top:50%;right:max(12px,env(safe-area-inset-right));bottom:auto;left:auto;width:min(300px,25vw);transform:translateY(-50%)}.tc-hand{grid-template-columns:repeat(2,minmax(0,1fr))}.tc-hand button{height:70px}}
 @media(max-width:480px){.tc-hand{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:720px){.tc-hud{top:max(8px,env(safe-area-inset-top));left:max(8px,env(safe-area-inset-left));padding:4px}.tc-actions button{width:36px;min-height:34px}.tc-controls button{width:44px;height:48px}.tc-cards{bottom:max(8px,env(safe-area-inset-bottom));padding:7px}.tc-hand{gap:4px}.tc-game-loading{min-height:calc(100dvh - 60px)}}
+@media(max-width:720px){.tc-controls button{width:44px;height:48px}.tc-cards{bottom:max(8px,env(safe-area-inset-bottom));padding:7px}.tc-hand{gap:4px}}
 `;
 
 const WORLD_WIDTH = 960;
@@ -87,12 +83,40 @@ export default function TrophyClimb({
     const { signal } = controller;
     const cv = root.querySelector('#c');
     const g = cv.getContext('2d');
+    const gameBackground = new Image();
+    gameBackground.src = '/assets/games/trophy-climb/game-background.webp';
+    const spriteSheets = {};
+    ['red', 'purple', 'pink', 'green', 'blue'].forEach(role => {
+      const image = new Image();
+      image.src = `/assets/games/trophy-climb/${role}-climber-sheet.webp`;
+      spriteSheets[role] = image;
+    });
+    const propsSheet = new Image();
+    propsSheet.src = '/assets/games/trophy-climb/props-sheet.webp';
     const $ = id => root.querySelector('#' + id);
-    const GROUND = 610;
+    const GROUND = 580;
+    function drawArtBackground(x,y,width,height) {
+      const sourceWidth=gameBackground.naturalWidth;
+      const sourceHeight=gameBackground.naturalHeight;
+      const sourceRatio=sourceWidth/sourceHeight;
+      const targetRatio=width/height;
+      let cropX=0,cropY=0,cropWidth=sourceWidth,cropHeight=sourceHeight;
+      if(sourceRatio>targetRatio){
+        cropWidth=sourceHeight*targetRatio;
+        cropX=(sourceWidth-cropWidth)/2;
+      }else{
+        cropHeight=sourceWidth/targetRatio;
+        cropY=(sourceHeight-cropHeight)/2;
+      }
+      g.save();
+      g.imageSmoothingEnabled=true;
+      g.drawImage(gameBackground,cropX,cropY,cropWidth,cropHeight,x,y,width,height);
+      g.restore();
+    }
     const xs = [[130,310,490,670,850],[760,580,400,220,60],[150,330,510,690,870],[780,600,420,240,80]];
     let worldScale = 1, worldOffsetX = 0, worldOffsetY = 0;
     let worldWidth = WORLD_WIDTH, horizontalFactor = 1;
-    let players, running = false, silent = false, ac, wins = [0,0];
+    let players, running = false, ac, wins = [0,0];
     let selectedPlayers = initialPlayersRef.current;
     let mode = initialModeRef.current;
     let plats = [], trophy;
@@ -103,7 +127,7 @@ export default function TrophyClimb({
       const centerFor = baseX => platformWidth / 2 + ((baseX - 45) / 870) * (worldWidth - platformWidth);
       plats = xs.flat().map((center, i) => ({
         x: centerFor(center) - platformWidth / 2,
-        y: 553 - i * 27,
+        y: 553 - i * 26,
         w: platformWidth,
         n: i + 1,
       }));
@@ -118,19 +142,17 @@ export default function TrophyClimb({
       cv.height = Math.max(1, Math.round(bounds.height * pixelRatio));
       const cardBounds = $('cards').getBoundingClientRect();
       const controlsBounds = $('pads').getBoundingClientRect();
-      const hudBounds = $('hud').getBoundingClientRect();
       const hasCardSidebar = mode === 'cards' && bounds.width > 1000;
       const reserveRight = hasCardSidebar ? cardBounds.width + 24 : 0;
-      const reserveTop = Math.max(0, hudBounds.bottom - bounds.top + 16);
       const reserveBottom = mode === 'cards' && !hasCardSidebar && !$('cards').hidden
         ? cardBounds.height + 24
         : mode !== 'cards' ? controlsBounds.height + (controlsBounds.height ? 24 : 0) : 0;
       const boardWidth = Math.max(1, bounds.width - reserveRight);
-      const boardHeight = Math.max(1, bounds.height - reserveTop - reserveBottom);
+      const boardHeight = Math.max(1, bounds.height - reserveBottom);
       worldScale = boardHeight * pixelRatio / WORLD_HEIGHT;
       worldWidth = boardWidth * pixelRatio / worldScale;
       worldOffsetX = (boardWidth * pixelRatio - worldWidth * worldScale) / 2;
-      worldOffsetY = reserveTop * pixelRatio + (boardHeight * pixelRatio - WORLD_HEIGHT * worldScale) / 2;
+      worldOffsetY = (boardHeight * pixelRatio - WORLD_HEIGHT * worldScale) / 2;
       layoutWorld();
       if (players && previousWorldWidth > 0) {
         players.forEach(player => {
@@ -141,9 +163,19 @@ export default function TrophyClimb({
     resizeCanvas();
     window.addEventListener('resize', resizeCanvas, { signal });
     const keys = {};
+    window.addEventListener('esl-game-session', event => {
+      const { gameId, event: sessionEvent } = event.detail ?? {};
+      if (gameId !== 'trophyclimb') return;
+      if (sessionEvent === 'paused') {
+        running = false;
+        Object.keys(keys).forEach(key => { keys[key] = false; });
+      } else if (sessionEvent === 'resumed') {
+        running = true;
+      }
+    }, { signal });
 
     function beep(f,d=.1,delay=0) {
-      if (silent) return;
+      if (!isSoundEnabled()) return;
       const AudioContextClass = window.AudioContext || window.webkitAudioContext;
       if (!AudioContextClass) return;
       ac = ac || new AudioContextClass();
@@ -158,7 +190,7 @@ export default function TrophyClimb({
         const isRed = role === 'red';
         return {
           x: isRed ? worldWidth * .06 : worldWidth * .13, y: GROUND-30, w: 22, h: 30, vx: 0, vy: 0,
-          color: isRed ? '#e63946' : '#2a9d4a', name,
+          color: isRed ? '#e63946' : '#2a9d4a', name, role,
           l: isRed ? 'KeyA' : 'ArrowLeft', r: isRed ? 'KeyD' : 'ArrowRight',
           j: isRed ? 'KeyW' : 'ArrowUp', on: true, stun: 0, best: 0, face: 1,
           held: false, landTimer: 0, bounceFlash: 0, celebrate: false,
@@ -167,9 +199,13 @@ export default function TrophyClimb({
       players = selectedPlayers.map(make);
     }
     let turn = 0, deck = [], picked = -1, hops = [], t = 0, pause = 0;
+    let cardPhase = 'none', phaseFrame = 0, energyBall = null;
     const label = v => v>0 ? `+${v}` : v<0 ? `${v}` : 'stay';
 
     function deal() {
+      cardPhase='none';
+      phaseFrame=0;
+      energyBall=null;
       deck = [4,3,2,1,0,-2];
       for (let i=5;i>0;i--) { const j=Math.floor(Math.random()*(i+1)); [deck[i],deck[j]]=[deck[j],deck[i]]; }
       $('turnText').textContent = `${players[turn].name}’s turn: pick a card`;
@@ -187,18 +223,64 @@ export default function TrophyClimb({
       $('turnMessage').textContent=`${p.name}: ${v>0?'jump forward '+v:v<0?(to<p.best?'jump back '+(p.best-to):'already at the bottom'):'stay in place'}`;
       hops=[];
       for (let n=p.best;n!==to;) { n+=Math.sign(to-n);hops.push(n); }
-      t=0;pause=60;p.on=hops.length===0;beep(v>0?700:v<0?180:400,.15);
+      t=0;pause=60;phaseFrame=0;energyBall=null;
+      cardPhase=to<p.best?'hit':to===p.best?'idle':'boost';
+      if(cardPhase==='hit'){
+        const direction=p.x+p.w/2<worldWidth/2?1:-1;
+        energyBall={
+          fromX:direction>0?-24:worldWidth+24,
+          fromY:p.y+p.h/2-24,
+          targetX:p.x+p.w/2,
+          targetY:p.y+p.h/2,
+          direction,
+          frame:0,
+        };
+      }
+      p.on=hops.length===0||cardPhase==='hit';beep(v>0?700:v<0?180:400,.15);
     }
     const spot=(n,i)=>n?{x:plats[n-1].x+plats[n-1].w/2-24+i*26,y:plats[n-1].y-30}:{x:worldWidth*(.06+i*.07),y:GROUND-30};
     function updateCards() {
       if (picked<0) return;
       const p=players[turn];
+      players.forEach(player=>{if(player.bounceFlash)player.bounceFlash--;});
+      if(cardPhase==='hit'){
+        phaseFrame++;
+        if(energyBall)energyBall.frame=phaseFrame;
+        if(phaseFrame===18)beep(190,.16);
+        if(phaseFrame>=26){
+          energyBall=null;
+          cardPhase='fall';
+          phaseFrame=0;
+          p.on=false;
+          p.bounceFlash=10;
+        }
+        return;
+      }
+      if(cardPhase==='idle'){
+        phaseFrame++;
+        const current=spot(p.best,turn);
+        p.x=current.x;
+        const bounce=Math.sin(phaseFrame*Math.PI/12);
+        p.y=current.y-Math.max(0,bounce)*16;
+        p.on=bounce<=0;
+        if(phaseFrame>=60){
+          p.x=current.x;
+          p.y=current.y;
+          cardPhase='none';
+          phaseFrame=0;
+        }
+      }
       if (hops.length) {
         p.on=false;
-        const a=spot(p.best,turn),b=spot(hops[0],turn),k=++t/22;
+        const a=spot(p.best,turn),b=spot(hops[0],turn),step=++t,k=step/22;
+        const goingUp=b.y<a.y;
+        const progress=goingUp?1-Math.pow(1-k,3):k*k;
+        cardPhase=goingUp?'boost':'fall';
+        phaseFrame=step;
         p.face=b.x<a.x?-1:1;
-        p.x=a.x+(b.x-a.x)*k;p.y=a.y+(b.y-a.y)*k-Math.sin(Math.PI*k)*40;
-        if(t===22){p.best=hops.shift();t=0;beep(600+p.best*30,.06);if(!hops.length){p.on=true;p.landTimer=8;}}
+        p.x=a.x+(b.x-a.x)*progress;
+        p.y=a.y+(b.y-a.y)*progress+Math.sin(Math.PI*k)*(goingUp?-48:18);
+        if(step===22){p.best=hops.shift();t=0;beep(600+p.best*30,.06);if(!hops.length){p.on=true;p.landTimer=8;cardPhase='none';phaseFrame=0;}}
       } else if (p.best===20) win(`${p.name} wins!`,turn);
       else if (--pause<=0) {turn=1-turn;deal();}
     }
@@ -214,12 +296,21 @@ export default function TrophyClimb({
       $('pads').hidden=mode==='cards';
       resizeCanvas();
       reset();
+      cardPhase='none';
+      phaseFrame=0;
+      energyBall=null;
+      picked=-1;
+      hops=[];
+      t=0;
+      pause=0;
       if(mode==='cards'){turn=0;deal();}
       $('result').hidden=true;
       running=true;beep(520);beep(780,.15,.1);
     }
     function win(message,i) {
       running=false;
+      energyBall=null;
+      cardPhase='none';
       if(i!==null)wins[i]++;
       players.forEach((p,index)=>{p.celebrate=i===null||index===i;});
       $('resultTitle').textContent=message;
@@ -276,16 +367,15 @@ export default function TrophyClimb({
       g.fill();
     }
     function drawCloud(x,y,size=1) {
-      const b=5*size;
-      box(PALETTE.cloudShadow,x+b,y+b*2,b*8,b*3);
-      box(PALETTE.cloudShadow,x+b*2,y+b,b*5,b*4);
-      box('#fffdf0',x,y+b,b*3,b*3);
-      box('#fffdf0',x+b*2,y,b*4,b*5);
-      box('#fffdf0',x+b*5,y+b,b*3,b*4);
-      box('#fffdf0',x+b*7,y+b*2,b*2,b*2);
-      box('#fffdf0',x+b,y+b*3,b*8,b*2);
+      if(propsSheet.complete){
+        g.drawImage(propsSheet,1028,310,365,207,x,y,365*size*.22,207*size*.22);
+      }
     }
     function drawBackground(now) {
+      if(gameBackground.complete&&gameBackground.naturalWidth){
+        drawArtBackground(0,0,worldWidth,WORLD_HEIGHT);
+        return;
+      }
       const sky=g.createLinearGradient(0,0,0,WORLD_HEIGHT);
       sky.addColorStop(0,PALETTE.skyTop);
       sky.addColorStop(1,PALETTE.skyBottom);
@@ -329,6 +419,18 @@ export default function TrophyClimb({
       }
     }
     function drawPlatform(q) {
+      if(propsSheet.complete){
+        g.drawImage(propsSheet,31,336,495,159,q.x-4,q.y-20,q.w+8,34);
+        g.fillStyle='#fff1bd';
+        g.textAlign='center';
+        g.font='bold 10px "Trebuchet MS",system-ui,sans-serif';
+        g.fillText(q.n,q.x+q.w/2,q.y+11);
+        if(q.n%5===0){
+          box('#f6d46b',q.x+8,q.y-5,3,3);
+          box('#fff3bc',q.x+7,q.y-9,5,4);
+        }
+        return;
+      }
       box(PALETTE.outline,q.x-2,q.y+1,q.w+4,16);
       box(PALETTE.earthShadow,q.x+2,q.y+9,q.w-4,6);
       box(PALETTE.earth,q.x,q.y+4,q.w,9);
@@ -353,6 +455,13 @@ export default function TrophyClimb({
     }
     function drawTrophy(now) {
       const {x,y}=trophy;
+      if(propsSheet.complete){
+        g.save();
+        g.imageSmoothingEnabled=true;
+        g.drawImage(propsSheet,589,212,356,343,x-24,y-38,48,46);
+        g.restore();
+        return;
+      }
       box(PALETTE.outline,x-16,y-10,32,28);
       box('#d79a2e',x-13,y-12,26,15);
       box(PALETTE.goldLight,x-10,y-12,20,3);
@@ -372,6 +481,24 @@ export default function TrophyClimb({
       }
     }
     function drawPlayer(p,now) {
+      const sheet=spriteSheets[p.role];
+      if(sheet?.complete){
+        const moving=p.on&&p.vx!==0&&!p.stun;
+        const airborne=!p.on;
+        const frame=p.celebrate?3:p.stun?3:airborne?2:moving?1:0;
+        const frameWidth=Math.floor(sheet.naturalWidth/4);
+        const bob=moving?Math.abs(Math.sin(now*.035))*-1:p.on?Math.round(Math.sin(now*.004)):0;
+        g.save();
+        g.imageSmoothingEnabled=true;
+        g.drawImage(sheet,frameWidth*frame,0,frameWidth,sheet.naturalHeight,
+          Math.round(p.x-13),Math.round(p.y-34+bob),48,64);
+        g.restore();
+        if(p.bounceFlash){
+          box(PALETTE.goldLight,p.x-4,p.y+12,3,3);
+          box(PALETTE.goldLight,p.x+23,p.y+12,3,3);
+        }
+        return;
+      }
       const moving=p.on&&p.vx!==0&&!p.stun;
       const stride=moving?Math.sin(now*.035)*2:0;
       const bob=moving?Math.abs(Math.sin(now*.035))*-1:p.on?Math.round(Math.sin(now*.004)):0;
@@ -437,7 +564,77 @@ export default function TrophyClimb({
         if(!airborne&&!moving&&Math.floor(now/2200)%6===0)box('#ce8e68',eyeX,y+10,3,1);
       }
     }
+    function drawBoostEffect(p) {
+      const pulse=phaseFrame%6;
+      g.save();
+      g.globalAlpha=.72;
+      g.fillStyle='#b9fff4';
+      g.fillRect(p.x-4,p.y-4,p.w+8,p.h+8);
+      for(let i=-2;i<=2;i++){
+        const trailX=Math.round(p.x+p.w/2+i*4);
+        const trailY=Math.round(p.y+p.h-3);
+        const trailLength=10+(pulse+i*3+12)%10;
+        g.fillStyle=i%2===0?'#fff0a0':'#b9fff4';
+        g.fillRect(trailX,trailY,2,trailLength);
+      }
+      g.restore();
+    }
+    function drawEnergyBall() {
+      if(!energyBall)return;
+      const travelFrames=18;
+      g.save();
+      if(energyBall.frame<travelFrames){
+        const progress=energyBall.frame/travelFrames;
+        const eased=1-Math.pow(1-progress,2);
+        const x=energyBall.fromX+(energyBall.targetX-energyBall.fromX)*eased;
+        const y=energyBall.fromY+(energyBall.targetY-energyBall.fromY)*eased;
+        g.lineCap='round';
+        g.lineWidth=7;
+        g.strokeStyle='rgba(236,120,255,.72)';
+        g.beginPath();
+        g.moveTo(x-energyBall.direction*22,y);
+        g.lineTo(x,y);
+        g.stroke();
+        const glow=g.createRadialGradient(x,y,1,x,y,15);
+        glow.addColorStop(0,'#fff');
+        glow.addColorStop(.28,'#ffd7ff');
+        glow.addColorStop(.62,'#d94cff');
+        glow.addColorStop(1,'rgba(217,76,255,0)');
+        g.fillStyle=glow;
+        g.beginPath();
+        g.arc(x,y,15,0,Math.PI*2);
+        g.fill();
+        g.fillStyle='#fff';
+        g.beginPath();
+        g.arc(x,y,4,0,Math.PI*2);
+        g.fill();
+      }else{
+        const impactFrame=energyBall.frame-travelFrames;
+        const progress=impactFrame/8;
+        g.globalAlpha=1-progress;
+        g.strokeStyle='#ffe58a';
+        g.lineWidth=3;
+        for(let ray=0;ray<8;ray++){
+          const angle=ray*Math.PI/4;
+          const inner=4+progress*5;
+          const outer=13+progress*13;
+          g.beginPath();
+          g.moveTo(energyBall.targetX+Math.cos(angle)*inner,energyBall.targetY+Math.sin(angle)*inner);
+          g.lineTo(energyBall.targetX+Math.cos(angle)*outer,energyBall.targetY+Math.sin(angle)*outer);
+          g.stroke();
+        }
+        g.fillStyle='#f3a5ff';
+        g.beginPath();
+        g.arc(energyBall.targetX,energyBall.targetY,8*(1-progress),0,Math.PI*2);
+        g.fill();
+      }
+      g.restore();
+    }
     function drawExtendedBackdrop(now) {
+      if(gameBackground.complete&&gameBackground.naturalWidth){
+        drawArtBackground(0,0,cv.width,cv.height);
+        return;
+      }
       const sky=g.createLinearGradient(0,0,0,cv.height);
       sky.addColorStop(0,PALETTE.skyTop);
       sky.addColorStop(1,PALETTE.skyBottom);
@@ -466,32 +663,28 @@ export default function TrophyClimb({
       drawBackground(now);
       for(const q of plats)drawPlatform(q);
       drawTrophy(now);
+      if(cardPhase==='boost'&&players[turn])drawBoostEffect(players[turn]);
       for(const p of players)drawPlayer(p,now);
+      drawEnergyBall();
 
       players.forEach((p,i)=>{
         const panelY=12+i*44;
-        const panelX=Math.max(12,worldWidth-238);
-        box(PALETTE.outline,panelX,panelY,224,38);
-        box('#315d57',panelX+3,panelY+3,218,32);
+        const panelWidth=112;
+        const barWidth=88;
+        const panelX=Math.max(12,worldWidth-panelWidth-12);
+        box(PALETTE.outline,panelX,panelY,panelWidth,38);
+        box('#315d57',panelX+3,panelY+3,panelWidth-6,32);
         g.fillStyle=p.color==='#e63946'?'#ffd0ba':'#c4f6a4';
         g.textAlign='left';
-        g.font='bold 14px "Trebuchet MS",system-ui,sans-serif';
-        g.fillText(`${p.name}: ${p.best}/20`,panelX+12,panelY+17,200);
-        box('#1b3d3d',panelX+12,panelY+23,200,5);
-        box(p.color,panelX+12,panelY+23,200*p.best/20,5);
+        g.font='bold 12px "Trebuchet MS",system-ui,sans-serif';
+        g.fillText(`${p.name}: ${p.best}/20`,panelX+7,panelY+17,panelWidth-14);
+        box('#1b3d3d',panelX+12,panelY+23,barWidth,5);
+        box(p.color,panelX+12,panelY+23,barWidth*p.best/20,5);
       });
       g.restore();
     }
-    function toggleSound(){
-      silent=!silent;
-      $('mute').textContent=silent?'♪':'♫';
-      $('mute').setAttribute('aria-label',silent?'Turn sound on':'Turn sound off');
-      $('mute').title=silent?'Turn sound on':'Turn sound off';
-      if(silent&&ac)void ac.suspend();
-    }
     addEventListener('keydown',e=>{
       if(e.code.startsWith('Arrow'))e.preventDefault();
-      if(e.code==='KeyM'&&!e.repeat)toggleSound();
       keys[e.code]=true;
       if(!e.repeat&&/^(Digit|Numpad)[1-6]$/.test(e.code))pick(+e.code.slice(-1)-1);
     },{signal});
@@ -501,36 +694,6 @@ export default function TrophyClimb({
       b.onpointerdown=e=>{e.preventDefault();keys[b.dataset.k]=true;};
       b.onpointerup=b.onpointercancel=b.onpointerleave=()=>keys[b.dataset.k]=false;
     });
-    $('mute').onclick=e=>{toggleSound();e.target.blur();};
-    $('restart').onclick=e=>{e.target.blur();start();};
-    $('fullscreen').onclick=async e=>{
-      e.target.blur();
-      $('fullscreenMessage').textContent='';
-      const activeElement=document.fullscreenElement||document.webkitFullscreenElement;
-      try{
-        if(activeElement){
-          if(document.exitFullscreen)await document.exitFullscreen();
-          else if(document.webkitExitFullscreen)await document.webkitExitFullscreen();
-          else throw new Error('Fullscreen exit is not supported.');
-        }
-        else if(typeof root.requestFullscreen==='function')await root.requestFullscreen();
-        else if(typeof root.webkitRequestFullscreen==='function')await root.webkitRequestFullscreen();
-        else $('fullscreenMessage').textContent='Fullscreen is not supported in this browser.';
-      }catch(error){
-        console.error('Trophy Climb could not change fullscreen mode.',error);
-        $('fullscreenMessage').textContent='Fullscreen could not be changed. Check your browser permissions.';
-      }
-    };
-    const syncFullscreen=()=>{
-      const isFullscreen=(document.fullscreenElement||document.webkitFullscreenElement)===root;
-      $('fullscreen').textContent=isFullscreen?'⤢':'⛶';
-      $('fullscreen').setAttribute('aria-label',isFullscreen?'Exit fullscreen':'Enter fullscreen');
-      $('fullscreen').title=isFullscreen?'Exit fullscreen':'Enter fullscreen';
-      resizeCanvas();
-    };
-    document.addEventListener('fullscreenchange',syncFullscreen,{signal});
-    document.addEventListener('webkitfullscreenchange',syncFullscreen,{signal});
-    $('mainMenu').onclick=()=>{running=false;if(typeof onMainMenuRef.current==='function')onMainMenuRef.current();};
     $('playAgain').onclick=()=>start();
     $('resultMenu').onclick=()=>{running=false;if(typeof onMainMenuRef.current==='function')onMainMenuRef.current();};
 
@@ -556,15 +719,6 @@ export default function TrophyClimb({
       <style>{css}</style>
       <div className="tc-stage">
         <canvas id="c" className="tc-canvas" width="960" height="640" aria-label="Trophy Climb game board" />
-        <header id="hud" className="tc-hud">
-          <div className="tc-actions">
-            <button id="mute" type="button" aria-label="Toggle sound" title="Toggle sound">♫</button>
-            <button id="restart" type="button" aria-label="Restart" title="Restart">↻</button>
-            <button id="mainMenu" type="button" aria-label="Main menu" title="Main menu">⌂</button>
-            <button id="fullscreen" type="button" aria-label="Enter fullscreen" title="Enter fullscreen">⛶</button>
-          </div>
-          <span id="fullscreenMessage" className="tc-fullscreen-message" role="status" aria-live="polite"></span>
-        </header>
         <section id="cards" className="tc-cards" hidden aria-label="Choose a movement card">
           <p id="turnText" className="tc-turn-label" aria-live="polite"></p>
           <p id="turnMessage" className="tc-turn-message"></p>
