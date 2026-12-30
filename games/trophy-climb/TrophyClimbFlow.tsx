@@ -25,7 +25,7 @@ const flowCss = `
 .tcf.tcf-splash{display:grid;grid-template-rows:1fr;height:100dvh;min-height:100dvh;overflow:hidden;padding:0;background:#20baf2}
 .tcf.tcf-splash::before,.tcf.tcf-splash::after{display:none}
 .tcf.tcf-splash .tc-navbar{display:none}
-.tcf-splash-card{position:relative;align-self:center;width:min(100vw,177.7778dvh);height:min(100dvh,56.25vw);margin:auto;padding:0;border:0;border-radius:0;background:url('/assets/games/trophy-climb/splash-background.webp') center/100% 100% no-repeat;box-shadow:none;pointer-events:none}
+.tcf-splash-card{position:absolute;top:50%;left:50%;width:min(100vw,177.7778dvh);height:min(100dvh,56.25vw);margin:0;padding:0;border:0;border-radius:0;background:url('/assets/games/trophy-climb/splash-background.webp') center/100% 100% no-repeat;box-shadow:none;pointer-events:none;transform:translate(-50%,-50%)}
 .tcf-splash-start{position:absolute;top:76.5%;left:50%;width:23%;height:15%;min-height:0;padding:0!important;border:0!important;border-radius:24px!important;background:transparent!important;box-shadow:none!important;color:transparent!important;font-size:0!important;transform:translate(-50%,-50%);pointer-events:auto}
 .tcf.tcf-splash .tcf-splash-start:hover{background:transparent!important;box-shadow:none!important;transform:translate(-50%,-50%)}
 .tcf.tcf-splash .tcf-splash-start:focus-visible{outline:4px solid #fff!important;outline-offset:4px}
