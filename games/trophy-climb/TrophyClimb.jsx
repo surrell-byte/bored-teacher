@@ -94,7 +94,8 @@ export default function TrophyClimb({
     const propsSheet = new Image();
     propsSheet.src = '/assets/games/trophy-climb/props-sheet.webp';
     const $ = id => root.querySelector('#' + id);
-    const GROUND = 580;
+    const DEFAULT_GROUND = 580;
+    const BACKGROUND_GROUND_RATIO = 700 / 768;
     function drawArtBackground(x,y,width,height) {
       const sourceWidth=gameBackground.naturalWidth;
       const sourceHeight=gameBackground.naturalHeight;
@@ -115,11 +116,26 @@ export default function TrophyClimb({
     }
     const xs = [[130,310,490,670,850],[760,580,400,220,60],[150,330,510,690,870],[780,600,420,240,80]];
     let worldScale = 1, worldOffsetX = 0, worldOffsetY = 0;
-    let worldWidth = WORLD_WIDTH, horizontalFactor = 1;
+    let worldWidth = WORLD_WIDTH, horizontalFactor = 1, groundY = DEFAULT_GROUND;
     let players, running = false, ac, wins = [0,0];
     let selectedPlayers = initialPlayersRef.current;
     let mode = initialModeRef.current;
     let plats = [], trophy;
+
+    function getGroundY() {
+      const sourceWidth = gameBackground.naturalWidth;
+      const sourceHeight = gameBackground.naturalHeight;
+      if (!sourceWidth || !sourceHeight) return DEFAULT_GROUND;
+
+      const sourceRatio = sourceWidth / sourceHeight;
+      const targetRatio = worldWidth / WORLD_HEIGHT;
+      let cropY = 0, cropHeight = sourceHeight;
+      if (sourceRatio <= targetRatio) {
+        cropHeight = sourceWidth / targetRatio;
+        cropY = (sourceHeight - cropHeight) / 2;
+      }
+      return (sourceHeight * BACKGROUND_GROUND_RATIO - cropY) * WORLD_HEIGHT / cropHeight;
+    }
 
     function layoutWorld() {
       const platformWidth = Math.min(90, Math.max(58, worldWidth * .22));
@@ -127,7 +143,7 @@ export default function TrophyClimb({
       const centerFor = baseX => platformWidth / 2 + ((baseX - 45) / 870) * (worldWidth - platformWidth);
       plats = xs.flat().map((center, i) => ({
         x: centerFor(center) - platformWidth / 2,
-        y: 553 - i * 26,
+        y: 553 + groundY - DEFAULT_GROUND - i * 26,
         w: platformWidth,
         n: i + 1,
       }));
@@ -153,15 +169,22 @@ export default function TrophyClimb({
       worldWidth = boardWidth * pixelRatio / worldScale;
       worldOffsetX = (boardWidth * pixelRatio - worldWidth * worldScale) / 2;
       worldOffsetY = (boardHeight * pixelRatio - WORLD_HEIGHT * worldScale) / 2;
+      const previousGroundY = groundY;
+      groundY = getGroundY();
       layoutWorld();
       if (players && previousWorldWidth > 0) {
         players.forEach(player => {
           player.x = Math.min(worldWidth - player.w, player.x * worldWidth / previousWorldWidth);
+          if (player.on && player.y + player.h >= previousGroundY - 1) {
+            player.y = groundY - player.h;
+          }
         });
       }
     }
     resizeCanvas();
     window.addEventListener('resize', resizeCanvas, { signal });
+    if (gameBackground.complete) resizeCanvas();
+    else gameBackground.addEventListener('load', resizeCanvas, { once: true, signal });
     const keys = {};
     window.addEventListener('esl-game-session', event => {
       const { gameId, event: sessionEvent } = event.detail ?? {};
@@ -189,7 +212,7 @@ export default function TrophyClimb({
       const make = ({ name, role }) => {
         const isRed = role === 'red';
         return {
-          x: isRed ? worldWidth * .06 : worldWidth * .13, y: GROUND-30, w: 22, h: 30, vx: 0, vy: 0,
+          x: isRed ? worldWidth * .06 : worldWidth * .13, y: groundY-30, w: 22, h: 30, vx: 0, vy: 0,
           color: isRed ? '#e63946' : '#2a9d4a', name, role,
           l: isRed ? 'KeyA' : 'ArrowLeft', r: isRed ? 'KeyD' : 'ArrowRight',
           j: isRed ? 'KeyW' : 'ArrowUp', on: true, stun: 0, best: 0, face: 1,
@@ -238,7 +261,7 @@ export default function TrophyClimb({
       }
       p.on=hops.length===0||cardPhase==='hit';beep(v>0?700:v<0?180:400,.15);
     }
-    const spot=(n,i)=>n?{x:plats[n-1].x+plats[n-1].w/2-24+i*26,y:plats[n-1].y-30}:{x:worldWidth*(.06+i*.07),y:GROUND-30};
+    const spot=(n,i)=>n?{x:plats[n-1].x+plats[n-1].w/2-24+i*26,y:plats[n-1].y-30}:{x:worldWidth*(.06+i*.07),y:groundY-30};
     function updateCards() {
       if (picked<0) return;
       const p=players[turn];
@@ -340,7 +363,7 @@ export default function TrophyClimb({
               if(q.n>p.best){p.best=q.n;beep(600+q.n*30,.06);}
             }
           }
-          if(p.y+p.h>=GROUND){p.y=GROUND-p.h;p.vy=0;p.on=true;}
+          if(p.y+p.h>=groundY){p.y=groundY-p.h;p.vy=0;p.on=true;}
         }
         if(!wasOn&&p.on)p.landTimer=8;
       }
@@ -409,13 +432,13 @@ export default function TrophyClimb({
         box(PALETTE.foliageLight,x,leafY,8*decorScale,5);
         box(PALETTE.grassDark,x+7*decorScale,leafY+4,7*decorScale,4);
       }
-      box(PALETTE.grassDark,0,GROUND,worldWidth,8);
-      box(PALETTE.grassLight,0,GROUND,worldWidth,3);
-      box(PALETTE.earth,0,GROUND+8,worldWidth,22);
-      box(PALETTE.earthShadow,0,GROUND+25,worldWidth,5);
+      box(PALETTE.grassDark,0,groundY,worldWidth,8);
+      box(PALETTE.grassLight,0,groundY,worldWidth,3);
+      box(PALETTE.earth,0,groundY+8,worldWidth,22);
+      box(PALETTE.earthShadow,0,groundY+25,worldWidth,5);
       for(let x=8*decorScale;x<worldWidth;x+=38*decorScale){
-        box(PALETTE.trunkLight,x,GROUND+13+(x%2)*4,9*decorScale,2);
-        box(PALETTE.earthShadow,x+18*decorScale,GROUND+20,5*decorScale,2);
+        box(PALETTE.trunkLight,x,groundY+13+(x%2)*4,9*decorScale,2);
+        box(PALETTE.earthShadow,x+18*decorScale,groundY+20,5*decorScale,2);
       }
     }
     function drawPlatform(q) {

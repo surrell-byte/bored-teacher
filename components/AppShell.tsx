@@ -27,6 +27,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
     : undefined;
   const isTrophyClimbRoute = pathname === '/games/trophyclimb' || pathname.startsWith('/games/trophyclimb/');
   const showShell  = !NO_SHELL_PATHS.includes(pathname) && !isTrophyClimbRoute;
+  const showNavbar = showShell && !isGameRoute;
   
   // Safely get game context without throwing
   const gameContext = useContext(GameContext);
@@ -111,7 +112,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
         Skip to content
       </a>
 
-      {showShell && <Navbar />}
+      {showNavbar && <Navbar />}
       <Toast />
 
       <main id="main-content">
