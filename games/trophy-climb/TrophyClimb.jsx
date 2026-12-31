@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import { isSoundEnabled } from '@/lib/sound/beep';
+import { createMovementDeck } from './trophyClimbLogic.mjs';
 
 const css = `
 .tc-game,.tc-game *{box-sizing:border-box}
@@ -229,8 +230,7 @@ export default function TrophyClimb({
       cardPhase='none';
       phaseFrame=0;
       energyBall=null;
-      deck = [4,3,2,1,0,-2];
-      for (let i=5;i>0;i--) { const j=Math.floor(Math.random()*(i+1)); [deck[i],deck[j]]=[deck[j],deck[i]]; }
+      deck = createMovementDeck();
       $('turnText').textContent = `${players[turn].name}’s turn: pick a card`;
       $('hand').style.setProperty('--card-color',players[turn].color);
       $('turnMessage').textContent = 'Choose a card to reveal your move.';
@@ -289,6 +289,9 @@ export default function TrophyClimb({
         if(phaseFrame>=60){
           p.x=current.x;
           p.y=current.y;
+          p.vx=0;
+          p.vy=0;
+          p.on=true;
           cardPhase='none';
           phaseFrame=0;
         }
@@ -395,6 +398,7 @@ export default function TrophyClimb({
       }
     }
     function drawBackground(now) {
+      if(mode==='cards'&&gameBackground.complete&&gameBackground.naturalWidth)return;
       if(gameBackground.complete&&gameBackground.naturalWidth){
         drawArtBackground(0,0,worldWidth,WORLD_HEIGHT);
         return;

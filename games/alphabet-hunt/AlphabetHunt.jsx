@@ -55,6 +55,12 @@ export default function AlphabetHunt({ onComplete, themeId = 'classroom', profil
   const targetOptions = isLetterMode ? LETTERS : AVATARS;
   const targetPhrase = isLetterMode ? 'a letter' : 'an emoji avatar';
 
+  useEffect(() => {
+    const returnToMainMenu = () => setScreen('welcome');
+    window.addEventListener('alphabet-hunt:main-menu', returnToMainMenu);
+    return () => window.removeEventListener('alphabet-hunt:main-menu', returnToMainMenu);
+  }, []);
+
   const selectMode = (mode) => {
     setGameMode(mode);
     setAv1(null);
@@ -516,6 +522,7 @@ export default function AlphabetHunt({ onComplete, themeId = 'classroom', profil
 
           <div className="ah-grid">
             {tiles.map((tile, idx) => {
+              const tileAvatar = tile.content === 'p1' ? av1 : tile.content === 'p2' ? av2 : null;
               const contentLabel = tile.content === 'p1' ? av1 : tile.content === 'p2' ? av2 : typeof tile.content === 'string' ? tile.content : `${tile.content.emoji} ${tile.content.label}`;
               return (
                 <button
@@ -528,7 +535,9 @@ export default function AlphabetHunt({ onComplete, themeId = 'classroom', profil
                   <div className="ah-tile-inner">
                     <div className="ah-tile-face ah-tile-front" aria-hidden={tile.revealed}>{tile.letter}</div>
                     <div className="ah-tile-face ah-tile-back" aria-hidden={!tile.revealed}>
-                      {tile.content === 'p1' ? av1 : tile.content === 'p2' ? av2 : typeof tile.content === 'string' ? tile.content : <span className="ah-event-emoji">{tile.content.emoji}</span>}
+                      {tileAvatar !== null
+                        ? isLetterMode ? tileAvatar : <span className="ah-event-emoji">{tileAvatar}</span>
+                        : typeof tile.content === 'string' ? tile.content : <span className="ah-event-emoji">{tile.content.emoji}</span>}
                     </div>
                   </div>
                 </button>

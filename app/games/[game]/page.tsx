@@ -473,7 +473,10 @@ export default function GamePage() {
   function handleMainMenu() {
     setResult(null);
     setC4Hud(null);
-    if (gameId === 'spellcheckersofasgard') {
+    if (gameId === 'alphabethunt') {
+      setShowRouteWelcome(false);
+      window.dispatchEvent(new Event('alphabet-hunt:main-menu'));
+    } else if (gameId === 'spellcheckersofasgard') {
       setShowRouteWelcome(false);
       window.dispatchEvent(new Event('spellcheckersofasgard:main-menu'));
     } else if (gameId === 'soccershootout') {

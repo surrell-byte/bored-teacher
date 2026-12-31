@@ -7,6 +7,42 @@ const vm = require('node:vm');
 const root = process.cwd();
 const read = relativePath => fs.readFileSync(path.join(root, relativePath), 'utf8');
 
+test('Trophy Climb restart icons match the 20px globe controls', () => {
+  const flow = read('games/trophy-climb/TrophyClimbFlow.tsx');
+  const gameRoute = read('games/trophy-climb/TrophyClimbGameRoute.tsx');
+
+  assert.match(flow, /\.tc-navbar-actions>button svg\{width:20px;height:20px\}/);
+  assert.match(flow, /aria-label="Restart"[\s\S]*?<svg aria-hidden="true" viewBox="0 0 24 24"/);
+  assert.match(gameRoute, /aria-label=\{gamePaused \? 'New game' : 'Restart'\}[\s\S]*?<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24"/);
+});
+
+test('Trophy Climb displays climber previews over a shared game background and settles stay cards', () => {
+  const flow = read('games/trophy-climb/TrophyClimbFlow.tsx');
+  const game = read('games/trophy-climb/TrophyClimb.jsx');
+
+  assert.match(flow, /background:#234b4a url\('\/assets\/games\/trophy-climb\/game-background\.webp'\)/);
+  assert.doesNotMatch(flow, /\.tcf\.tcf-splash \.tc-navbar\{display:none\}/);
+  assert.match(flow, /\.tcf\.tcf-splash \.tc-navbar\{position:absolute/);
+  assert.match(flow, /tcf-climber-preview[\s\S]*?backgroundImage: `url\('\/assets\/games\/trophy-climb\/\$\{roles\[index\]\}-climber-sheet\.webp'\)`/);
+  assert.match(game, /if\(mode==='cards'&&gameBackground\.complete&&gameBackground\.naturalWidth\)return;/);
+  assert.match(game, /p\.y=current\.y;\s*p\.vx=0;\s*p\.vy=0;\s*p\.on=true;\s*cardPhase='none'/);
+});
+
+test('Trophy Climb movement decks vary while retaining a stay and both move directions', async () => {
+  const { createMovementDeck } = await import('../games/trophy-climb/trophyClimbLogic.mjs');
+  const firstDeck = createMovementDeck(() => 0);
+  const secondDeck = createMovementDeck(() => 0.9);
+
+  for (const deck of [firstDeck, secondDeck]) {
+    assert.equal(deck.length, 6);
+    assert.equal(new Set(deck).size, 6);
+    assert.ok(deck.includes(0));
+    assert.ok(deck.some(move => move < 0));
+    assert.ok(deck.some(move => move > 0));
+  }
+  assert.notDeepEqual(firstDeck, secondDeck);
+});
+
 test('Games catalog defers modal, game chunks, and offscreen cover images', () => {
   const games = read('app/games/page.tsx');
   const gameCard = read('components/cards/GameCard.tsx');
@@ -1186,6 +1222,22 @@ test('Alphabet Hunt merges incomplete future themes with a complete fallback', (
   assert.match(component, /const DEFAULT_THEME =/);
   assert.match(component, /const resolveTheme = \(themeId\) => \(\{ \.\.\.DEFAULT_THEME, \.\.\.\(THEMES\[themeId\] \|\| \{\}\) \}\)/);
   assert.match(component, /const theme = resolveTheme\(themeId\)/);
+});
+
+test('Alphabet Hunt main-menu action returns to its in-game mode menu', () => {
+  const route = read('app/games/[game]/page.tsx');
+  const component = read('games/alphabet-hunt/AlphabetHunt.jsx');
+
+  assert.match(route, /gameId === 'alphabethunt'\) \{\s*setShowRouteWelcome\(false\);\s*window\.dispatchEvent\(new Event\('alphabet-hunt:main-menu'\)\)/);
+  assert.match(component, /window\.addEventListener\('alphabet-hunt:main-menu', returnToMainMenu\)/);
+  assert.match(component, /return \(\) => window\.removeEventListener\('alphabet-hunt:main-menu', returnToMainMenu\)/);
+});
+
+test('Alphabet Hunt renders player avatars at the same size as event emojis on tiles', () => {
+  const component = read('games/alphabet-hunt/AlphabetHunt.jsx');
+
+  assert.match(component, /const tileAvatar = tile\.content === 'p1' \? av1 : tile\.content === 'p2' \? av2 : null/);
+  assert.match(component, /isLetterMode \? tileAvatar : <span className="ah-event-emoji">\{tileAvatar\}<\/span>/);
 });
 
 test('Alphabet Hunt offers emoji and reverse letter modes before player setup', () => {

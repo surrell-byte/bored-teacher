@@ -21,18 +21,14 @@ type Screen = 'splash' | 'menu' | 'players' | 'how-to-play';
 
 const flowCss = `
 .tcf,.tcf *{box-sizing:border-box}
-.tcf{position:relative;isolation:isolate;display:grid;grid-template-rows:56px 1fr;min-height:100dvh;place-items:stretch;overflow-x:hidden;overflow-y:auto;padding:0 0 max(20px,env(safe-area-inset-bottom));background:linear-gradient(180deg,#87d7f0 0%,#c4eff0 100%);color:#fff;font:700 16px "Trebuchet MS",sans-serif}
+.tcf{position:relative;isolation:isolate;display:grid;grid-template-rows:56px 1fr;min-height:100dvh;place-items:stretch;overflow-x:hidden;overflow-y:auto;padding:0 0 max(20px,env(safe-area-inset-bottom));background:#234b4a url('/assets/games/trophy-climb/game-background.webp') center/cover no-repeat fixed;color:#fff;font:700 16px "Trebuchet MS",sans-serif}
 .tcf.tcf-splash{display:grid;grid-template-rows:1fr;height:100dvh;min-height:100dvh;overflow:hidden;padding:0;background:#20baf2}
-.tcf.tcf-splash::before,.tcf.tcf-splash::after{display:none}
-.tcf.tcf-splash .tc-navbar{display:none}
+.tcf.tcf-splash .tc-navbar{position:absolute;top:0;left:0}
 .tcf-splash-card{position:absolute;top:50%;left:50%;width:min(100vw,177.7778dvh);height:min(100dvh,56.25vw);margin:0;padding:0;border:0;border-radius:0;background:url('/assets/games/trophy-climb/splash-background.webp') center/100% 100% no-repeat;box-shadow:none;pointer-events:none;transform:translate(-50%,-50%)}
 .tcf-splash-start{position:absolute;top:76.5%;left:50%;width:23%;height:15%;min-height:0;padding:0!important;border:0!important;border-radius:24px!important;background:transparent!important;box-shadow:none!important;color:transparent!important;font-size:0!important;transform:translate(-50%,-50%);pointer-events:auto}
 .tcf.tcf-splash .tcf-splash-start:hover{background:transparent!important;box-shadow:none!important;transform:translate(-50%,-50%)}
 .tcf.tcf-splash .tcf-splash-start:focus-visible{outline:4px solid #fff!important;outline-offset:4px}
 .tcf.tcf-splash .tcf-splash-start:active{box-shadow:none!important;transform:translate(-50%,-50%)}
-.tcf::before,.tcf::after{position:absolute;z-index:-1;inset:auto -5% -1px;content:"";clip-path:polygon(0 50%,10% 27%,20% 47%,31% 12%,43% 48%,55% 22%,67% 49%,80% 16%,91% 45%,100% 20%,100% 100%,0 100%)}
-.tcf::before{height:38%;background:#6f9d83}
-.tcf::after{height:25%;background:#477d62;clip-path:polygon(0 32%,12% 13%,25% 38%,38% 6%,52% 34%,66% 11%,80% 38%,91% 15%,100% 34%,100% 100%,0 100%)}
 .tcf .tc-navbar{position:sticky;top:0;left:0;z-index:4;display:flex;grid-row:1;align-self:start;align-items:center;justify-content:space-between;width:100vw;height:56px;padding:0 clamp(12px,2vw,24px);border-bottom:1px solid rgba(255,255,255,.18);background:linear-gradient(110deg,#75444d,#9a5963);box-shadow:0 6px 16px rgba(0,0,0,.2);color:#fff}
 .tcf .tc-navbar-brand{min-width:0;overflow:hidden;color:#fff;font-size:clamp(16px,2.1vw,21px);font-weight:800;text-overflow:ellipsis;white-space:nowrap}
 .tcf .tc-navbar-actions{display:flex;align-items:center;gap:6px}
@@ -60,6 +56,9 @@ const flowCss = `
 .tcf-player{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .tcf-field{display:grid;gap:6px;font-size:.84rem}
 .tcf-field input,.tcf-field select{width:100%;min-height:44px;padding:9px 10px;border:2px solid #d5dced;border-radius:8px;background:#f7f0d7;color:#233b3d;font:inherit}
+.tcf-climber-choice{display:flex;align-items:center;gap:8px;min-width:0}
+.tcf-climber-preview{display:block;flex:0 0 42px;width:42px;height:64px;overflow:hidden;background-position:left center;background-repeat:no-repeat;background-size:400% 100%}
+.tcf-climber-choice select{flex:1;min-width:0}
 .tcf-error{min-height:1.25em;color:#ffe58a;text-align:center}
 .tcf-actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
 @media(max-width:560px){.tcf-player{grid-template-columns:1fr}}
@@ -163,7 +162,12 @@ export default function TrophyClimbFlow({ screen }: { screen: Screen }) {
               <path d="M2 12h20M12 2a15.3 15.3 0 0 1 0 20M12 2a15.3 15.3 0 0 0 0 20" />
             </svg>
           </button>
-          <button type="button" aria-label="Restart" title="Restart" onClick={restartFlow}>↻</button>
+          <button type="button" aria-label="Restart" title="Restart" onClick={restartFlow}>
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+              <path d="M3 3v5h5" />
+            </svg>
+          </button>
           <div className="tc-options-wrap">
             <button type="button" aria-label="More game options" aria-controls="tcf-options" aria-expanded={navMenuOpen} title="More game options" onClick={() => setNavMenuOpen(open => !open)}>⋮</button>
             <div id="tcf-options" className="tc-options-menu" role="group" aria-label="Game options" hidden={!navMenuOpen}>
@@ -218,21 +222,30 @@ export default function TrophyClimbFlow({ screen }: { screen: Screen }) {
                 </label>
                 <label className="tcf-field">
                   Choose climber
-                  <select
-                    value={roles[index]}
-                    onChange={event => setRoles(previous => {
-                      const next: [TrophyClimbRole, TrophyClimbRole] = [...previous];
-                      const role = event.target.value;
-                      next[index] = role === 'purple' || role === 'pink' || role === 'green' || role === 'blue' ? role : 'red';
-                      return next;
-                    })}
-                  >
-                    <option value="red">Red climber</option>
-                    <option value="purple">Purple climber</option>
-                    <option value="pink">Pink climber</option>
-                    <option value="green">Green climber</option>
-                    <option value="blue">Blue climber</option>
-                  </select>
+                  <span className="tcf-climber-choice">
+                    <span
+                      className="tcf-climber-preview"
+                      role="img"
+                      aria-label={`${roles[index]} climber preview`}
+                      style={{ backgroundImage: `url('/assets/games/trophy-climb/${roles[index]}-climber-sheet.webp')` }}
+                    />
+                    <select
+                      aria-label={`Player ${index + 1} climber`}
+                      value={roles[index]}
+                      onChange={event => setRoles(previous => {
+                        const next: [TrophyClimbRole, TrophyClimbRole] = [...previous];
+                        const role = event.target.value;
+                        next[index] = role === 'purple' || role === 'pink' || role === 'green' || role === 'blue' ? role : 'red';
+                        return next;
+                      })}
+                    >
+                      <option value="red">Red climber</option>
+                      <option value="purple">Purple climber</option>
+                      <option value="pink">Pink climber</option>
+                      <option value="green">Green climber</option>
+                      <option value="blue">Blue climber</option>
+                    </select>
+                  </span>
                 </label>
               </div>
             ))}
