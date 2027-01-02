@@ -1386,11 +1386,10 @@ export const GAME_CATALOG: Record<string, GameCatalogEntry> = {
 export const GAME_KEYS = Object.keys(GAME_CATALOG);
 export type GameKey = string;
 export const GAME_ORDER = [...GAME_KEYS];
-// Append newly added catalog entries so insertion order records their age.
 export const NEW_GAME_KEYS = GAME_KEYS.filter((id) => GAME_CATALOG[id].isNew).reverse();
 export function getLatestGameKeys(availableGameIds: readonly string[] = GAME_KEYS) {
   const available = new Set(availableGameIds);
-  return GAME_KEYS.filter((id) => available.has(id)).slice(-4).reverse();
+  return NEW_GAME_KEYS.filter((id) => available.has(id)).slice(0, 4);
 }
 
 // Derived flat lookups — kept so existing imports (GAME_NAMES, GAME_ICONS, etc.)

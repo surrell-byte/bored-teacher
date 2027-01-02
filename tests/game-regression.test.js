@@ -23,9 +23,20 @@ test('Trophy Climb displays climber previews over a shared game background and s
   assert.match(flow, /background:#234b4a url\('\/assets\/games\/trophy-climb\/game-background\.webp'\)/);
   assert.doesNotMatch(flow, /\.tcf\.tcf-splash \.tc-navbar\{display:none\}/);
   assert.match(flow, /\.tcf\.tcf-splash \.tc-navbar\{position:absolute/);
-  assert.match(flow, /tcf-climber-preview[\s\S]*?backgroundImage: `url\('\/assets\/games\/trophy-climb\/\$\{roles\[index\]\}-climber-sheet\.webp'\)`/);
+  assert.match(flow, /\.tcf-climber-options[\s\S]*?CLIMBERS\.map\(climber[\s\S]*?backgroundImage: `url\('\/assets\/games\/trophy-climb\/\$\{climber\.role\}-climber-sheet\.webp'\)`/);
+  assert.match(flow, /\.tcf-climber-option\{[^}]*aspect-ratio:1;/);
+  assert.doesNotMatch(flow, /className="tcf-climber-name"/);
+  assert.match(game, /Math\.round\(p\.x-13\),Math\.round\(p\.y-25\+bob\),48,64/);
   assert.match(game, /if\(mode==='cards'&&gameBackground\.complete&&gameBackground\.naturalWidth\)return;/);
   assert.match(game, /p\.y=current\.y;\s*p\.vx=0;\s*p\.vy=0;\s*p\.on=true;\s*cardPhase='none'/);
+});
+
+test('Trophy Climb splash artwork covers the viewport without a bottom gap', () => {
+  const flow = read('games/trophy-climb/TrophyClimbFlow.tsx');
+
+  assert.match(flow, /\.tcf\.tcf-splash\{[^}]*background:#20baf2 url\('\/assets\/games\/trophy-climb\/splash-background\.webp'\) center\/cover no-repeat/);
+  assert.match(flow, /\.tcf-splash-card\{[^}]*background:transparent;/);
+  assert.match(flow, /@media\(orientation:portrait\)\{\.tcf\.tcf-splash\{background-image:url\('\/assets\/games\/trophy-climb\/splash-background-mobile\.webp'\)/);
 });
 
 test('Trophy Climb movement decks vary while retaining a stay and both move directions', async () => {
@@ -41,6 +52,34 @@ test('Trophy Climb movement decks vary while retaining a stay and both move dire
     assert.ok(deck.some(move => move > 0));
   }
   assert.notDeepEqual(firstDeck, secondDeck);
+});
+
+test('Trophy Climb platforms form a grounded, non-overlapping climb at desktop and mobile widths', async () => {
+  const { createPlatformLayout } = await import('../games/trophy-climb/trophyClimbLogic.mjs');
+
+  for (const worldWidth of [320, 400, 960, 1280]) {
+    const { horizontalFactor, platforms, trophy } = createPlatformLayout(worldWidth, 580);
+
+    assert.equal(platforms.length, 20);
+    assert.ok(platforms[0].y < 580);
+    assert.equal(platforms[0].y + 27, 580);
+    assert.equal(trophy.x, platforms[19].x + platforms[19].w / 2);
+
+    for (let index = 0; index < platforms.length; index++) {
+      const platform = platforms[index];
+      assert.ok(platform.x >= 4);
+      assert.ok(platform.x + platform.w + 4 <= worldWidth);
+      if (index === 0) continue;
+
+      const previous = platforms[index - 1];
+      const centerGap = Math.abs((platform.x + platform.w / 2) - (previous.x + previous.w / 2));
+      const drawnWidth = platform.w + 8;
+      const maximumJumpReach = 4 * horizontalFactor * 42;
+      assert.equal(previous.y - platform.y, 26);
+      assert.ok(centerGap >= drawnWidth - 1e-8);
+      assert.ok(centerGap - (platform.w + 22) / 2 <= maximumJumpReach);
+    }
+  }
 });
 
 test('Games catalog defers modal, game chunks, and offscreen cover images', () => {
@@ -268,6 +307,7 @@ test('work-in-progress games are marked coming soon and excluded from public lis
   const wipIds = access.match(/export const COMING_SOON_GAME_IDS = new Set\(\[([\s\S]*?)\]\);/);
 
   assert.ok(wipIds, 'work-in-progress game IDs should be configured');
+  assert.doesNotMatch(wipIds[1], /'turbodash'/);
   const teacherProIds = access.match(/export const TEACHER_PRO_GAME_IDS = new Set\(\[([\s\S]*?)\]\);/);
   assert.ok(teacherProIds, 'Teacher Pro game IDs should be configured');
   for (const gameId of ['airpuck', 'tidaldash', 'emojicategories', 'languagetower', 'angryverbs', 'wordquest']) {
@@ -1179,7 +1219,7 @@ test('account name is the default Player 1 name for games with name setup', () =
     ['games/shuttlecock-smash/ShuttlecockSmash.jsx', /useState\(profileName\)/],
     ['games/tile-battle/TileBattle.jsx', /profileName \|\| "Player 1"/],
     ['games/tictacroll/TicTacRoll.tsx', /name: profileName \|\| "Player"/],
-    ['games/turbo-dash/TurboDash.jsx', /useState\(\[profileName, ''\]\)/],
+    ['games/turbo-dash/TurboDash.jsx', /src="\/assets\/games\/turbo-dash\/turbo-dash\.html"/],
     ['games/unicorn-run/UnicornRun.jsx', /useState\(profileName\)/],
     ['games/victory-vet/VictoryVet.jsx', /useState\(profileName \|\| ""\)/],
     ['games/volcano-racer/VolcanoRacer.jsx', /useState\(\[profileName, ''\]\)/],
@@ -2664,6 +2704,14 @@ test('account and support communications use the requested sender and protected 
 
 test('phone welcome backgrounds stay paired with clickable start controls and their correct mappings', () => {
   const audits = [
+    {
+      name: 'Trophy Climb',
+      asset: '/assets/games/trophy-climb/splash-background-mobile.webp',
+      files: ['games/trophy-climb/TrophyClimbFlow.tsx'],
+      button: /className="tcf-splash-start" type="button" aria-label="Start Trophy Climb" onClick=/,
+      desktop: /\.tcf\.tcf-splash\{[^}]*background:#20baf2 url\('\/assets\/games\/trophy-climb\/splash-background\.webp'\) center\/cover no-repeat\}/,
+      portrait: /@media\(orientation:portrait\)\{\.tcf\.tcf-splash\{background-image:url\('\/assets\/games\/trophy-climb\/splash-background-mobile\.webp'\)\}\.tcf-splash-card\{width:100vw;height:100dvh\}\.tcf-splash-start\{top:81\.4%;width:max\(50%,28\.15dvh\);height:9\.5%\}\}/,
+    },
     {
       name: 'Build the Tower',
       asset: '/assets/games/build-the-tower/build-the-tower-welcome-phone-bg.webp',

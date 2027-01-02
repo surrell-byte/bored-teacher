@@ -16,7 +16,6 @@ export const COMING_SOON_GAME_IDS = new Set([
   'tankwars',
   'powerpointslide',
   'unicorn',
-  'turbodash',
   'superwings',
   'pluralquest',
   'quiztrail',

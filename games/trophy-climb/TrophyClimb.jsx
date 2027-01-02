@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import { isSoundEnabled } from '@/lib/sound/beep';
-import { createMovementDeck } from './trophyClimbLogic.mjs';
+import { createMovementDeck, createPlatformLayout } from './trophyClimbLogic.mjs';
 
 const css = `
 .tc-game,.tc-game *{box-sizing:border-box}
@@ -39,6 +39,7 @@ const css = `
 
 const WORLD_WIDTH = 960;
 const WORLD_HEIGHT = 640;
+const PLAYER_HEIGHT = 30;
 const PALETTE = {
   skyTop: '#87d7f0',
   skyBottom: '#c4eff0',
@@ -115,7 +116,6 @@ export default function TrophyClimb({
       g.drawImage(gameBackground,cropX,cropY,cropWidth,cropHeight,x,y,width,height);
       g.restore();
     }
-    const xs = [[130,310,490,670,850],[760,580,400,220,60],[150,330,510,690,870],[780,600,420,240,80]];
     let worldScale = 1, worldOffsetX = 0, worldOffsetY = 0;
     let worldWidth = WORLD_WIDTH, horizontalFactor = 1, groundY = DEFAULT_GROUND;
     let players, running = false, ac, wins = [0,0];
@@ -139,16 +139,21 @@ export default function TrophyClimb({
     }
 
     function layoutWorld() {
-      const platformWidth = Math.min(90, Math.max(58, worldWidth * .22));
-      horizontalFactor = (worldWidth - platformWidth) / 870;
-      const centerFor = baseX => platformWidth / 2 + ((baseX - 45) / 870) * (worldWidth - platformWidth);
-      plats = xs.flat().map((center, i) => ({
-        x: centerFor(center) - platformWidth / 2,
-        y: 553 + groundY - DEFAULT_GROUND - i * 26,
-        w: platformWidth,
-        n: i + 1,
-      }));
-      trophy = { x: plats[19].x + plats[19].w / 2, y: plats[19].y - 18 };
+      const layout = createPlatformLayout(worldWidth, groundY);
+      horizontalFactor = layout.horizontalFactor;
+      plats = layout.platforms;
+      trophy = layout.trophy;
+    }
+
+    function spot(level, playerIndex) {
+      if (level <= 0) {
+        return { x: worldWidth * (playerIndex === 0 ? .06 : .13), y: groundY - PLAYER_HEIGHT };
+      }
+      const platform = plats[level - 1];
+      return {
+        x: platform.x + platform.w / 2 - 24 + playerIndex * 26,
+        y: platform.y - PLAYER_HEIGHT,
+      };
     }
 
     function resizeCanvas() {
@@ -175,9 +180,19 @@ export default function TrophyClimb({
       layoutWorld();
       if (players && previousWorldWidth > 0) {
         players.forEach(player => {
-          player.x = Math.min(worldWidth - player.w, player.x * worldWidth / previousWorldWidth);
-          if (player.on && player.y + player.h >= previousGroundY - 1) {
-            player.y = groundY - player.h;
+          if (mode === 'cards') {
+            const index = players.indexOf(player);
+            const landing = spot(player.best, index);
+            player.x = landing.x;
+            player.y = landing.y;
+            player.vx = 0;
+            player.vy = 0;
+            player.on = true;
+          } else {
+            player.x = Math.min(worldWidth - player.w, player.x * worldWidth / previousWorldWidth);
+            if (player.on && player.y + player.h >= previousGroundY - 1) {
+              player.y = groundY - player.h;
+            }
           }
         });
       }
@@ -210,10 +225,11 @@ export default function TrophyClimb({
       o.connect(v).connect(ac.destination); o.start(t); o.stop(t+d);
     }
     function reset() {
-      const make = ({ name, role }) => {
+      const make = ({ name, role }, index) => {
         const isRed = role === 'red';
+        const start = spot(0, index);
         return {
-          x: isRed ? worldWidth * .06 : worldWidth * .13, y: groundY-30, w: 22, h: 30, vx: 0, vy: 0,
+          x: start.x, y: start.y, w: 22, h: PLAYER_HEIGHT, vx: 0, vy: 0,
           color: isRed ? '#e63946' : '#2a9d4a', name, role,
           l: isRed ? 'KeyA' : 'ArrowLeft', r: isRed ? 'KeyD' : 'ArrowRight',
           j: isRed ? 'KeyW' : 'ArrowUp', on: true, stun: 0, best: 0, face: 1,
@@ -261,7 +277,6 @@ export default function TrophyClimb({
       }
       p.on=hops.length===0||cardPhase==='hit';beep(v>0?700:v<0?180:400,.15);
     }
-    const spot=(n,i)=>n?{x:plats[n-1].x+plats[n-1].w/2-24+i*26,y:plats[n-1].y-30}:{x:worldWidth*(.06+i*.07),y:groundY-30};
     function updateCards() {
       if (picked<0) return;
       const p=players[turn];
@@ -306,7 +321,13 @@ export default function TrophyClimb({
         p.face=b.x<a.x?-1:1;
         p.x=a.x+(b.x-a.x)*progress;
         p.y=a.y+(b.y-a.y)*progress+Math.sin(Math.PI*k)*(goingUp?-48:18);
-        if(step===22){p.best=hops.shift();t=0;beep(600+p.best*30,.06);if(!hops.length){p.on=true;p.landTimer=8;cardPhase='none';phaseFrame=0;}}
+        if(step===22){
+          p.best=hops.shift();
+          const landing=spot(p.best,turn);
+          p.x=landing.x;p.y=landing.y;p.vx=0;p.vy=0;
+          t=0;beep(600+p.best*30,.06);
+          if(!hops.length){p.on=true;p.landTimer=8;cardPhase='none';phaseFrame=0;}
+        }
       } else if (p.best===20) win(`${p.name} wins!`,turn);
       else if (--pause<=0) {turn=1-turn;deal();}
     }
@@ -516,9 +537,15 @@ export default function TrophyClimb({
         const frameWidth=Math.floor(sheet.naturalWidth/4);
         const bob=moving?Math.abs(Math.sin(now*.035))*-1:p.on?Math.round(Math.sin(now*.004)):0;
         g.save();
+        if(p.on){
+          g.fillStyle='rgba(22,49,49,.28)';
+          g.beginPath();
+          g.ellipse(p.x+p.w/2,p.y+p.h+1,11,2.5,0,0,Math.PI*2);
+          g.fill();
+        }
         g.imageSmoothingEnabled=true;
         g.drawImage(sheet,frameWidth*frame,0,frameWidth,sheet.naturalHeight,
-          Math.round(p.x-13),Math.round(p.y-34+bob),48,64);
+          Math.round(p.x-13),Math.round(p.y-25+bob),48,64);
         g.restore();
         if(p.bounceFlash){
           box(PALETTE.goldLight,p.x-4,p.y+12,3,3);
